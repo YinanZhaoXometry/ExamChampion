@@ -1,0 +1,20 @@
+# macOS
+.DS_Store
+
+# Editor
+.vscode/
+.idea/
+
+# Environment
+.env
+.env.*
+
+# Logs
+*.log
+
+# Dependencies / build outputs (adjust per stack)
+node_modules/
+dist/
+build/
+__pycache__/
+.venv/
