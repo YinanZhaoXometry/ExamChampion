@@ -34,7 +34,7 @@ npm run dev                  # http://localhost:3000
 Next.js 16（App Router，Server-first 模塊化單體）· TypeScript strict · Tailwind v4 ·
 Drizzle ORM + Neon Postgres · Better Auth（Google + 郵箱密碼）· AI SDK 7 → 智譜 GLM ·
 Cloudflare R2 · Vercel。架構不變量（AD-1..12）見
-`_bmad-output/initiative-math-champion/architecture-math-champion/`。
+`docs/architecture/math-champion/`。
 
 ## 開發
 

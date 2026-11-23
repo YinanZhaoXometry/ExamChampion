@@ -13,9 +13,9 @@ Mechanize over memorize: any rule a machine can check becomes a gate in
 | Stage | Artifact | Home | Played by |
 |---|---|---|---|
 | brief | `docs/product/brief-{name}/` | declared home | `bmad-product-brief` / owner |
-| PRD | `prd-{slug}/prd-{slug}.md` | `_bmad-output/initiative-*/` | `bmad-prd` |
+| PRD | `docs/product/prd-{slug}/`（PRD+addendum+评审+memlog） | declared home | `bmad-prd` |
 | UX | `docs/design/`（DESIGN.md + EXPERIENCE.md） | declared home | `bmad-ux`；交互基线 = `throwaway/prototype-ui-walkthrough` 原型 |
-| architecture spine | `architecture-{slug}/architecture-{slug}.md` | `_bmad-output/initiative-*/` | `bmad-architecture` |
+| architecture spine | `docs/architecture/{slug}/`（spine+评审+memlog） | declared home | `bmad-architecture` |
 | grill/spec | `.scratch/phase-N/epic-NN-*/spec.md` | epic dir | owner session（路由 ladder 第 2 档） |
 | tickets | `.scratch/phase-N/epic-NN-*/issues/NN-*.md` | epic dir | owner session |
 | build | worktree 分支实现 | `../math-champion-p<N>-<NN>` | fresh implementer（agent） |

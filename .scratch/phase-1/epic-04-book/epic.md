@@ -2,7 +2,7 @@
 
 Owner's ask (verbatim): “接下来开始规划所有的工作，并且开始并行开搞” — 2026-11-23。
 Requirements source: PRD final §4.4（FR-10..15）、§4.3 FR-9 推荐接线、NFR-1 三栏布局，
-spine AD-7/8/9/11（`_bmad-output/initiative-math-champion/architecture-math-champion/architecture-math-champion.md`）。
+spine AD-7/8/9/11（`docs/architecture/math-champion/architecture-math-champion.md`）。
 
 Status: shipped 2026-11-23 — tickets t01 4f4a85c / t02 94d93df / t03 44f5cd9；bank⇄book 以渲染槽注入避免依賴環（AD-11）；worktree + branch 已刪
 

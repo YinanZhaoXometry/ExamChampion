@@ -10,9 +10,9 @@ created: 2026-11-23
 updated: 2026-11-23
 binds: [PRD FR-1..FR-37, NFR-1..NFR-5]
 sources:
-  - ../prd-math-champion/prd-math-champion.md
-  - ../prd-math-champion/addendum.md
-  - ../prd-math-champion/.memlog.md
+  - ../../product/prd-math-champion/prd-math-champion.md
+  - ../../product/prd-math-champion/addendum.md
+  - ../../product/prd-math-champion/memlog.md
   - git:throwaway/prototype-ui-walkthrough（交互基线）
 ---
 

@@ -9,8 +9,8 @@ A math practice/challenge project (truth from README, 2026-11-23). Stack:
 **Next.js 16 (App Router) + TypeScript strict + Tailwind v4**, deployed on
 Vercel; Neon Postgres + Drizzle ORM; Better Auth (Google); AI via BigModel
 GLM; files on Cloudflare R2. Architecture invariants live in
-`_bmad-output/initiative-math-champion/architecture-math-champion/architecture-math-champion.md`
-(the spine, AD-1..11) — binding for all code. Repo shape: single package,
+`docs/architecture/math-champion/architecture-math-champion.md`
+(the spine, AD-1..12) — binding for all code. Repo shape: single package,
 single context (the Next.js app sits at the repo root). Coordination is
 docs-as-coordination: planning state lives in committed files on `main` (the
 `.scratch/` board), never in chat history or uncommitted local files.
@@ -40,15 +40,21 @@ docs/
 package.json                 ← scripts + gate 编排（npm run spec = every gate）
 scripts/check-gate-sync.sh   ← gate-sync implementation
 .github/workflows/ci.yml     ← CI mirror of `npm run spec`
-_bmad-output/                ← BMad 规划产物（PRD / 架构 spine / memlog）·
-                                仓库唯一获准的工具目录（owner 批准 2026-11-23）；
-                                其余规划产物一律落 declared homes（见下），工具不自带基建
+docs/
+  product/                   ← PRD 及 addendum/评审/memlog（prd-{slug}/）+ initiative 工单
+  architecture/              ← 架构 spine 及评审/memlog（{slug}/）
+  reviews/                   ← 集成代码评审
+  deployment.md              ← 部署与本地启动实操手册（钥匙/Vercel/运维）
 
 Declared homes（artifact class → 住址；懒创建）：
   brief → docs/product/brief-{name}/ · UX → docs/design/（DESIGN.md+EXPERIENCE.md；
-  当前交互基线=throwaway/prototype-ui-walkthrough 分支原型）· 架构 spine →
-  _bmad-output/.../architecture-*/（既成事实，ratified）· ADR → docs/adr/ ·
-  术语表 → 根 GLOSSARY.md · 工单 → .scratch/
+  当前交互基线=throwaway/prototype-ui-walkthrough 分支原型）· PRD →
+  docs/product/prd-{slug}/ · 架构 spine → docs/architecture/{slug}/ ·
+  ADR → docs/adr/ · 术语表 → 根 GLOSSARY.md · 工单 → .scratch/
+
+_bmad/                       ← BMad 脚本基建——仓库唯一获准的工具目录
+                                （owner 批准 2026-11-23）；工具产物一律落 docs/ 的
+                                declared homes，工具不自带输出基建
 ```
 
 ## Commands
@@ -81,7 +87,7 @@ steps, same order. A gate change lands in all three places in one commit.
 ## Architecture
 
 Stack: Next.js 16 App Router, server-first modular monolith. The ONE seam for
-each cross-cutting concern (invariants in the spine, AD-1..11):
+each cross-cutting concern (invariants in the spine, AD-1..12):
 
 - **Auth** → `src/lib/auth`（Better Auth：Google 社交 + 邮箱密码双通道；role 门禁在 /admin layout 与 admin Server Actions 复查，`src/proxy.ts` 只做会话存在性检查）
 - **Data access** → `src/db`（Drizzle client + schema 聚合）；每 feature 的读写只在其 `features/<domain>/queries.ts|actions.ts`，feature 间只经 `index.ts` 导出、单向依赖（AD-11）

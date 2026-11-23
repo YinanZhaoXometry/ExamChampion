@@ -2,7 +2,7 @@
 
 Owner's ask (verbatim): “接下来开始规划所有的工作，并且开始并行开搞” — 2026-11-23。
 Requirements source: PRD final §4.2（FR-3..5）+ §4.9（FR-33..36 数据层），
-spine AD-3/9/11（`_bmad-output/initiative-math-champion/architecture-math-champion/architecture-math-champion.md`）。
+spine AD-3/9/11（`docs/architecture/math-champion/architecture-math-champion.md`）。
 
 Status: shipped 2026-11-23 — tickets t01 12ec643 / t02 14253bc / t03 eef27cc, merged via 49a1178 (worktree + branch deleted per merge=delete)
 
