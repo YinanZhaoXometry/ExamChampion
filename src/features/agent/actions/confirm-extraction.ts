@@ -11,8 +11,9 @@ import { appendThreadMessages } from "../messages";
 /**
  * 確認收錄 Action（epic-06 spec B3 / AD-5 / AD-9 / FR-19）：HITL 的唯一
  * 入庫閘門——逐卡確認調 book.importManual（book 導出面，agent→book 單向邊
- * 合法；題目行經 bank.createQuestion 唯一寫入口創建，origin/visibility 由
- * 其服務端裁定，客戶端不可偽造）。未經本 Action 的提取候選**絕不**寫
+ * 合法；題目行經 bank.createQuestion 唯一寫入口創建，origin/uploader/status
+ * 由其服務端裁定，客戶端不可偽造；share 為 FR-34 用戶選擇、透傳缺省私人）。
+ * 未經本 Action 的提取候選**絕不**寫
  * questions / book_items。確認後在會話線落 user/assistant 消息（卡片交互
  * 留痕，FR-16 上下文連續）；捨棄的卡片瞬態消失、不留任何痕跡。
  */
@@ -20,6 +21,8 @@ import { appendThreadMessages } from "../messages";
 const confirmInputSchema = z.object({
   /** 隨卡留痕的來源圖片鍵（AD-6 對象鍵；讀經 storage.publicUrl 還原）。 */
   imageKeys: z.array(z.string().min(1)).max(8).default([]),
+  /** FR-34（epic-08 spec B3）：公開/私人為用戶選擇，缺省私人。 */
+  share: z.enum(["private", "public"]).optional(),
   candidate: z.object({
     title: z.string().trim().min(1, "標題不可為空").max(120),
     bodyMd: z.string().trim().min(1, "題幹不可為空"),
@@ -50,11 +53,12 @@ export async function confirmExtraction(
       error: parsed.error.issues[0]?.message ?? "確認數據不正確，請檢查必填欄位",
     };
   }
-  const { imageKeys, candidate } = parsed.data;
+  const { imageKeys, share, candidate } = parsed.data;
 
   try {
     // AD-9 唯一寫入口：importManual（book）組合 bank.createQuestion——
-    // origin/uploader/status 全部服務端裁定；私人可見（FR-34 v1）。
+    // origin/uploader/status 全部服務端裁定；share 用戶選擇透傳、缺省私人
+    // （FR-34，epic-08 spec B3）。
     const tagIds = [candidate.gradeTagId, candidate.topicTagId].filter(
       (id): id is string => typeof id === "string",
     );
@@ -64,6 +68,7 @@ export async function confirmExtraction(
       answerMd: candidate.answerMd,
       analysisMd: candidate.analysisMd,
       tagIds: tagIds.length > 0 ? tagIds : undefined,
+      share,
     });
     if (!imported.ok) return { ok: false, error: imported.error };
 

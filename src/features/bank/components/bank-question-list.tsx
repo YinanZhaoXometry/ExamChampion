@@ -3,10 +3,12 @@ import type { ReactNode } from "react";
 import type { BankQuestionListItem } from "../queries";
 import { OriginBadge } from "./origin-badge";
 import { TagChip } from "./tag-chip";
+import { VoteButtons } from "./vote-buttons";
 
 /**
  * 學生端題庫列表（FR-33/36 / ticket 03）：標題、標籤 chip、來源署名、
- * 頂踩計數、「已在學習本」徽章與「＋匯入學習本」按鈕。
+ * 頂踩投票（FR-35，epic-08：👍/👎 按鈕 + myVote 高亮，official 顯示
+ * 「官方維護」無投票）、「已在學習本」徽章與「＋匯入學習本」按鈕。
  *
  * `inBookIds` 由路由層經 book feature 導出面計算後傳入（AD-11：
  * book.isInBook + bank.listBankQuestions 在路由層組合，不做 feature↔feature
@@ -66,9 +68,13 @@ export function BankQuestionList({
                 origin={question.origin}
                 uploaderName={uploaderNames?.[question.uploaderId]}
               />
-              <span className="text-xs text-[#64748b]">
-                👍 {question.upCount}　👎 {question.downCount}
-              </span>
+              <VoteButtons
+                questionId={question.id}
+                origin={question.origin}
+                upCount={question.upCount}
+                downCount={question.downCount}
+                myVote={question.myVote}
+              />
               <span className="ml-auto flex items-center gap-2">
                 {inBook ? null : importButton ? (
                   importButton(question.id)

@@ -19,9 +19,9 @@ import { bookItems, books } from "./schema";
  * - addToBook：批量導入，unique(book_id, question_id) 衝突吞掉（冪等去重）。
  * - removeFromBook：只刪 book_items 行（FR-15）——questions/attempts 不動
  *   （AD-8 append-only；對 questions 的 FK 為 RESTRICT，DB 層兜底）。
- * - importManual：組合 bank.createQuestion（AD-9 唯一寫入口，origin/visibility
- *   由其服務端裁定——手錄=私人+community/official）+ book_items 插入；
- *   本文件**沒有**任何 insert questions 路徑。
+ * - importManual：組合 bank.createQuestion（AD-9 唯一寫入口，origin/uploader/
+ *   status 由其服務端裁定；share 用戶選擇透傳、缺省私人——FR-34）+ book_items
+ *   插入；本文件**沒有**任何 insert questions 路徑。
  * - getOrCreateDefaultBook：首訪自動建默認本（spec B2）；**不調 revalidatePath**
  *   ——/book 頁首屏渲染期間調用（Next 不允許渲染期失效緩存），且首建時
  *   讀方就是調用方自身。
@@ -144,6 +144,8 @@ const importManualInputSchema = z.object({
   answerMd: z.string().trim().min(1, "答案不可為空"),
   analysisMd: z.string().trim().optional(),
   tagIds: z.array(z.uuid()).max(20).optional(),
+  /** FR-34（epic-08 spec B2/B3）：公開/私人為用戶選擇，缺省私人。 */
+  share: z.enum(["private", "public"]).optional(),
 });
 
 export type ImportManualInput = z.input<typeof importManualInputSchema>;
@@ -168,13 +170,14 @@ export async function importManual(
 
   try {
     // AD-9 唯一寫入口：題目行由 bank.createQuestion 創建（origin/uploader/status
-    // 服務端裁定；visibility 缺省 'private'，FR-34 v1 手錄固定私人）。
+    // 服務端裁定；share 用戶選擇透傳，缺省 'private'——FR-34，epic-08 spec B2）。
     const created = await createQuestion({
       title: parsed.data.title,
       bodyMd: parsed.data.bodyMd,
       answerMd: parsed.data.answerMd,
       analysisMd: parsed.data.analysisMd,
       tagIds: parsed.data.tagIds,
+      share: parsed.data.share,
     });
     if (!created.ok) return { ok: false, error: created.error };
 
