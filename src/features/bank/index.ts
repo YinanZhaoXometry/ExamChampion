@@ -18,6 +18,7 @@ export {
   type RemoveQuestionResult,
 } from "./actions/remove-question";
 export {
+  getQuestionForUser,
   getQuestionsByIds,
   listAdminQuestions,
   listBankQuestions,
