@@ -15,10 +15,24 @@ export {
   type MasteryState,
 } from "./mastery";
 export {
+  buildGenerationPrompt,
+  buildSelfCheckPrompt,
+  generateVariant,
+  selfCheckSchema,
+  variantRequestSchema,
+  variantSchema,
+  type GeneratedVariant,
+  type GenerationQuestion,
+  type GenerateVariantOptions,
+  type VariantStrategy,
+} from "./generation";
+export {
   getMastery,
   getRecentLights,
+  listVariantsForQuestion,
   type Light,
   type QuestionMasteryRecord,
+  type QuestionVariantRecord,
   type RecentLights,
 } from "./queries";
 export {
@@ -30,3 +44,12 @@ export {
   recomputeMastery,
   type RecomputeMasteryResult,
 } from "./actions/recompute-mastery";
+export {
+  createVariant,
+  type CreateVariantInput,
+  type VariantActionResult,
+} from "./actions/create-variant";
+export {
+  generateForQuestion,
+  type GenerateForQuestionInput,
+} from "./actions/generate-for-question";

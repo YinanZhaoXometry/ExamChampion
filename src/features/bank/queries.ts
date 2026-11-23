@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, inArray, sql } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, or, sql } from "drizzle-orm";
 
 import { db } from "@/db";
 import { getUserRole } from "@/features/auth";
@@ -138,6 +138,54 @@ export async function listBankQuestions(
     downCount: votesByQuestion.get(r.id)?.downCount ?? 0,
     createdAt: r.createdAt,
   }));
+}
+
+/**
+ * 依 id 單題讀（ epic 03 practice 生成/練習路徑的取數口）：
+ * public + active **或上傳者本人** + active 的完整題目（含標籤）。
+ * 練習自己錄入的 private 題是主路徑，故在 getQuestionsByIds 的公開讀基礎上
+ * 放寬為「公開或本人」；removed 一律不可見。找不到/無權 → null（調用方落
+ * 「題目不存在」分支）。additive 導出——不改 Lane A 既有函數面。
+ */
+export async function getQuestionForUser(
+  userId: string,
+  questionId: string,
+): Promise<BankQuestionDetail | null> {
+  if (!userId || !questionId) return null;
+
+  const [row] = await db
+    .select()
+    .from(questions)
+    .where(
+      and(
+        eq(questions.id, questionId),
+        eq(questions.status, "active"),
+        or(
+          eq(questions.visibility, "public"),
+          eq(questions.uploaderId, userId),
+        ),
+      ),
+    )
+    .limit(1);
+
+  if (!row) return null;
+
+  const tagRows = await db
+    .select({
+      questionId: questionTags.questionId,
+      id: tags.id,
+      kind: tags.kind,
+      name: tags.name,
+    })
+    .from(questionTags)
+    .innerJoin(tags, eq(questionTags.tagId, tags.id))
+    .where(eq(questionTags.questionId, row.id))
+    .orderBy(asc(tags.kind), asc(tags.name));
+
+  return {
+    ...row,
+    tags: tagRows.map((t) => ({ id: t.id, kind: t.kind, name: t.name })),
+  };
 }
 
 /**

@@ -1,9 +1,11 @@
-import { and, desc, eq, inArray } from "drizzle-orm";
+import { and, asc, desc, eq, inArray } from "drizzle-orm";
 
+import { getQuestionForUser } from "@/features/bank";
 import { db } from "@/db";
 
+import { type VariantStrategy } from "./generation";
 import { type MasteryResult } from "./mastery";
-import { attempts, questionMastery } from "./schema";
+import { attempts, questionMastery, questionVariants } from "./schema";
 
 /**
  * practice 查詢層（AD-3 / AD-11）：全部函數以會話 userId 為必要入參並過濾。
@@ -74,4 +76,33 @@ export async function getRecentLights(
     }
   }
   return lights;
+}
+
+export type QuestionVariantRecord = typeof questionVariants.$inferSelect;
+
+/**
+ * 母題變式池（spec B10 / AD-9）：變式表無用戶列（題目級共享池），但讀取
+ * 仍以 userId 為入參並先經 bank.getQuestionForUser 做可見性門禁——
+ * 無權/不存在的母題一律返回空池，不洩露他人 private 題的變式內容。
+ */
+export async function listVariantsForQuestion(
+  userId: string,
+  questionId: string,
+  strategy?: VariantStrategy,
+): Promise<QuestionVariantRecord[]> {
+  if (!userId || !questionId) return [];
+
+  const question = await getQuestionForUser(userId, questionId);
+  if (!question) return [];
+
+  return db
+    .select()
+    .from(questionVariants)
+    .where(
+      and(
+        eq(questionVariants.questionId, questionId),
+        strategy ? eq(questionVariants.strategy, strategy) : undefined,
+      ),
+    )
+    .orderBy(asc(questionVariants.createdAt));
 }
