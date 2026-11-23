@@ -3,11 +3,10 @@
 import { headers } from "next/headers";
 import { z } from "zod";
 
-import { db } from "@/db";
 import { getOrCreateDefaultBook, importManual } from "@/features/book";
 import { auth } from "@/lib/auth";
 
-import { agentMessages } from "../schema";
+import { appendThreadMessages } from "../messages";
 
 /**
  * 確認收錄 Action（epic-06 spec B3 / AD-5 / AD-9 / FR-19）：HITL 的唯一
@@ -68,23 +67,18 @@ export async function confirmExtraction(
     });
     if (!imported.ok) return { ok: false, error: imported.error };
 
-    // 卡片交互留痕（spec B3）：user 請求（含來源圖）+ assistant 結果，
-    // 一次批量插入兩行；會話線讀回時即見「上傳→確認收錄」的完整脈絡。
+    // 卡片交互留痕（spec B3）：user 請求（含來源圖）+ assistant 結果；
+    // 寫入經 messages.ts 唯一助手（與聊天 Route Handler 同一落庫路徑）。
     const book = await getOrCreateDefaultBook();
-    await db.insert(agentMessages).values([
+    await appendThreadMessages(userId, book.id, [
       {
-        userId,
-        bookId: book.id,
         role: "user",
         contentMd: "📷 上傳圖片識題，請提取數學題",
         imageKeys,
       },
       {
-        userId,
-        bookId: book.id,
         role: "assistant",
         contentMd: `已從圖片提取《${candidate.title}》，經你確認收錄進學習本。`,
-        imageKeys: [],
       },
     ]);
 

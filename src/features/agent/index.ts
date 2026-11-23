@@ -5,4 +5,5 @@
  * 提取候選瞬態不落庫，唯一寫入路徑是 book.importManual（AD-5 / AD-9）。
  */
 export { getThread, type AgentMessageRecord } from "./queries";
+export { appendThreadMessages, type NewAgentMessage } from "./messages";
 export { uploadImage, type UploadImageResult } from "./upload";

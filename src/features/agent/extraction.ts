@@ -73,7 +73,7 @@ const CHECKER_SYSTEM =
   "任何一項不成立就 ok=false 並給出簡短理由。只輸出 JSON。";
 
 /** 對象鍵擴展名 → image mediaType（file 部件需要；白名單同 storage/presign）。 */
-function mediaTypeOfKey(key: string): string {
+export function mediaTypeOfKey(key: string): string {
   const ext = key.split(".").pop()?.toLowerCase() ?? "";
   if (ext === "jpg" || ext === "jpeg") return "image/jpeg";
   if (ext === "webp") return "image/webp";
