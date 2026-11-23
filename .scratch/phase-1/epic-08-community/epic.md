@@ -3,7 +3,7 @@
 Owner's ask (verbatim): “接下来开始规划所有的工作，并且开始并行开搞” — 2026-11-23。
 Requirements source: PRD §4.9（FR-34..36），spine AD-9（visibility 列已存在）。
 
-Status: claimed 2026-11-23（worktree 于 epic 06 合并后创建，branch epic/p1-08-community）
+Status: implemented 2026-11-23 — tickets t01 94dd582 / t02 21108b8（board 關單見 issues/01..02 Comments）；worktree ../math-champion-p1-08, branch epic/p1-08-community；**待 merger 合併**（本 Lane 不 merge/push；無新增遷移——votes 表 epic 01 已建）；登入態手測清單留 owner（手錄公開一題 / Agent 卡公開一題 / bank 頂踩與取消 / official 無投票）
 
 Scope: 公開/私人分享通路（手动录入 + Agent 确认卡）、题库顶/踩投票 UI 与动作。
 Blocks: —。
