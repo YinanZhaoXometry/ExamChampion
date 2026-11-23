@@ -5,29 +5,8 @@
     {
       "idx": 0,
       "version": "7",
-      "when": 1795396331838,
-      "tag": "0000_slow_shadow_king",
-      "breakpoints": true
-    },
-    {
-      "idx": 1,
-      "version": "7",
-      "when": 1795397327084,
-      "tag": "0001_condemned_banshee",
-      "breakpoints": true
-    },
-    {
-      "idx": 2,
-      "version": "7",
-      "when": 1795399330127,
-      "tag": "0002_windy_echo",
-      "breakpoints": true
-    },
-    {
-      "idx": 3,
-      "version": "7",
-      "when": 1795401168238,
-      "tag": "0003_jittery_cyclops",
+      "when": 1795402259167,
+      "tag": "0000_hard_starhawk",
       "breakpoints": true
     }
   ]

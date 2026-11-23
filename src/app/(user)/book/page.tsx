@@ -8,6 +8,8 @@ import {
   listTags,
   type BankQuestionDetail,
 } from "@/features/bank";
+import { getThread, type ChatMessageView } from "@/features/agent";
+import { AgentDock } from "@/features/agent/components/agent-dock";
 import {
   getBookQuestions,
   getOrCreateDefaultBook,
@@ -18,6 +20,7 @@ import { ManualEntryDialog } from "@/features/book/manual-entry-dialog";
 import { getLightsWindow, getMasteryThreshold } from "@/features/settings";
 
 import { auth } from "@/lib/auth";
+import { publicUrl } from "@/lib/storage";
 
 // 讀會話與數據的頁面宣告為可阻塞（同 /bank、/home 約定）。
 export const instant = false;
@@ -100,6 +103,16 @@ export default async function BookPage({
 
   const threshold = await getMasteryThreshold(userId);
   const lightsWindow = await getLightsWindow(userId);
+
+  // Agent 會話線（FR-16 / spec B1）：userId 謂詞內讀最近 50 條；對象鍵經
+  // publicUrl 還原為展示 URL（AD-6）傳給客戶端視圖。
+  const thread = await getThread(userId, book.id);
+  const threadViews: ChatMessageView[] = thread.map((m) => ({
+    id: m.id,
+    role: m.role,
+    contentMd: m.contentMd,
+    imageUrls: m.imageKeys.map((key) => publicUrl(key)),
+  }));
 
   return (
     <div className="min-h-screen bg-[#f6f7fb]">
@@ -336,23 +349,17 @@ export default async function BookPage({
           )}
         </section>
 
-        {/* 右欄：Agent 佔位卡（spec B10 / epic 06 接手） */}
-        <aside className="space-y-4">
-          <div className="rounded-2xl border border-dashed border-[#cbd5e1] bg-white/60 p-5 text-center">
-            <p className="font-bold text-[#334155]">學習助理</p>
-            <p className="mt-1 text-sm text-[#94a3b8]">
-              學習助理隨 Agent 功能上線
-            </p>
-            <button
-              type="button"
-              disabled
-              title="學習助理隨 Agent 功能上線"
-              className="mt-3 w-full cursor-not-allowed rounded-lg border border-[#e2e8f0] bg-white px-3 py-1.5 text-xs font-semibold text-[#94a3b8] lg:hidden"
-            >
-              展開學習助理
-            </button>
-          </div>
-        </aside>
+        {/* 右欄：學習助理聊天窗（FR-16 / spec B8 / epic 06 票 04）——
+            桌面常駐右欄，窄屏抽屜 + 懸浮按鈕（NFR-1 降級，AgentDock 內切換）。
+            上下文感知：當前選中題 questionId 隨選隨傳（spec B4 / AD-11 組合
+            歸路由層，agent 只收 props）。 */}
+        <AgentDock
+          bookId={book.id}
+          questionId={selected?.questionId}
+          initialMessages={threadViews}
+          gradeTags={gradeTags}
+          topicTags={topicTags}
+        />
       </main>
     </div>
   );
