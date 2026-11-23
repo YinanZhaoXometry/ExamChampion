@@ -7,3 +7,4 @@
 export { getThread, type AgentMessageRecord } from "./queries";
 export { appendThreadMessages, type NewAgentMessage } from "./messages";
 export { uploadImage, type UploadImageResult } from "./upload";
+export type { ChatMessageView } from "./use-agent-chat";
