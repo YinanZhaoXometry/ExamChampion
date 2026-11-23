@@ -44,7 +44,7 @@ claim → route → grill → slice → worktree → build → gate&merge → di
    sparse context pointers — paths, not paraphrase). Contract ritual: when an
    interface contract changes, the committed contract artifact and its
    generated consumers land in the SAME change.
-6. **Gate & merge.** `make spec` green → merge to main. Merge = delete the
+6. **Gate & merge.** `npm run spec` green → merge to main. Merge = delete the
    worktree and branch, local + remote, alive only for an owner-stated
    reason. Update ticket `Status: done <date> — <commits>`, epic doc, board
    row; commit to main.
@@ -82,12 +82,12 @@ end.
 
 ## Gates
 
-`make spec` runs EVERY gate, EVERY stack, `set -eu`, nonzero on first
+`npm run spec` runs EVERY gate, EVERY stack, `set -eu`, nonzero on first
 failure. CI (`.github/workflows/ci.yml`) runs the same recipe — same steps,
 same order. A gate that exists locally but not in CI gets skipped under
 pressure; a CI gate not runnable locally trains the team to push red; either
 direction is a bug. The gate list lives in AGENTS.md (`## Commands`), the
-Makefile `GATES` var, and CI — `gate-sync` enforces the lockstep.
+`package.json` `spec` script chain, and CI — `gate-sync` enforces the lockstep.
 
 As stacks land, add the anti-drift gates the repo can afford: contract
 freshness (regenerate + `git diff --exit-code` — cheapest, highest value),
