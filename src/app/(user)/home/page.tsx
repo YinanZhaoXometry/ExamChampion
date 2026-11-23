@@ -135,6 +135,9 @@ export default async function HomePage() {
   const rest = recent ? goals.filter((g) => g.id !== recent.id) : goals;
   const next = rest[0] ?? null;
 
+  // bank.listTags 返回完整 TagRecord（Lane A 真實契約）；目標管理器只需名稱。
+  const tagNames = tags.map((t) => t.name);
+
   return (
     <main className="mx-auto min-h-screen w-full max-w-2xl bg-[#f6f7fb] px-6 py-10">
       <header className="mb-6 flex items-center justify-between">
@@ -153,7 +156,7 @@ export default async function HomePage() {
 
       <RecoSection reco={reco} />
 
-      <GoalManager goals={goals} tags={tags} />
+      <GoalManager goals={goals} tags={tagNames} />
 
       {/* 學習本進度佔位（spec B7）：學習本 epic 落地後接入。 */}
       <section className="mt-8 rounded-2xl border border-dashed border-[#cbd5e1] bg-white/60 p-6 text-center">

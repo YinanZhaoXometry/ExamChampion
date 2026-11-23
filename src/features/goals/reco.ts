@@ -46,8 +46,12 @@ export async function ruleCandidates(userId: string): Promise<RuleReco> {
 
   const candidates: RecoCandidate[] = [];
   for (const q of questions) {
-    const gradeHit = q.grade === settings.grade;
-    const matchedTopics = topics.filter((t) => q.tags.includes(t));
+    // bank 真實契約（Lane A）：年級/考點是 tags 裡的 kind 標籤，非題目欄位。
+    const gradeTag = q.tags.find((t) => t.kind === "grade");
+    const gradeHit = gradeTag?.name === settings.grade;
+    const matchedTopics = topics.filter((t) =>
+      q.tags.some((tag) => tag.kind === "topic" && tag.name === t),
+    );
     if (!gradeHit && matchedTopics.length === 0) continue;
 
     const basisParts: string[] = [];
@@ -56,8 +60,8 @@ export async function ruleCandidates(userId: string): Promise<RuleReco> {
 
     candidates.push({
       questionId: q.id,
-      stem: q.stem,
-      grade: q.grade,
+      stem: q.title,
+      grade: gradeTag?.name ?? null,
       matchedTopics,
       basis: basisParts.join("；"),
     });

@@ -56,8 +56,9 @@ async function unknownTopics(
   topics: string[],
 ): Promise<string | null> {
   if (topics.length === 0) return null;
-  const tags = await listTags(userId);
-  const unknown = topics.filter((t) => !tags.includes(t));
+  const tags = await listTags(userId, "topic");
+  const tagNames = new Set(tags.map((t) => t.name));
+  const unknown = topics.filter((t) => !tagNames.has(t));
   return unknown.length > 0 ? `未知考點標籤：${unknown.join("、")}` : null;
 }
 
