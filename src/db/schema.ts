@@ -7,3 +7,4 @@ export * from "@/features/bank/schema";
 export * from "@/features/settings/schema";
 export * from "@/features/goals/schema";
 export * from "@/features/practice/schema";
+export * from "@/features/book/schema";
