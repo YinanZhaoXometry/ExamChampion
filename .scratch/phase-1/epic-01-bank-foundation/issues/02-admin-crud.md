@@ -7,3 +7,10 @@
 - [ ] 下架=软删（status='removed'），数据不物理消失
 - [ ] 新增题目走 createQuestion，无第二写路径
 - [ ] npm run spec 绿；手测清单（/admin 增、下架、标签新增）通过
+
+## Comments
+
+- 2026-11-23 (t02 agent): 管理員新增題目以 `visibility: 'public'` 寫入——學生端 /bank 只讀 public+active（ticket 03），官方內容須可瀏覽；FR-34 默認私人針對的是學生自建題，不影響此處。
+- 2026-11-23 (t02 agent): `getUserDisplayNames` 一併落在 `features/auth/queries.ts`（與 `getUserRole` 同文件），ticket 03 的署名顯示直接消費，不再動 auth。
+- 2026-11-23 (t02 agent): 編輯／🖨️列印為禁用佔位按鈕（title 註明隨後續 epic）；下架帶 confirm 提示。
+- 2026-11-23 (t02 agent): 手測清單延後——worktree 無真實 DB/Google OAuth，無法登入真實 admin 賬號操作。已驗證：`npm run spec` 綠、`next build` 通過、dev server 冒煙（未帶會話訪問 /admin 得 307 → /login，proxy 門禁生效；layout role 復查為服務端代碼路徑，待 owner 有 DB 後按清單手測）。

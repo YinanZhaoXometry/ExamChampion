@@ -1,6 +1,7 @@
 import { and, asc, desc, eq, inArray, sql } from "drizzle-orm";
 
 import { db } from "@/db";
+import { getUserRole } from "@/features/auth";
 
 import { questionTags, questions, tags, votes } from "./schema";
 
@@ -205,4 +206,62 @@ export async function listTags(
     .from(tags)
     .where(kind ? eq(tags.kind, kind) : undefined)
     .orderBy(asc(tags.kind), asc(tags.name));
+}
+
+export type AdminQuestionListItem = {
+  id: string;
+  title: string;
+  visibility: "private" | "public";
+  origin: "official" | "community" | "ai";
+  uploaderId: string;
+  status: "active" | "removed";
+  deletedAt: Date | null;
+  createdAt: Date;
+  tags: BankTagSummary[];
+};
+
+/**
+ * 管理端題目清單（FR-3/37）：admin 专用讀——先以 userId 謂詞複查 admin role
+ * （AD-4 兩層門禁的第二層的查詢側補強；路由另有 layout gate），再讀全表
+ * （含 private 與 removed，供審核／下架列表）。這是本 feature 唯一允許
+ * 無 visibility 過濾的表級讀，門禁即 userId 謂詞。
+ */
+export async function listAdminQuestions(
+  userId: string,
+): Promise<AdminQuestionListItem[]> {
+  const role = await getUserRole(userId);
+  if (role !== "admin") return [];
+
+  const rows = await db
+    .select()
+    .from(questions)
+    .orderBy(desc(questions.createdAt));
+
+  if (rows.length === 0) return [];
+
+  const tagRows = await db
+    .select({
+      questionId: questionTags.questionId,
+      id: tags.id,
+      kind: tags.kind,
+      name: tags.name,
+    })
+    .from(questionTags)
+    .innerJoin(tags, eq(questionTags.tagId, tags.id))
+    .where(
+      inArray(
+        questionTags.questionId,
+        rows.map((r) => r.id),
+      ),
+    )
+    .orderBy(asc(tags.kind), asc(tags.name));
+
+  const tagsByQuestion = new Map<string, BankTagSummary[]>();
+  for (const t of tagRows) {
+    const list = tagsByQuestion.get(t.questionId) ?? [];
+    list.push({ id: t.id, kind: t.kind, name: t.name });
+    tagsByQuestion.set(t.questionId, list);
+  }
+
+  return rows.map((r) => ({ ...r, tags: tagsByQuestion.get(r.id) ?? [] }));
 }

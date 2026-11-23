@@ -14,9 +14,15 @@ export {
   type AddTagResult,
 } from "./actions/add-tag";
 export {
+  removeQuestion,
+  type RemoveQuestionResult,
+} from "./actions/remove-question";
+export {
   getQuestionsByIds,
+  listAdminQuestions,
   listBankQuestions,
   listTags,
+  type AdminQuestionListItem,
   type BankQuestionDetail,
   type BankQuestionFilters,
   type BankQuestionListItem,
