@@ -35,7 +35,7 @@ docs/agents/
   domain.md                  ← glossary/ADR reading rules (files created lazily)
 .scratch/
   phase-1/roadmap.md         ← the board: one row per epic, never pre-filed
-Makefile                     ← orchestrator: `make spec` = every gate
+package.json                 ← scripts + gate 编排（npm run spec = every gate）
 scripts/check-gate-sync.sh   ← gate-sync implementation
 .github/workflows/ci.yml     ← CI mirror of `make spec`
 _bmad-output/                ← BMad 规划产物（PRD / 架构 spine / memlog）
@@ -44,8 +44,8 @@ _bmad-output/                ← BMad 规划产物（PRD / 架构 spine / memlog
 ## Commands
 
 ```
-make spec              # every gate, CI-mirrored order; nonzero on first failure
-make gate-sync         # run one gate (same entry the recipe uses)
+npm run spec           # every gate, CI-mirrored order; nonzero on first failure
+npm run gate-sync      # run one gate (same entry the spec chain uses)
 npm run dev            # next dev（Turbopack）
 npm run build          # next build
 npm run lint           # eslint（flat config）
@@ -56,13 +56,13 @@ npx drizzle-kit migrate    # 应用迁移到 DATABASE_URL
 
 Gates run today (2026-11-23):
 
-<!-- gates:begin — keep in sync with Makefile `GATES` and CI (ci.yml runs `make spec`) -->
+<!-- gates:begin — keep in sync with package.json `spec` chain and CI (ci.yml runs `npm run spec`) -->
 1. gate-sync — AGENTS.md gate list ⇄ Makefile `GATES` ⇄ CI mirror stay in lockstep
 2. lint — eslint 零告警
 3. typecheck — tsc --noEmit 零错误
 <!-- gates:end -->
 
-Keep in sync with CI: `.github/workflows/ci.yml` runs `make spec` — same
+Keep in sync with CI: `.github/workflows/ci.yml` runs `npm run spec` — same
 steps, same order. A gate change lands in all three places in one commit.
 
 ## Architecture
@@ -84,8 +84,8 @@ Enforced conventions only — each with its gate or check:
 - **Board is the only tracker** — planning state lives in committed
   `.scratch/` files on `main`, not GitHub Issues; enforced by review plus the
   cross-session rules in `docs/agents/workflow.md`.
-- **Gate sequence lockstep** — the AGENTS.md gate list, the Makefile `GATES`
-  var, and CI stay identical; enforced by the `gate-sync` gate.
+- **Gate sequence lockstep** — the AGENTS.md gate list, the `package.json`
+  `spec` script chain, and CI stay identical; enforced by the `gate-sync` gate.
 - **Server-first** — mutations only via Server Actions; no third business API
   beyond AI-stream / presign Route Handlers; enforced by review (AD-1).
 
