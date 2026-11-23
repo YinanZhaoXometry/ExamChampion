@@ -14,6 +14,7 @@ const PROTECTED_PREFIXES = [
   "/print",
   "/admin",
   "/settings",
+  "/home",
 ];
 
 export default function proxy(request: NextRequest) {

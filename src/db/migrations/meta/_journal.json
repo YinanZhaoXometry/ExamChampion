@@ -8,6 +8,13 @@
       "when": 1795395251953,
       "tag": "0000_past_the_santerians",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1795395708307,
+      "tag": "0001_giant_wolverine",
+      "breakpoints": true
     }
   ]
 }

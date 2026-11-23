@@ -4,3 +4,4 @@
  */
 export * from "@/features/auth/schema";
 export * from "@/features/settings/schema";
+export * from "@/features/goals/schema";
