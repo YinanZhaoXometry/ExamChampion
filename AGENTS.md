@@ -102,8 +102,15 @@ Environment variables — owner file `src/env.ts`（校验入口），样例
 - `R2_PUBLIC_BASE_URL` — 桶自定义域名，**确定后不再更换**（URL 持久化在 Markdown 内，AD-6）
 - `AI_API_KEY` / `AI_BASE_URL` / `AI_VISION_MODEL` / `AI_TEXT_MODEL` — BigModel GLM（AD-5，升级模型只改 env）
 
-Persisted keys（表）— owner file `src/db/schema.ts`（聚合），当前：Better Auth
-核心表（user/session/account/verification，user 扩展 `role` 列，`features/auth/schema.ts`）。
+Persisted keys（表）— owner file `src/db/schema.ts`（聚合），当前：
+
+- Better Auth 核心：user（扩展 `role` 列）/session/account/verification（`features/auth/schema.ts`）
+- bank：questions/question_tags/tags/votes（`features/bank/schema.ts`）
+- settings：user_settings（`features/settings/schema.ts`）
+- goals：exam_goals/recommendations/reco_events（`features/goals/schema.ts`）
+- practice：attempts/question_mastery/question_variants（`features/practice/schema.ts`）
+- book：books/book_items（`features/book/schema.ts`）
+
 业务表随对应 epic 落地并登记于此。
 
 ## Gotchas
