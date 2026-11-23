@@ -107,6 +107,18 @@ Persisted keys（表）— owner file `src/db/schema.ts`（聚合），当前：
 
 ## Gotchas
 
+- **并行 Lane 各自生成 drizzle 迁移会在合并时对撞**（incident 2026-11-23）：
+  Lane A/B 各从自己的分支基态 generate 出编号相同的 `0000_*` 迁移与 journal，
+  合并时 `meta/_journal.json` add/add 冲突且两边 schema 快照互不兼容。规则：
+  **每条 Lane 落地自己的迁移文件没问题，merger 在合并第二条 Lane 时删掉
+  `src/db/migrations/` 全部内容，从合并后的聚合 schema 重新 generate 一份**
+  （生产库存在之前成立；此后迁移只允许串行生成）。drizzle-kit 会把
+  `src/db/index.ts` 一并求值，其顶层 `env()` 需要全部密钥——CI 里跑 generate
+  前先 `set -a; source .env.local; set +a` 或等价注入。
+- **Lane 间契约错位用"调用点适配"解决**（incident 2026-11-23）：后合并的
+  Lane（B）按自己声明的 stub 签名写调用点，与先合并 Lane（A）的真实导出
+  （更丰富的类型）typecheck 冲突。规则：stub 一律以"真实实现方"为准——merger
+  改后合并方的调用点，不改先合并方的导出面。
 - **create-next-app 会覆写既有文件的 repo brain**（2026-11-23）：CNA 自带
   `AGENTS.md`/`README.md`/`.gitignore`，并入非空仓库时必须 exclude 这三者并
   `git diff AGENTS.md` 校验——本次 CNA 的 agent-rules 块曾整个覆盖本文件，
