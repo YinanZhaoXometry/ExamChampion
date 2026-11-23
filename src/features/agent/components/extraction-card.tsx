@@ -15,9 +15,11 @@ import type { ExtractionCandidate } from "../extraction";
  * textarea 與年級/知識點標籤 select（選項由路由層傳入——客戶端不 import
  * bank barrel，會帶入 db）。確認走 confirmExtraction（→ book.importManual
  * AD-9 唯一寫入口）；捨棄僅前端移除，候選瞬態、不留任何痕跡。
+ * 私人/公開 mini-toggle（FR-34 / epic-08 spec B3）：默認私人，確認時透傳。
  */
 
 type TagOption = { id: string; name: string };
+type ShareChoice = "private" | "public";
 
 export function ExtractionCard({
   candidate,
@@ -37,6 +39,7 @@ export function ExtractionCard({
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
   const [editing, setEditing] = useState(false);
+  const [share, setShare] = useState<ShareChoice>("private");
 
   const [title, setTitle] = useState(candidate.title);
   const [bodyMd, setBodyMd] = useState(candidate.bodyMd);
@@ -54,6 +57,7 @@ export function ExtractionCard({
         setError(null);
         const result = await confirmExtraction({
           imageKeys,
+          share,
           candidate: {
             title,
             bodyMd,
@@ -192,6 +196,40 @@ export function ExtractionCard({
       )}
 
       {error ? <p className="mt-1.5 text-xs text-rose-600">{error}</p> : null}
+
+      {/* 私人/公開 mini-toggle（FR-34 / spec B3）：確認時透傳 share，默認私人 */}
+      <div className="mt-2.5 flex items-center gap-2">
+        <span className="text-xs font-bold text-[#475569]">可見性</span>
+        <div className="flex gap-1.5">
+          <button
+            type="button"
+            onClick={() => setShare("private")}
+            aria-pressed={share === "private"}
+            className={
+              share === "private"
+                ? "rounded-full bg-[#4f46e5] px-2.5 py-1 text-xs font-bold text-white transition"
+                : "rounded-full border border-[#e2e8f0] bg-white px-2.5 py-1 text-xs font-semibold text-[#64748b] transition hover:border-[#4f46e5]"
+            }
+          >
+            🔒 私人
+          </button>
+          <button
+            type="button"
+            onClick={() => setShare("public")}
+            aria-pressed={share === "public"}
+            className={
+              share === "public"
+                ? "rounded-full bg-[#4f46e5] px-2.5 py-1 text-xs font-bold text-white transition"
+                : "rounded-full border border-[#e2e8f0] bg-white px-2.5 py-1 text-xs font-semibold text-[#64748b] transition hover:border-[#4f46e5]"
+            }
+          >
+            🌍 公開
+          </button>
+        </div>
+        {share === "public" ? (
+          <span className="text-xs text-[#94a3b8]">確認後進題庫，可被頂/踩</span>
+        ) : null}
+      </div>
 
       <div className="mt-2.5 flex gap-2">
         <button

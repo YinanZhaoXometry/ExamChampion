@@ -4,12 +4,13 @@ import { db } from "@/db";
 import { getUserRole } from "@/features/auth";
 
 import { questionTags, questions, tags, votes } from "./schema";
+import type { VoteValue } from "./vote";
 
 /**
  * bank 查詢層（AD-11 / spec B5）：全部函數以會話 userId 為必要入參。
- * 例外口徑（ticket 01 驗收項）：votes 聚合讀只取公開計數列（up/down 總量），
- * 不涉及任何用戶私有列；題庫瀏覽屬「顯式公開讀」（visibility='public' AND
- * status='active'）——removed 題目永不出現（spec B6）。
+ * 例外口徑（ticket 01 驗收項）：votes 讀限兩類——公開計數聚合（up/down 總量）
+ * 與會話本人投票行（myVote，帶 userId 謂詞）；題庫瀏覽屬「顯式公開讀」
+ * （visibility='public' AND status='active'）——removed 題目永不出現（spec B6）。
  * 上傳者顯示名不在本層組裝：路由層經 auth feature 導出面取名（AD-11）。
  */
 
@@ -32,6 +33,8 @@ export type BankQuestionListItem = {
   uploaderId: string;
   upCount: number;
   downCount: number;
+  /** 會話本人對此題的投票（0=未投/已取消；additive，epic-08 spec B6）。 */
+  myVote: VoteValue;
   createdAt: Date;
 };
 
@@ -128,6 +131,15 @@ export async function listBankQuestions(
   }
   const votesByQuestion = new Map(voteRows.map((v) => [v.questionId, v]));
 
+  // 會話本人投票行（spec B6 myVote 高亮）：userId 謂詞讀，缺票即 0（未投）。
+  const myVoteRows = await db
+    .select({ questionId: votes.questionId, value: votes.value })
+    .from(votes)
+    .where(and(eq(votes.userId, userId), inArray(votes.questionId, questionIds)));
+  const myVoteByQuestion = new Map(
+    myVoteRows.map((v) => [v.questionId, v.value as VoteValue]),
+  );
+
   return rows.map((r) => ({
     id: r.id,
     title: r.title,
@@ -136,6 +148,7 @@ export async function listBankQuestions(
     uploaderId: r.uploaderId,
     upCount: votesByQuestion.get(r.id)?.upCount ?? 0,
     downCount: votesByQuestion.get(r.id)?.downCount ?? 0,
+    myVote: myVoteByQuestion.get(r.id) ?? 0,
     createdAt: r.createdAt,
   }));
 }

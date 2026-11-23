@@ -10,10 +10,12 @@ import { importManual } from "./actions";
  * ——題目行經 bank.createQuestion 唯一寫入口創建（AD-9），隨後進默認本。
  * 年級/知識點選項來自 bank.listTags 真實標籤（路由層傳入，客戶端不 import
  * bank barrel——會帶入 db）。題幹/答案為 Markdown 源（AD-7），提示支援
- * LaTeX。v1 固定私人可見（FR-34 完整公開分享歸 epic 08）。
+ * LaTeX。公開/私人 toggle（FR-34 / epic-08 spec B2）：默認私人，公開即
+ * 進題庫分享（share 透傳 importManual → createQuestion）。
  */
 
 type TagOption = { id: string; name: string };
+type ShareChoice = "private" | "public";
 
 export function ManualEntryDialog({
   gradeTags,
@@ -32,6 +34,7 @@ export function ManualEntryDialog({
   const [bodyMd, setBodyMd] = useState("");
   const [answerMd, setAnswerMd] = useState("");
   const [analysisMd, setAnalysisMd] = useState("");
+  const [share, setShare] = useState<ShareChoice>("private");
 
   const close = () => {
     setOpen(false);
@@ -49,6 +52,7 @@ export function ManualEntryDialog({
           answerMd,
           analysisMd: analysisMd.trim() === "" ? undefined : analysisMd,
           tagIds: tagIds.length > 0 ? tagIds : undefined,
+          share,
         });
         if (!result.ok) {
           setError(result.error);
@@ -62,6 +66,7 @@ export function ManualEntryDialog({
         setBodyMd("");
         setAnswerMd("");
         setAnalysisMd("");
+        setShare("private");
         router.push(`/book?filter=all&q=${result.questionId}&new=${result.questionId}`);
         router.refresh();
       })();
@@ -192,26 +197,42 @@ export function ManualEntryDialog({
                 />
               </label>
 
-              {/* 公開/私人（FR-34 / ticket 03）：v1 固定私人，toggle 佔位 */}
-              <div className="flex items-center gap-3 rounded-lg bg-[#f8fafc] px-3 py-2.5">
-                <span className="text-xs font-bold text-[#475569]">可見性</span>
-                <span className="inline-flex items-center gap-2">
+              {/* 公開/私人（FR-34 / epic-08 spec B2）：默認私人，公開進題庫分享 */}
+              <div className="rounded-lg bg-[#f8fafc] px-3 py-2.5">
+                <span className="mb-1.5 block text-xs font-bold text-[#475569]">
+                  可見性
+                </span>
+                <div className="flex gap-2">
                   <button
                     type="button"
-                    disabled
-                    title="公開分享隨社群功能上線"
-                    aria-pressed={false}
-                    className="relative h-5 w-9 cursor-not-allowed rounded-full bg-[#cbd5e1]"
+                    onClick={() => setShare("private")}
+                    aria-pressed={share === "private"}
+                    className={
+                      share === "private"
+                        ? "flex-1 rounded-lg bg-[#4f46e5] px-3 py-1.5 text-xs font-bold text-white transition"
+                        : "flex-1 rounded-lg border border-[#e2e8f0] bg-white px-3 py-1.5 text-xs font-semibold text-[#64748b] transition hover:border-[#4f46e5]"
+                    }
                   >
-                    <span className="absolute left-0.5 top-0.5 h-4 w-4 rounded-full bg-white shadow" />
+                    🔒 私人自用
                   </button>
-                  <span className="text-xs font-semibold text-[#475569]">
-                    私人
-                  </span>
-                </span>
-                <span className="text-xs text-[#94a3b8]">
-                  公開分享隨社群功能上線
-                </span>
+                  <button
+                    type="button"
+                    onClick={() => setShare("public")}
+                    aria-pressed={share === "public"}
+                    className={
+                      share === "public"
+                        ? "flex-1 rounded-lg bg-[#4f46e5] px-3 py-1.5 text-xs font-bold text-white transition"
+                        : "flex-1 rounded-lg border border-[#e2e8f0] bg-white px-3 py-1.5 text-xs font-semibold text-[#64748b] transition hover:border-[#4f46e5]"
+                    }
+                  >
+                    🌍 公開分享到題庫
+                  </button>
+                </div>
+                <p className="mt-1.5 text-xs text-[#94a3b8]">
+                  {share === "public"
+                    ? "公開後其他人可在題庫看到此題（署名），並可頂/踩。"
+                    : "僅自己可見，可練習、可導入學習本。"}
+                </p>
               </div>
 
               {error && (
