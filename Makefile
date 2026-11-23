@@ -4,7 +4,7 @@
 # spec`). Change all three in one commit; the gate-sync gate enforces it.
 
 SHELL := /bin/bash
-GATES = gate-sync
+GATES = gate-sync lint typecheck
 
 .PHONY: spec $(GATES)
 
@@ -18,3 +18,10 @@ spec: ## run every gate, nonzero on first failure
 
 gate-sync: ## AGENTS.md ⇄ Makefile ⇄ CI gate-list lockstep
 	@scripts/check-gate-sync.sh
+
+lint: ## eslint（Next.js 16 flat config）
+	@npm run lint --silent
+
+typecheck: ## tsc --noEmit
+	@npm run typecheck --silent
+

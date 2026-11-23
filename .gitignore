@@ -8,12 +8,15 @@
 # Environment
 .env
 .env.*
+!.env.example
 
 # Logs
 *.log
 
 # Dependencies / build outputs (adjust per stack)
 node_modules/
+.next/
+tsconfig.tsbuildinfo
 dist/
 build/
 __pycache__/
