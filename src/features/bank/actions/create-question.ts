@@ -19,8 +19,11 @@ import { revalidateKeys } from "../revalidate-keys";
  *   'ai' 將由 agent epic 的服務端確認路徑擴展本裁定函數，同樣不由客戶端傳入。
  * - uploader_id：取會話用戶。
  * - status：恆為 'active'（下架走軟刪 Action，見 B6）。
- * visibility 由調用方可選（FR-34/35：預設私人，公開分享需主動選擇），
- * 未傳時服務端套用預設 'private'。
+ * visibility 是 FR-34 明文的用戶選擇（epic-08 澄清：不在 AD-9 服務端裁定三項
+ * origin/uploader/status 之列）：輸入欄位為 `share`（'private'|'public'，預設
+ * private），服務端 zod 枚舉校驗後落 visibility 列。`visibility` 輸入欄位保留
+ * 給已合併的管理端調用方（create-question-dialog），`share` 為 B1 規範面、
+ * 兩者同傳時 `share` 優先。
  */
 const createQuestionInputSchema = z.object({
   title: z.string().trim().min(1, "標題不可為空").max(120),
@@ -28,6 +31,7 @@ const createQuestionInputSchema = z.object({
   answerMd: z.string().trim().min(1, "答案不可為空"),
   analysisMd: z.string().trim().optional(),
   tagIds: z.array(z.uuid()).max(20).optional(),
+  share: z.enum(["private", "public"]).optional(),
   visibility: z.enum(["private", "public"]).optional(),
 });
 
@@ -49,7 +53,8 @@ export async function createQuestion(
   if (!parsed.success) {
     return { ok: false, error: "輸入格式不正確，請檢查必填欄位" };
   }
-  const { title, bodyMd, answerMd, analysisMd, tagIds, visibility } = parsed.data;
+  const { title, bodyMd, answerMd, analysisMd, tagIds } = parsed.data;
+  const visibility = parsed.data.share ?? parsed.data.visibility ?? "private";
 
   // AD-9：origin / uploader_id / status 全部服務端裁定。
   const origin =
@@ -64,7 +69,7 @@ export async function createQuestion(
           bodyMd,
           answerMd,
           analysisMd: analysisMd ? analysisMd : null,
-          visibility: visibility ?? "private",
+          visibility,
           origin,
           uploaderId: session.user.id,
           status: "active",
