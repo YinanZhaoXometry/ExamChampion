@@ -7,6 +7,7 @@ import {
   deleteGoal,
   setRecent,
   updateGoal,
+  type GoalActionResult,
   type GoalFieldsInput,
 } from "@/features/goals/actions";
 import type { ExamGoal } from "@/features/goals/queries";
@@ -64,11 +65,21 @@ function GoalForm({
   tags,
   onClose,
   onSaved,
+  saveAction,
 }: {
   goal: ExamGoal | null;
   tags: string[];
   onClose: () => void;
   onSaved: (message: string) => void;
+  /**
+   * 保存動作由路由層注入（AD-11 / spec B2 ②）：頁面傳組合好的
+   * saveGoalAction（create/update ＋ 推薦快照重算第二動作）；缺省直連
+   * feature 動作（組件可獨立使用），首頁場景由路由層覆寫。
+   */
+  saveAction?: (
+    goalId: string | null,
+    input: GoalFieldsInput,
+  ) => Promise<GoalActionResult>;
 }) {
   const [name, setName] = useState(goal?.name ?? "");
   const [date, setDate] = useState(goal?.date ?? "");
@@ -86,9 +97,11 @@ function GoalForm({
     setError(null);
     const fields: GoalFieldsInput = { name, date, goalTopics: topics };
     startTransition(async () => {
-      const result = goal
-        ? await updateGoal(goal.id, fields)
-        : await createGoal(fields);
+      const result = saveAction
+        ? await saveAction(goal ? goal.id : null, fields)
+        : goal
+          ? await updateGoal(goal.id, fields)
+          : await createGoal(fields);
       if (result.ok) {
         onSaved(goal ? "已更新目標" : "已建立目標");
         onClose();
@@ -175,9 +188,15 @@ function GoalForm({
 export function GoalManager({
   goals,
   tags,
+  saveAction,
 }: {
   goals: ExamGoal[];
   tags: string[];
+  /** 透傳給 GoalForm 的路由層組合保存動作（可選，見 GoalForm 註記）。 */
+  saveAction?: (
+    goalId: string | null,
+    input: GoalFieldsInput,
+  ) => Promise<GoalActionResult>;
 }) {
   const [editing, setEditing] = useState<ExamGoal | "new" | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -282,6 +301,7 @@ export function GoalManager({
           tags={tags}
           onClose={() => setEditing(null)}
           onSaved={setNotice}
+          saveAction={saveAction}
         />
       )}
     </section>

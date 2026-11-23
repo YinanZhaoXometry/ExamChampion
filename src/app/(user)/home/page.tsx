@@ -1,57 +1,83 @@
 import Link from "next/link";
-import type { ReactNode } from "react";
 import { headers } from "next/headers";
+import { after } from "next/server";
 import { redirect } from "next/navigation";
 
-import { listTags } from "@/features/bank";
+import { getQuestionsByIds, listTags } from "@/features/bank";
 import { isInBook } from "@/features/book";
 import { AddToBookButton } from "@/features/book/components";
 import { GoalHero, GoalManager } from "@/features/goals/components";
 import {
+  appendRecoEvents,
   getRecentGoal,
+  getRecommendations,
   listGoals,
+  RECO_LIMIT,
+  recomputeRecommendations,
   ruleCandidates,
-  type RuleReco,
+  type RecoCandidate,
 } from "@/features/goals";
 
 import { auth } from "@/lib/auth";
 
+import { logRecoClickAction, saveGoalAction } from "./actions";
+
 // 會話讀取頁按本倉現行約定聲明為可阻塞（見 src/app/page.tsx 同款註記）。
 export const instant = false;
 
-/**
- * 推薦候選卡（ticket 03 / AD-12 前半）：考點 chip + basis 一行 + 入本按鈕
- * （spec B8：「加入學習本」接真——book.addToBook 由路由層注入的客戶端
- * 按鈕調用；已在學習本的題只顯示徽章，不再出按鈕）。
- */
-function RecoCard({
-  stem,
-  grade,
-  matchedTopics,
-  basis,
-  inBook,
-  importButton,
-}: {
+/** 推薦卡的渲染投影：快照行（rank/reason/basis）× 題目內容（路由層組合）。 */
+type RecoCardData = {
+  questionId: string;
   stem: string;
   grade: string | null;
   matchedTopics: string[];
-  basis: string;
+  reason: string;
+  basis: "ai" | "rule";
   inBook: boolean;
-  importButton: ReactNode;
-}) {
+};
+
+/** 規則候選 → 卡片投影（basis 恆 'rule'，reason 用規則命中文案）。 */
+function ruleCard(c: RecoCandidate): Omit<RecoCardData, "inBook"> {
+  return {
+    questionId: c.questionId,
+    stem: c.stem,
+    grade: c.grade,
+    matchedTopics: c.matchedTopics,
+    reason: c.basis,
+    basis: "rule",
+  };
+}
+
+/**
+ * 推薦候選卡（ticket 03 / epic 05 ticket 02）：basis 徽章（'ai'→「AI 推薦」
+ * + 個性化理由行；'rule'→「規則推薦」）+ 考點 chip + 入本按鈕。「加入學習本」
+ * 成功後附帶點擊埋點（B5：logRecoClickAction 經 onAdded 注入）。
+ */
+function RecoCard({ card }: { card: RecoCardData }) {
   const stemLine =
-    stem.length > 64 ? `${stem.replace("\n", " ").slice(0, 64)}…` : stem.replace("\n", " ");
+    card.stem.length > 64
+      ? `${card.stem.replace("\n", " ").slice(0, 64)}…`
+      : card.stem.replace("\n", " ");
 
   return (
     <li className="rounded-2xl border border-[#e2e8f0] bg-white p-5 shadow-sm">
       <p className="font-semibold text-[#1e293b]">{stemLine}</p>
       <p className="mt-2 flex flex-wrap gap-1.5">
-        {grade && (
+        <span
+          className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-semibold ${
+            card.basis === "ai"
+              ? "bg-[#eef2ff] text-[#4f46e5]"
+              : "bg-[#f1f5f9] text-[#475569]"
+          }`}
+        >
+          {card.basis === "ai" ? "AI 推薦" : "規則推薦"}
+        </span>
+        {card.grade && (
           <span className="inline-block rounded-full bg-[#f1f5f9] px-2.5 py-0.5 text-xs font-medium text-[#475569]">
-            {grade}
+            {card.grade}
           </span>
         )}
-        {matchedTopics.map((t) => (
+        {card.matchedTopics.map((t) => (
           <span
             key={t}
             className="inline-block rounded-full bg-[#eef2ff] px-2.5 py-0.5 text-xs font-medium text-[#4f46e5]"
@@ -60,27 +86,33 @@ function RecoCard({
           </span>
         ))}
       </p>
-      <p className="mt-2 text-xs text-[#64748b]">{basis}</p>
-      {inBook ? (
+      <p className="mt-2 text-xs text-[#64748b]">{card.reason}</p>
+      {card.inBook ? (
         <span className="mt-3 inline-flex items-center rounded-full bg-[#dcfce7] px-3 py-1 text-xs font-semibold text-[#166534]">
           ✓ 已在學習本
         </span>
       ) : (
-        <div className="mt-3">{importButton}</div>
+        <div className="mt-3">
+          <AddToBookButton
+            questionId={card.questionId}
+            label="加入學習本"
+            onAdded={logRecoClickAction.bind(null, card.questionId)}
+          />
+        </div>
       )}
     </li>
   );
 }
 
-/** 推薦區（spec B6/B7/B8）：未設年級 → 引導；否則「規則推薦」候選卡列表。 */
-function RecoSection({
-  reco,
-  inBookIds,
-}: {
-  reco: RuleReco;
-  inBookIds: ReadonlySet<string>;
+/**
+ * 推薦區（spec B5 / AD-12）：讀快照渲染，卡片標 basis；快照缺失 → 規則序
+ * 渲染（推薦區永不空，重算由頁面 after() 觸發）；未設年級 → 引導。
+ */
+function RecoSection({ cards, noGrade }: {
+  cards: RecoCardData[];
+  noGrade: boolean;
 }) {
-  if (reco.status === "no-grade") {
+  if (noGrade) {
     return (
       <section className="mt-8 rounded-2xl border border-dashed border-[#cbd5e1] bg-white/60 p-6 text-center">
         <p className="font-bold text-[#334155]">先去設定年級</p>
@@ -101,34 +133,18 @@ function RecoSection({
     <section className="mt-8">
       <div className="flex items-center gap-2">
         <h2 className="text-lg font-extrabold text-[#1e293b]">為你推薦</h2>
-        <span className="rounded-full bg-[#f1f5f9] px-2.5 py-0.5 text-xs font-medium text-[#475569]">
-          規則推薦
-        </span>
       </div>
       <p className="mt-1 text-xs text-[#94a3b8]">
-        依年級與最近目標考點的規則預篩；AI 重排與推薦理由將隨智能推薦 epic 上線。
+        依年級、最近目標考點與掌握狀態預篩；AI 會為你重排並寫下推薦理由。
       </p>
-      {reco.candidates.length === 0 ? (
+      {cards.length === 0 ? (
         <p className="mt-4 rounded-2xl border border-[#e2e8f0] bg-white p-5 text-center text-sm text-[#64748b] shadow-sm">
           題庫暫無符合年級／考點的題目。
         </p>
       ) : (
         <ul className="mt-4 space-y-3">
-          {reco.candidates.map((c) => (
-            <RecoCard
-              key={c.questionId}
-              stem={c.stem}
-              grade={c.grade}
-              matchedTopics={c.matchedTopics}
-              basis={c.basis}
-              inBook={inBookIds.has(c.questionId)}
-              importButton={
-                <AddToBookButton
-                  questionId={c.questionId}
-                  label="加入學習本"
-                />
-              }
-            />
+          {cards.map((card) => (
+            <RecoCard key={card.questionId} card={card} />
           ))}
         </ul>
       )}
@@ -137,27 +153,87 @@ function RecoSection({
 }
 
 /**
- * 首頁（ticket 02/03 / spec B7/B8）：目標 hero（最近目標倒計時 + 次近 chip）
- * + 目標管理 + 推薦區（本 epic 讀規則候選；快照歸 epic 05）+ 學習本入口。
- * 跨 feature 數據在路由層組合（AD-11）：goals / bank / book 分別取數；
- * 推薦卡「加入學習本」以 book 客戶端按鈕接真 addToBook（spec B8）。
+ * 首頁（ticket 02/03 / epic 05 ticket 02）：目標 hero + 目標管理 + 推薦區
+ * （**只讀快照**，LLM 不在渲染路徑，AD-12）+ 學習本入口。跨 feature 數據在
+ * 路由層組合（AD-11）：goals / bank / book 分別取數；快照缺失 → 規則序
+ * 渲染 + after() 離線重算（B2 ③）；渲染後 after() 批量記 impression（B5）。
  */
 export default async function HomePage() {
   const session = await auth.api.getSession({ headers: await headers() });
   if (!session) redirect("/login");
 
   const userId = session.user.id;
-  const [recent, goals, tags, reco] = await Promise.all([
+  const [recent, goals, tags, rule, snapshot] = await Promise.all([
     getRecentGoal(userId),
     listGoals(userId),
     listTags(userId),
     ruleCandidates(userId),
+    getRecommendations(userId),
   ]);
 
+  // 快照渲染（rank 序）；行對應的題目已下架/消失時跳過該行（防禦——快照
+  // 只靠觸發點重建）。快照缺失且已設年級 → 規則序渲染 + after() 重算。
+  const noGrade = rule.status === "no-grade";
+  const snapshotRows = snapshot.slice(0, RECO_LIMIT);
+  let cards: Omit<RecoCardData, "inBook">[] = [];
+  let recoStale = false;
+
+  if (!noGrade && snapshotRows.length > 0) {
+    const details = await getQuestionsByIds(
+      userId,
+      snapshotRows.map((row) => row.questionId),
+    );
+    const byId = new Map(details.map((d) => [d.id, d]));
+    const goalTopics = recent?.goalTopics ?? [];
+    cards = snapshotRows.flatMap((row) => {
+      const d = byId.get(row.questionId);
+      if (!d) return [];
+      const gradeTag = d.tags.find((t) => t.kind === "grade");
+      const matchedTopics = goalTopics.filter((t) =>
+        d.tags.some((tag) => tag.kind === "topic" && tag.name === t),
+      );
+      return [
+        {
+          questionId: row.questionId,
+          stem: d.title,
+          grade: gradeTag?.name ?? null,
+          matchedTopics,
+          reason: row.reason,
+          basis: row.basis,
+        },
+      ];
+    });
+  } else if (!noGrade) {
+    recoStale = true;
+    cards = rule.candidates.map(ruleCard);
+  }
+
   // 推薦卡的「已在學習本」狀態（spec B8/B9）：book.isInBook 路由層組合。
-  const recoQuestionIds =
-    reco.status === "ok" ? reco.candidates.map((c) => c.questionId) : [];
-  const inBookIds = await isInBook(userId, recoQuestionIds);
+  const inBookIds = await isInBook(
+    userId,
+    cards.map((c) => c.questionId),
+  );
+  const cardViews: RecoCardData[] = cards.map((c) => ({
+    ...c,
+    inBook: inBookIds.has(c.questionId),
+  }));
+
+  // B5 埋點：渲染後批量記 impression（實際渲染出的卡；規則回退也記——
+  // M3/C2 對比 AI 重排 vs 規則序的評估基線，AD-12）。
+  const renderedIds = cardViews.map((c) => c.questionId);
+  if (renderedIds.length > 0) {
+    after(async () => {
+      await appendRecoEvents(userId, renderedIds, "impression");
+    });
+  }
+  // B2 ③：快照缺失 → after() 內重算（LLM 不阻塞首頁渲染）。頁面為動態渲染
+  //（每次請求重讀 session），重算完成後無需 revalidate——下一次訪問自然
+  // 讀到新快照（revalidatePath 僅限 Server Function/Route Handler）。
+  if (recoStale) {
+    after(async () => {
+      await recomputeRecommendations(userId);
+    });
+  }
 
   // 次近目標：除去 hero 那個之後、按日期最近的一個（goals 已按日期升序）。
   const rest = recent ? goals.filter((g) => g.id !== recent.id) : goals;
@@ -184,9 +260,9 @@ export default async function HomePage() {
 
       <GoalHero recent={recent} next={next} />
 
-      <RecoSection reco={reco} inBookIds={inBookIds} />
+      <RecoSection cards={cardViews} noGrade={noGrade} />
 
-      <GoalManager goals={goals} tags={tagNames} />
+      <GoalManager goals={goals} tags={tagNames} saveAction={saveGoalAction} />
 
       {/* 學習本入口（spec B8 / ticket 02：學習本 epic 落地，佔位換真入口） */}
       <section className="mt-8 flex items-center justify-between rounded-2xl border border-[#e2e8f0] bg-white p-6 shadow-sm">

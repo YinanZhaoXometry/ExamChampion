@@ -43,13 +43,17 @@ export function LightsRow({
 /**
  * 「＋匯入學習本 / 加入學習本」（FR-33 / spec B8）：調 book.addToBook
  * 冪等導入默認本；成功後 router.refresh 讓徽章與列表重取。
+ * onAdded（spec B5 / epic 05）：成功後的附帶動作（首頁推薦卡傳點擊埋點
+ * server action）；其失敗不影響「已加入」結果展示。
  */
 export function AddToBookButton({
   questionId,
   label = "＋匯入學習本",
+  onAdded,
 }: {
   questionId: string;
   label?: string;
+  onAdded?: () => Promise<void> | void;
 }) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
@@ -63,6 +67,11 @@ export function AddToBookButton({
         const result = await addToBook({ questionIds: [questionId] });
         if (result.ok) {
           setState("done");
+          try {
+            await onAdded?.();
+          } catch {
+            // 埋點等附帶動作失敗不影響加入結果（動作內部應自行吞錯）。
+          }
           router.refresh();
         } else {
           setState("error");
