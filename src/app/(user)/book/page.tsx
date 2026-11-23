@@ -3,13 +3,18 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 
 import QuestionMarkdown from "@/components/question-markdown";
-import { getQuestionForUser, type BankQuestionDetail } from "@/features/bank";
+import {
+  getQuestionForUser,
+  listTags,
+  type BankQuestionDetail,
+} from "@/features/bank";
 import {
   getBookQuestions,
   getOrCreateDefaultBook,
   type BookQuestionListItem,
 } from "@/features/book";
 import { LightsRow, RemoveFromBookButton } from "@/features/book/components";
+import { ManualEntryDialog } from "@/features/book/manual-entry-dialog";
 import { getLightsWindow, getMasteryThreshold } from "@/features/settings";
 
 import { auth } from "@/lib/auth";
@@ -32,17 +37,22 @@ function parseFilter(value: string | string[] | undefined): BookFilter {
 }
 
 /**
- * 學習本主戰場（FR-10..15 / NFR-1 旗艦頁 / ticket 02 / spec B6..B10）。
+ * 學習本主戰場（FR-10..15 / NFR-1 旗艦頁 / ticket 02+03 / spec B6..B10）。
  * 路由殼只做組裝（AD-11）：本 feature 列表（紅綠燈/掌握已由 book queries
  * 經 practice 唯一推導組裝，spec B5）+ 題目內容（bank.getQuestionForUser）
- * + 閾值/窗口（settings）。
+ * + 標籤選項（bank.listTags，手錄彈窗用）+ 閾值/窗口（settings）。
  * 佈局：≥1024px 三欄（左列表 / 中詳情 / 右 Agent 佔位，spec B10），
- * 窄屏降級單列；篩選與選題走 URL searchParams。
+ * 窄屏降級單列；篩選與選題走 URL searchParams（?filter=&q=&new=——new 為
+ * 手錄成功後的「新收錄」徽章標記）。
  */
 export default async function BookPage({
   searchParams,
 }: {
-  searchParams: Promise<{ filter?: string | string[]; q?: string | string[] }>;
+  searchParams: Promise<{
+    filter?: string | string[];
+    q?: string | string[];
+    new?: string | string[];
+  }>;
 }) {
   const session = await auth.api.getSession({ headers: await headers() });
   if (!session) redirect("/login");
@@ -51,11 +61,21 @@ export default async function BookPage({
   const params = await searchParams;
   const filter = parseFilter(params.filter);
   const qParam = Array.isArray(params.q) ? params.q[0] : params.q;
+  const newParam = Array.isArray(params.new) ? params.new[0] : params.new;
 
   // 首訪自動建默認本（spec B2；getOrCreateDefaultBook 不含 revalidate，
   // 渲染期調用安全）。
   const book = await getOrCreateDefaultBook();
-  const items = await getBookQuestions(userId, book.id);
+  const [items, allTags] = await Promise.all([
+    getBookQuestions(userId, book.id),
+    listTags(userId),
+  ]);
+  const gradeTags = allTags
+    .filter((t) => t.kind === "grade")
+    .map((t) => ({ id: t.id, name: t.name }));
+  const topicTags = allTags
+    .filter((t) => t.kind === "topic")
+    .map((t) => ({ id: t.id, name: t.name }));
 
   const masteredCount = items.filter((i) => i.mastered).length;
   const progressPct =
@@ -153,6 +173,11 @@ export default async function BookPage({
                 🖨️ 列印練習
               </button>
             </div>
+
+            {/* 手動錄入（FR-11 渠道② / ticket 03：提交走 importManual 唯一組合口） */}
+            <div className="mt-2">
+              <ManualEntryDialog gradeTags={gradeTags} topicTags={topicTags} />
+            </div>
           </section>
 
           {visibleItems.length === 0 ? (
@@ -160,7 +185,9 @@ export default async function BookPage({
               {items.length === 0 ? (
                 <>
                   <p className="font-bold text-[#334155]">學習本還是空的</p>
-                  <p className="mt-1">從題庫導入，或稍後用手動錄入加入第一題。</p>
+                  <p className="mt-1">
+                    從題庫導入，或點上方「手動錄入題目」加入第一題。
+                  </p>
                   <Link
                     href="/bank"
                     className="mt-3 inline-block rounded-lg bg-[#4f46e5] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#4338ca]"
@@ -181,6 +208,7 @@ export default async function BookPage({
                   selected={selected?.questionId === item.questionId}
                   filter={filter}
                   lightsWindow={lightsWindow}
+                  isNew={item.questionId === newParam}
                 />
               ))}
             </ul>
@@ -330,17 +358,19 @@ export default async function BookPage({
   );
 }
 
-/** 左列題卡（FR-13/14）：勾選佔位 + 標題/標籤/紅綠燈/徽章/移出。 */
+/** 左列題卡（FR-13/14）：勾選佔位 + 標題/標籤/紅綠燈/徽章/移出；isNew 為手錄後「新收錄」標記。 */
 function BookCard({
   item,
   selected,
   filter,
   lightsWindow,
+  isNew = false,
 }: {
   item: BookQuestionListItem;
   selected: boolean;
   filter: BookFilter;
   lightsWindow: number;
+  isNew?: boolean;
 }) {
   return (
     <li
@@ -368,6 +398,11 @@ function BookCard({
             }`}
           >
             {item.title}
+            {isNew ? (
+              <span className="ml-2 inline-flex items-center rounded-full bg-[#fef9c3] px-2 py-0.5 text-xs font-semibold text-[#854d0e] align-middle">
+                新收錄
+              </span>
+            ) : null}
           </h3>
           {item.tags.length > 0 ? (
             <div className="mt-1.5 flex flex-wrap gap-1.5">
