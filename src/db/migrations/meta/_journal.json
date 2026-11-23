@@ -15,6 +15,13 @@
       "when": 1795397327084,
       "tag": "0001_condemned_banshee",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1795399330127,
+      "tag": "0002_windy_echo",
+      "breakpoints": true
     }
   ]
 }

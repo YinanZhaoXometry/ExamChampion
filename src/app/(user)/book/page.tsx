@@ -1,0 +1,438 @@
+import { headers } from "next/headers";
+import Link from "next/link";
+import { redirect } from "next/navigation";
+
+import QuestionMarkdown from "@/components/question-markdown";
+import {
+  getQuestionForUser,
+  listTags,
+  type BankQuestionDetail,
+} from "@/features/bank";
+import {
+  getBookQuestions,
+  getOrCreateDefaultBook,
+  type BookQuestionListItem,
+} from "@/features/book";
+import { LightsRow, RemoveFromBookButton } from "@/features/book/components";
+import { ManualEntryDialog } from "@/features/book/manual-entry-dialog";
+import { getLightsWindow, getMasteryThreshold } from "@/features/settings";
+
+import { auth } from "@/lib/auth";
+
+// 讀會話與數據的頁面宣告為可阻塞（同 /bank、/home 約定）。
+export const instant = false;
+
+/** 篩選口徑（URL searchParams：?filter=，可分享、刷新穩定）。 */
+type BookFilter = "all" | "unmastered" | "mastered";
+
+const FILTERS: { key: BookFilter; label: string }[] = [
+  { key: "all", label: "全部" },
+  { key: "unmastered", label: "未掌握" },
+  { key: "mastered", label: "已消滅" },
+];
+
+function parseFilter(value: string | string[] | undefined): BookFilter {
+  const raw = Array.isArray(value) ? value[0] : value;
+  return raw === "unmastered" || raw === "mastered" ? raw : "all";
+}
+
+/**
+ * 學習本主戰場（FR-10..15 / NFR-1 旗艦頁 / ticket 02+03 / spec B6..B10）。
+ * 路由殼只做組裝（AD-11）：本 feature 列表（紅綠燈/掌握已由 book queries
+ * 經 practice 唯一推導組裝，spec B5）+ 題目內容（bank.getQuestionForUser）
+ * + 標籤選項（bank.listTags，手錄彈窗用）+ 閾值/窗口（settings）。
+ * 佈局：≥1024px 三欄（左列表 / 中詳情 / 右 Agent 佔位，spec B10），
+ * 窄屏降級單列；篩選與選題走 URL searchParams（?filter=&q=&new=——new 為
+ * 手錄成功後的「新收錄」徽章標記）。
+ */
+export default async function BookPage({
+  searchParams,
+}: {
+  searchParams: Promise<{
+    filter?: string | string[];
+    q?: string | string[];
+    new?: string | string[];
+  }>;
+}) {
+  const session = await auth.api.getSession({ headers: await headers() });
+  if (!session) redirect("/login");
+  const userId = session.user.id;
+
+  const params = await searchParams;
+  const filter = parseFilter(params.filter);
+  const qParam = Array.isArray(params.q) ? params.q[0] : params.q;
+  const newParam = Array.isArray(params.new) ? params.new[0] : params.new;
+
+  // 首訪自動建默認本（spec B2；getOrCreateDefaultBook 不含 revalidate，
+  // 渲染期調用安全）。
+  const book = await getOrCreateDefaultBook();
+  const [items, allTags] = await Promise.all([
+    getBookQuestions(userId, book.id),
+    listTags(userId),
+  ]);
+  const gradeTags = allTags
+    .filter((t) => t.kind === "grade")
+    .map((t) => ({ id: t.id, name: t.name }));
+  const topicTags = allTags
+    .filter((t) => t.kind === "topic")
+    .map((t) => ({ id: t.id, name: t.name }));
+
+  const masteredCount = items.filter((i) => i.mastered).length;
+  const progressPct =
+    items.length === 0
+      ? 0
+      : Math.round((masteredCount / items.length) * 100);
+
+  const visibleItems = items.filter((i) => {
+    if (filter === "unmastered") return !i.mastered;
+    if (filter === "mastered") return i.mastered;
+    return true;
+  });
+
+  // 中欄詳情：選中條目的完整題目（bank 唯一讀口：公開或本人，AD-11）。
+  const selected = qParam
+    ? (items.find((i) => i.questionId === qParam) ?? null)
+    : null;
+  let detail: BankQuestionDetail | null = null;
+  if (selected) {
+    detail = await getQuestionForUser(userId, selected.questionId);
+  }
+
+  const threshold = await getMasteryThreshold(userId);
+  const lightsWindow = await getLightsWindow(userId);
+
+  return (
+    <div className="min-h-screen bg-[#f6f7fb]">
+      <header className="border-b border-[#e2e8f0] bg-white">
+        <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-4">
+          <h1 className="text-lg font-extrabold text-[#1e293b]">學習本</h1>
+          <Link
+            href="/"
+            className="text-sm text-[#64748b] transition-colors hover:text-[#1e293b]"
+          >
+            返回首頁
+          </Link>
+        </div>
+      </header>
+
+      <main className="mx-auto grid max-w-7xl grid-cols-1 gap-6 px-6 py-8 lg:grid-cols-[320px_minmax(0,1fr)_260px]">
+        {/* 左列：默認本標題 + 進度 + 篩選 + 題卡 */}
+        <aside className="space-y-4">
+          <section className="rounded-2xl border border-[#e2e8f0] bg-white p-5 shadow-sm">
+            <div className="flex items-center justify-between">
+              <h2 className="text-base font-extrabold text-[#1e293b]">
+                {book.name}
+              </h2>
+              <span className="text-xs font-semibold text-[#64748b]">
+                {masteredCount} / {items.length} 已消滅
+              </span>
+            </div>
+            <div className="mt-3 h-2.5 w-full overflow-hidden rounded-full bg-slate-100">
+              <div
+                className="h-full rounded-full bg-emerald-400 transition-all"
+                style={{ width: `${progressPct}%` }}
+              />
+            </div>
+            <p className="mt-2 text-xs text-[#94a3b8]">
+              連續 {threshold} 次答對即消滅；答錯歸零
+            </p>
+
+            {/* 篩選（URL searchParams） */}
+            <div className="mt-4 flex gap-2">
+              {FILTERS.map((f) => (
+                <Link
+                  key={f.key}
+                  href={`/book?filter=${f.key}`}
+                  className={`rounded-full px-3 py-1 text-xs font-semibold transition ${
+                    filter === f.key
+                      ? "bg-[#4f46e5] text-white"
+                      : "bg-[#f1f5f9] text-[#475569] hover:bg-[#e2e8f0]"
+                  }`}
+                >
+                  {f.label}
+                </Link>
+              ))}
+            </div>
+
+            {/* 批量操作佔位（spec B7 / FR-21：epic 07 接線，不造跨頁練習隊列） */}
+            <div className="mt-4 grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                disabled
+                title="批量重練隨紙本練習功能上線"
+                className="cursor-not-allowed rounded-lg border border-[#e2e8f0] bg-white px-3 py-1.5 text-xs font-semibold text-[#94a3b8]"
+              >
+                批量重練
+              </button>
+              <button
+                type="button"
+                disabled
+                title="列印練習隨紙本練習功能上線"
+                className="cursor-not-allowed rounded-lg border border-[#e2e8f0] bg-white px-3 py-1.5 text-xs font-semibold text-[#94a3b8]"
+              >
+                🖨️ 列印練習
+              </button>
+            </div>
+
+            {/* 手動錄入（FR-11 渠道② / ticket 03：提交走 importManual 唯一組合口） */}
+            <div className="mt-2">
+              <ManualEntryDialog gradeTags={gradeTags} topicTags={topicTags} />
+            </div>
+          </section>
+
+          {visibleItems.length === 0 ? (
+            <div className="rounded-2xl border border-dashed border-[#cbd5e1] bg-white/60 p-6 text-center text-sm text-[#64748b]">
+              {items.length === 0 ? (
+                <>
+                  <p className="font-bold text-[#334155]">學習本還是空的</p>
+                  <p className="mt-1">
+                    從題庫導入，或點上方「手動錄入題目」加入第一題。
+                  </p>
+                  <Link
+                    href="/bank"
+                    className="mt-3 inline-block rounded-lg bg-[#4f46e5] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#4338ca]"
+                  >
+                    去題庫逛逛
+                  </Link>
+                </>
+              ) : (
+                <p>這個篩選下沒有題目。</p>
+              )}
+            </div>
+          ) : (
+            <ul className="space-y-3">
+              {visibleItems.map((item) => (
+                <BookCard
+                  key={item.questionId}
+                  item={item}
+                  selected={selected?.questionId === item.questionId}
+                  filter={filter}
+                  lightsWindow={lightsWindow}
+                  isNew={item.questionId === newParam}
+                />
+              ))}
+            </ul>
+          )}
+        </aside>
+
+        {/* 中欄：題目詳情（QuestionMarkdown 唯一渲染，AD-7） */}
+        <section className="min-w-0">
+          {items.length === 0 ? (
+            <div className="rounded-2xl border border-dashed border-[#cbd5e1] bg-white/60 p-10 text-center text-sm text-[#64748b]">
+              從左側選一道題開始；紅綠燈與掌握進度會隨練習自動更新。
+            </div>
+          ) : !selected ? (
+            <div className="rounded-2xl border border-dashed border-[#cbd5e1] bg-white/60 p-10 text-center text-sm text-[#64748b]">
+              從左側選一道題查看題幹、答案與作答軌跡。
+            </div>
+          ) : !detail ? (
+            <div className="rounded-2xl border border-[#e2e8f0] bg-white p-10 text-center text-sm text-[#64748b] shadow-sm">
+              題目暫不可用（可能已下架）；移出後可重新導入可見的版本。
+            </div>
+          ) : (
+            <article className="rounded-2xl border border-[#e2e8f0] bg-white p-6 shadow-sm">
+              <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                <h2 className="text-xl font-extrabold text-[#1e293b]">
+                  {detail.title}
+                </h2>
+                <RemoveFromBookButton questionId={detail.id} />
+              </div>
+
+              {detail.tags.length > 0 ? (
+                <div className="mb-4 flex flex-wrap gap-1.5">
+                  {detail.tags.map((tag) => (
+                    <span
+                      key={tag.id}
+                      className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium ${
+                        tag.kind === "grade"
+                          ? "bg-[#dbeafe] text-[#1e40af]"
+                          : "bg-[#f1f5f9] text-[#475569]"
+                      }`}
+                    >
+                      {tag.name}
+                    </span>
+                  ))}
+                </div>
+              ) : null}
+
+              {/* 題幹（AD-7：全站唯一渲染組件 QuestionMarkdown） */}
+              <QuestionMarkdown markdown={detail.bodyMd} />
+
+              {/* 答案/解析 details 折疊 + 先獨立完成提示（spec B6 / FR-12） */}
+              <details className="mt-6 rounded-xl border border-[#e2e8f0] bg-[#f8fafc] p-4">
+                <summary className="cursor-pointer text-sm font-bold text-[#1e293b]">
+                  答案與解析
+                  <span className="ml-2 text-xs font-medium text-[#94a3b8]">
+                    建議先獨立完成再看
+                  </span>
+                </summary>
+                <div className="mt-4 border-t border-[#f1f5f9] pt-4">
+                  <p className="mb-2 text-xs font-bold uppercase tracking-wide text-[#94a3b8]">
+                    答案
+                  </p>
+                  <QuestionMarkdown markdown={detail.answerMd} />
+                  {detail.analysisMd ? (
+                    <>
+                      <p className="mb-2 mt-4 text-xs font-bold uppercase tracking-wide text-[#94a3b8]">
+                        解析
+                      </p>
+                      <QuestionMarkdown markdown={detail.analysisMd} />
+                    </>
+                  ) : null}
+                </div>
+              </details>
+
+              {/* 作答軌跡與 streak/threshold 進度（spec B6 / FR-13/14） */}
+              <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div className="rounded-xl border border-[#e2e8f0] bg-white p-4">
+                  <p className="mb-2 text-xs font-bold uppercase tracking-wide text-[#94a3b8]">
+                    最近作答
+                  </p>
+                  <LightsRow
+                    lights={selected.lights}
+                    window={lightsWindow}
+                  />
+                  <p className="mt-2 text-xs text-[#94a3b8]">
+                    最近 {lightsWindow} 次（含變式，新→舊）
+                  </p>
+                </div>
+                <div className="rounded-xl border border-[#e2e8f0] bg-white p-4">
+                  <p className="mb-2 text-xs font-bold uppercase tracking-wide text-[#94a3b8]">
+                    連對進度
+                  </p>
+                  {selected.mastered ? (
+                    <p className="text-sm font-extrabold text-emerald-600">
+                      已消滅
+                    </p>
+                  ) : (
+                    <>
+                      <div className="mb-2 h-2.5 w-full overflow-hidden rounded-full bg-slate-100">
+                        <div
+                          className="h-full rounded-full bg-emerald-400 transition-all"
+                          style={{
+                            width: `${Math.min(
+                              100,
+                              (selected.streak / threshold) * 100,
+                            )}%`,
+                          }}
+                        />
+                      </div>
+                      <p className="text-sm font-semibold text-[#1e293b]">
+                        {selected.streak} / {threshold}
+                      </p>
+                    </>
+                  )}
+                </div>
+              </div>
+
+              {/* ⚡單題死磕 → practice 路由（FR-21；掌握狀態機仍在 practice） */}
+              <Link
+                href={`/practice/${detail.id}`}
+                className="mt-6 block rounded-xl bg-[#4f46e5] py-3 text-center text-sm font-bold text-white transition hover:bg-[#4338ca]"
+              >
+                ⚡ 單題死磕
+              </Link>
+            </article>
+          )}
+        </section>
+
+        {/* 右欄：Agent 佔位卡（spec B10 / epic 06 接手） */}
+        <aside className="space-y-4">
+          <div className="rounded-2xl border border-dashed border-[#cbd5e1] bg-white/60 p-5 text-center">
+            <p className="font-bold text-[#334155]">學習助理</p>
+            <p className="mt-1 text-sm text-[#94a3b8]">
+              學習助理隨 Agent 功能上線
+            </p>
+            <button
+              type="button"
+              disabled
+              title="學習助理隨 Agent 功能上線"
+              className="mt-3 w-full cursor-not-allowed rounded-lg border border-[#e2e8f0] bg-white px-3 py-1.5 text-xs font-semibold text-[#94a3b8] lg:hidden"
+            >
+              展開學習助理
+            </button>
+          </div>
+        </aside>
+      </main>
+    </div>
+  );
+}
+
+/** 左列題卡（FR-13/14）：勾選佔位 + 標題/標籤/紅綠燈/徽章/移出；isNew 為手錄後「新收錄」標記。 */
+function BookCard({
+  item,
+  selected,
+  filter,
+  lightsWindow,
+  isNew = false,
+}: {
+  item: BookQuestionListItem;
+  selected: boolean;
+  filter: BookFilter;
+  lightsWindow: number;
+  isNew?: boolean;
+}) {
+  return (
+    <li
+      className={`rounded-2xl border bg-white p-4 shadow-sm transition ${
+        selected
+          ? "border-[#4f46e5] ring-1 ring-[#4f46e5]"
+          : "border-[#e2e8f0]"
+      }`}
+    >
+      <div className="flex items-start gap-2">
+        {/* 批量勾選 UI 佔位（spec B7：epic 07 接線） */}
+        <input
+          type="checkbox"
+          disabled
+          title="批量操作隨紙本練習功能上線"
+          className="mt-1 h-4 w-4 accent-[#4f46e5]"
+        />
+        <Link
+          href={`/book?filter=${filter}&q=${item.questionId}`}
+          className="min-w-0 flex-1"
+        >
+          <h3
+            className={`truncate text-sm font-bold ${
+              item.available ? "text-[#1e293b]" : "text-[#94a3b8]"
+            }`}
+          >
+            {item.title}
+            {isNew ? (
+              <span className="ml-2 inline-flex items-center rounded-full bg-[#fef9c3] px-2 py-0.5 text-xs font-semibold text-[#854d0e] align-middle">
+                新收錄
+              </span>
+            ) : null}
+          </h3>
+          {item.tags.length > 0 ? (
+            <div className="mt-1.5 flex flex-wrap gap-1.5">
+              {item.tags.map((tag) => (
+                <span
+                  key={tag.id}
+                  className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium ${
+                    tag.kind === "grade"
+                      ? "bg-[#dbeafe] text-[#1e40af]"
+                      : "bg-[#f1f5f9] text-[#475569]"
+                  }`}
+                >
+                  {tag.name}
+                </span>
+              ))}
+            </div>
+          ) : null}
+          <div className="mt-2.5 flex items-center gap-2">
+            <LightsRow lights={item.lights} window={lightsWindow} />
+            {item.mastered ? (
+              <span className="inline-flex items-center rounded-full bg-[#dcfce7] px-2 py-0.5 text-xs font-semibold text-[#166534]">
+                已消滅
+              </span>
+            ) : null}
+          </div>
+        </Link>
+        {item.available ? (
+          <RemoveFromBookButton questionId={item.questionId} />
+        ) : null}
+      </div>
+    </li>
+  );
+}
