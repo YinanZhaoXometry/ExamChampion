@@ -38,6 +38,13 @@ export async function generateAndStoreVariant(
   | { ok: true; variant: QuestionVariantRecord }
   | { ok: false; error: string }
 > {
+  // 身分自證（phase1 評審 MED）：exported "use server" 函數一律從會話重推
+  // 呼叫者，不信任參數 userId（與全倉 Server Action 紀律對齊）。
+  const session = await auth.api.getSession({ headers: await headers() });
+  if (!session || session.user.id !== userId) {
+    return { ok: false, error: "請先登入" };
+  }
+
   const question = await getQuestionForUser(userId, questionId);
   if (!question) return { ok: false, error: "題目不存在或無權訪問" };
 

@@ -54,7 +54,14 @@ export async function presignPut(
   const e = env();
   return getSignedUrl(
     s3(),
-    new PutObjectCommand({ Bucket: e.R2_BUCKET, Key: key, ContentType: contentType }),
+    new PutObjectCommand({
+      Bucket: e.R2_BUCKET,
+      Key: key,
+      ContentType: contentType,
+      // 簽名即上限（phase1 評審 HIGH）：PUT 時超出會被 R2 拒絕，
+      // 白名單不只靠調用方自覺（AD-6「直傳繞過服務端配額」防線）。
+      ContentLength: MAX_OBJECT_BYTES,
+    }),
     { expiresIn: 600 },
   );
 }

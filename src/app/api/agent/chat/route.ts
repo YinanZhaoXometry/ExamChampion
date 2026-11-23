@@ -64,6 +64,11 @@ export async function POST(request: Request) {
       { status: 400 },
     );
   }
+  // 圖片鍵必須屬於呼叫者自己的前綴（phase1 評審 MED：防跨用戶餵圖/路徑偽造）。
+  const keyPrefix = `u/${userId}/`;
+  if (parsed.data.imageKeys.some((k) => !k.startsWith(keyPrefix))) {
+    return NextResponse.json({ error: "圖片來源無效" }, { status: 400 });
+  }
   const { bookId, questionId, message, imageKeys } = parsed.data;
 
   // book 歸屬（userId 謂詞；非本書不可讀寫該會話線）。
