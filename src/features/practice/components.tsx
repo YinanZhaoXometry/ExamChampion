@@ -12,10 +12,13 @@ import {
   STRATEGY_LABELS,
   type StrategyKey,
 } from "@/features/practice/constants";
-import { recordAttempt } from "@/features/practice/actions/record-attempt";
 import { generateForQuestion } from "@/features/practice/actions/generate-for-question";
 import type { Light } from "@/features/practice/queries";
 import type { QuestionVariantRecord } from "@/features/practice/queries";
+import type {
+  RecordAttemptInput,
+  RecordAttemptResult,
+} from "@/features/practice/actions/record-attempt";
 
 /**
  * 練習作答自報閉環（票 04 / FR-26..28 / spec B9）：
@@ -39,6 +42,14 @@ export type PracticeClientProps = {
   lights: Light[];
   threshold: number;
   lightsWindow: number;
+  /**
+   * 判分動作由路由層注入（AD-11 / spec B2 ①）：頁面傳組合好的
+   * recordAttemptAction（recordAttempt + 推薦快照重算第二動作），
+   * 本組件不感知 goals——無 feature 反向 import 邊。
+   */
+  recordAttemptAction: (
+    input: RecordAttemptInput,
+  ) => Promise<RecordAttemptResult>;
 };
 
 type Toast = { kind: "success" | "error" | "info"; text: string } | null;
@@ -71,6 +82,7 @@ export function PracticeClient({
   lights: initialLights,
   threshold,
   lightsWindow,
+  recordAttemptAction,
 }: PracticeClientProps) {
   const [strategy, setStrategy] = useState<StrategyKey>(DEFAULT_STRATEGY);
   const [variant, setVariant] = useState<QuestionVariantRecord | null>(null);
@@ -132,7 +144,7 @@ export function PracticeClient({
     if (!variant) return;
     startReporting(() => {
       void (async () => {
-        const outcome = await recordAttempt({
+        const outcome = await recordAttemptAction({
           questionId: question.id,
           variantId: variant.id,
           result,

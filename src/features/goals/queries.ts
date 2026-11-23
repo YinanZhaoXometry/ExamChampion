@@ -2,7 +2,7 @@ import { and, asc, eq } from "drizzle-orm";
 
 import { db } from "@/db";
 
-import { examGoals } from "./schema";
+import { examGoals, recommendations } from "./schema";
 
 /**
  * goals 查詢（AD-3 / AD-11）：全部以 userId 為入參並過濾（NFR-4）。
@@ -61,4 +61,34 @@ export async function clearRecentFlag(userId: string): Promise<void> {
     .update(examGoals)
     .set({ isRecent: false, updatedAt: new Date() })
     .where(and(eq(examGoals.userId, userId), eq(examGoals.isRecent, true)));
+}
+
+/**
+ * 推薦快照讀（spec B1 / B5 / AD-12）：首頁只讀本表渲染（rank 序），LLM
+ * 不在渲染路徑。空數組 = 快照缺失（由調用方 after() 觸發重算或回退規則序）。
+ */
+export type RecommendationRow = {
+  questionId: string;
+  rank: number;
+  reason: string;
+  basis: "ai" | "rule";
+  generatedAt: Date;
+};
+
+export async function getRecommendations(
+  userId: string,
+): Promise<RecommendationRow[]> {
+  if (!userId) return [];
+
+  return db
+    .select({
+      questionId: recommendations.questionId,
+      rank: recommendations.rank,
+      reason: recommendations.reason,
+      basis: recommendations.basis,
+      generatedAt: recommendations.generatedAt,
+    })
+    .from(recommendations)
+    .where(eq(recommendations.userId, userId))
+    .orderBy(asc(recommendations.rank));
 }
