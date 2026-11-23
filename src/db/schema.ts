@@ -9,3 +9,4 @@ export * from "@/features/goals/schema";
 export * from "@/features/practice/schema";
 export * from "@/features/book/schema";
 export * from "@/features/agent/schema";
+export * from "@/features/print/schema";
