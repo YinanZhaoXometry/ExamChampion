@@ -19,3 +19,11 @@ export async function listTags(_userId: string): Promise<string[]> {
   void _userId;
   return [];
 }
+
+/** 題庫題目摘要（規則預篩候選集來源；ticket 03）。 */
+export async function listBankQuestions(
+  _userId: string,
+): Promise<BankQuestionSummary[]> {
+  void _userId;
+  return [];
+}
