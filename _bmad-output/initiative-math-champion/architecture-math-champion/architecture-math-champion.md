@@ -66,11 +66,11 @@ flowchart TD
 - **Prevents:** 两个 ORM/原生 SQL 散落；跨 feature 直连他人表；schema 定义与迁移分叉
 - **Rule:** 每张表定义在所属 feature 的 `schema.ts`，聚合导入到 `src/db/schema.ts`；迁移只经 `drizzle-kit`；feature A 需要数据 B 时调用 B 的 `queries.ts` 导出函数
 
-### AD-4 — 鉴权：Better Auth + 仅 Google，双角色
+### AD-4 — 鉴权：Better Auth + Google/邮箱密码双通道，双角色
 
-- **Binds:** FR-1（唯一登录方式）、FR-37（管理员专用界面）、FR-35（上传署名）
+- **Binds:** FR-1（Google 默认引导 + 邮箱密码，2026-11-23 修订）、FR-37（管理员专用界面）、FR-35（上传署名）
 - **Prevents:** 自造 session、第二套登录路径、admin 界面漏权限
-- **Rule:** Better Auth（Google social provider）持会话，凭据入自家 PG（Drizzle adapter）；用户表带 `role: 'user' | 'admin'`。门禁两层：`src/proxy.ts`（Next 16 已弃用 middleware 命名）仅做 `getSessionCookie()` 存在性检查（Edge、无 DB）；**真正的 role 校验**在 `/admin` layout 与全部 admin Server Actions 内经 `auth.api.getSession()` 复查——proxy 不是权限边界。v1 不做子账号/多角色
+- **Rule:** Better Auth 持会话（`emailAndPassword.enabled` + Google social provider），凭据入自家 PG（Drizzle adapter）；邮箱验证关闭（家庭信任模型 [A8]）；用户表带 `role: 'user' | 'admin'`。门禁两层：`src/proxy.ts`（Next 16 已弃用 middleware 命名）仅做 `getSessionCookie()` 存在性检查（Edge、无 DB）；**真正的 role 校验**在 `/admin` layout 与全部 admin Server Actions 内经 `auth.api.getSession()` 复查——proxy 不是权限边界。v1 不做子账号/多角色
 
 ### AD-5 — AI 接缝：唯一适配器，服务端专用，生成必须"结构化输出 + 自检"
 

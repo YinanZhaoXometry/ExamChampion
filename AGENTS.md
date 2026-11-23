@@ -73,7 +73,7 @@ steps, same order. A gate change lands in all three places in one commit.
 Stack: Next.js 16 App Router, server-first modular monolith. The ONE seam for
 each cross-cutting concern (invariants in the spine, AD-1..11):
 
-- **Auth** → `src/lib/auth`（Better Auth + 仅 Google；role 门禁在 /admin layout 与 admin Server Actions 复查，`src/proxy.ts` 只做会话存在性检查）
+- **Auth** → `src/lib/auth`（Better Auth：Google 社交 + 邮箱密码双通道；role 门禁在 /admin layout 与 admin Server Actions 复查，`src/proxy.ts` 只做会话存在性检查）
 - **Data access** → `src/db`（Drizzle client + schema 聚合）；每 feature 的读写只在其 `features/<domain>/queries.ts|actions.ts`，feature 间只经 `index.ts` 导出、单向依赖（AD-11）
 - **Provider/AI** → `src/lib/ai`（AI SDK 7 → BigModel GLM，模型名走 env；结构化输出+自检，仅服务端）
 - **File storage** → `src/lib/storage`（R2 单桶 presigned PUT / 桶自定义域名读）

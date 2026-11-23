@@ -18,7 +18,8 @@ npm run dev                # http://localhost:3000
 
 | 钥匙 | 哪里拿 | 拿什么 |
 |---|---|---|
-| **Google OAuth** | [console.cloud.google.com](https://console.cloud.google.com) | 建项目 → OAuth consent screen（External，测试用户加自己的 Gmail）→ 凭据 → OAuth 客户端 ID（Web 应用）→ **授权重定向 URI 填 `http://localhost:3000/api/auth/callback/google`**（部署后再补生产域名） |
+| **Neon Postgres** | [neon.tech](https://neon.tech)（免费档） | 建项目 → 复制连接串（带 `?sslmode=require`）→ `DATABASE_URL` |
+| **Google OAuth**（可选——邮箱密码登录不需要它） | [console.cloud.google.com](https://console.cloud.google.com) | 建项目 → OAuth consent screen（External，测试用户加自己的 Gmail）→ 凭据 → OAuth 客户端 ID（Web 应用）→ **授权重定向 URI 填 `http://localhost:3000/api/auth/callback/google`**（部署后再补生产域名） |
 | **Neon Postgres** | [neon.tech](https://neon.tech)（免费档） | 建项目 → 复制连接串（带 `?sslmode=require`）→ `DATABASE_URL` |
 | **Cloudflare R2** | [dash.cloudflare.com](https://dash.cloudflare.com) → R2 | 建桶 → R2 API Token（勾 Object Read & Write，限定该桶）→ 拿 Account ID + Token 的 Access Key/Secret → **桶设置里绑一个自定义域名**（如 `assets.你的域名.com`，走 Cloudflare DNS，几分钟生效）→ `R2_PUBLIC_BASE_URL=https://该域名` |
 | **BigModel GLM** | [bigmodel.cn](https://bigmodel.cn) | 注册 → API Keys → 新建 → `AI_API_KEY`（默认免费档 `glm-4.6v-flash`/`glm-4.7-flash`，够用） |
@@ -31,29 +32,44 @@ openssl rand -base64 32   # → BETTER_AUTH_SECRET
 
 配好后的 `.env.local` 参考 `.env.example` 的键位。**钥匙不进 git**（已 ignore）。
 
-## 3. 建表 + 首次运行
+> **最省事路径（2026-11-23 起）**：登录支持**邮箱密码**（不再强制 Google）。
+> 只配 `DATABASE_URL` + `BETTER_AUTH_SECRET` 就能注册/登录，先玩起来；
+> Google、R2、BigModel 之后随用随配。
+
+## 3. 建表 + 演示账号 + 首次运行
 
 ```bash
 npx drizzle-kit migrate    # 把 src/db/migrations 应用到 Neon
-npm run dev
+npm run seed:demo          # 创建演示账号 + 预置题库/学习本/目标/作答轨迹
+npm run dev                # http://localhost:3000
 ```
 
-打开 `http://localhost:3000` → Google 登录 → 自动进入 `/home`。
+**演示账号（预置了内容与轨迹）**：
 
-**把你自己设为网站管理员**（管理端 `/admin` 的入口）——用 Neon 控制台的 SQL Editor 执行：
+```
+邮箱：demo@mathchampion.app
+密码：demo1234
+角色：管理员（可进 /admin）
+预置：12 标签、4 道公开题、HKMO 備戰本（3 题）、
+      考试目标（113 天倒计时）、部分作答轨迹（红绿灯/连 2/3 进度可见）
+```
+
+脚本幂等，可安全重跑（`npm run seed:demo`）。
+
+**把其他账号设为网站管理员**——Neon 控制台 SQL Editor：
 
 ```sql
-UPDATE "user" SET role = 'admin' WHERE email = '你的gmail';
+UPDATE "user" SET role = 'admin' WHERE email = '邮箱';
 ```
 
-（重新登录一次会话即生效。此后在 `/admin` 录题、管标签，题库就有内容了。）
+（重新登录一次会话即生效。）
 
 ## 4. 各钥匙缺省时的功能降级
 
 | 缺哪把 | 影响 |
 |---|---|
-| Google | 无法登录（唯一登录方式）——其余全部不可见 |
-| Neon | 登录后任何读写 500 |
+| Neon | 无法登录/注册（账号存 PG）——其余全部不可用 |
+| Google | 邮箱密码登录不受影响；仅少一个社交按钮 |
 | R2 | 聊天传图 / 粘贴图片上传失败；纯文本功能不受影响 |
 | BigModel | AI 识题、变式出题、聊天问答不可用；推荐自动回退「規則推薦」 |
 
