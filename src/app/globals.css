@@ -24,3 +24,12 @@ body {
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
 }
+
+/* 列印視圖基線（epic 07 spec B7 / FR-30）：A4 版式；app 殼隱藏與
+   #print-sheet 顯示由組件上的 Tailwind print: 變體承擔。 */
+@media print {
+  @page {
+    size: A4;
+    margin: 14mm;
+  }
+}

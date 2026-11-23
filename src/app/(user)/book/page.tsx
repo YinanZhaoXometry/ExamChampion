@@ -22,6 +22,12 @@ import { getLightsWindow, getMasteryThreshold } from "@/features/settings";
 import { auth } from "@/lib/auth";
 import { publicUrl } from "@/lib/storage";
 
+import {
+  BookPrintBatchProvider,
+  BookPrintCheckbox,
+  BookPrintPanelButton,
+} from "./batch-print";
+
 // 讀會話與數據的頁面宣告為可阻塞（同 /bank、/home 約定）。
 export const instant = false;
 
@@ -115,6 +121,7 @@ export default async function BookPage({
   }));
 
   return (
+    <BookPrintBatchProvider>
     <div className="min-h-screen bg-[#f6f7fb]">
       <header className="border-b border-[#e2e8f0] bg-white">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-4">
@@ -167,24 +174,18 @@ export default async function BookPage({
               ))}
             </div>
 
-            {/* 批量操作佔位（spec B7 / FR-21：epic 07 接線，不造跨頁練習隊列） */}
+            {/* 批量操作（spec B7 / FR-21）：列印練習已由 epic 07 激活（批量勾選
+                → 底部浮條 / 本按鈕生成，ticket 03）；批量重練仍為佔位。 */}
             <div className="mt-4 grid grid-cols-2 gap-2">
               <button
                 type="button"
                 disabled
-                title="批量重練隨紙本練習功能上線"
+                title="批量重練仍在規劃中"
                 className="cursor-not-allowed rounded-lg border border-[#e2e8f0] bg-white px-3 py-1.5 text-xs font-semibold text-[#94a3b8]"
               >
                 批量重練
               </button>
-              <button
-                type="button"
-                disabled
-                title="列印練習隨紙本練習功能上線"
-                className="cursor-not-allowed rounded-lg border border-[#e2e8f0] bg-white px-3 py-1.5 text-xs font-semibold text-[#94a3b8]"
-              >
-                🖨️ 列印練習
-              </button>
+              <BookPrintPanelButton />
             </div>
 
             {/* 手動錄入（FR-11 渠道② / ticket 03：提交走 importManual 唯一組合口） */}
@@ -362,6 +363,7 @@ export default async function BookPage({
         />
       </main>
     </div>
+    </BookPrintBatchProvider>
   );
 }
 
@@ -388,13 +390,9 @@ function BookCard({
       }`}
     >
       <div className="flex items-start gap-2">
-        {/* 批量勾選 UI 佔位（spec B7：epic 07 接線） */}
-        <input
-          type="checkbox"
-          disabled
-          title="批量操作隨紙本練習功能上線"
-          className="mt-1 h-4 w-4 accent-[#4f46e5]"
-        />
+        {/* 批量勾選（spec B7 / FR-29 入口①：epic 07 ticket 03 激活——
+            勾選態在路由層 batch-print 客戶端組件） */}
+        <BookPrintCheckbox questionId={item.questionId} disabled={!item.available} />
         <Link
           href={`/book?filter=${filter}&q=${item.questionId}`}
           className="min-w-0 flex-1"

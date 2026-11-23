@@ -12,20 +12,23 @@ import { VoteButtons } from "./vote-buttons";
  *
  * `inBookIds` 由路由層經 book feature 導出面計算後傳入（AD-11：
  * book.isInBook + bank.listBankQuestions 在路由層組合，不做 feature↔feature
- * 反向調用）；`importButton` 同樣由路由層注入（book 的客戶端按鈕組件作
- * render slot——bank 不 import book，動作歸 book、組合歸路由層）。
- * 兩者皆不傳時維持佔位（book epic 未接入的場景）。
+ * 反向調用）；`importButton` / `printButton` 同樣由路由層注入（book / print
+ * 的客戶端按鈕組件作 render slot——bank 不 import book/print，動作歸所屬
+ * feature、組合歸路由層；printButton 為 epic 07 單題列印入口，FR-29）。
+ * 皆不傳時維持佔位（對應 feature 未接入的場景）。
  */
 export function BankQuestionList({
   questions,
   uploaderNames,
   inBookIds,
   importButton,
+  printButton,
 }: {
   questions: BankQuestionListItem[];
   uploaderNames?: Record<string, string>;
   inBookIds?: ReadonlySet<string>;
   importButton?: (questionId: string) => ReactNode;
+  printButton?: (questionId: string) => ReactNode;
 }) {
   if (questions.length === 0) {
     return (
@@ -76,6 +79,7 @@ export function BankQuestionList({
                 myVote={question.myVote}
               />
               <span className="ml-auto flex items-center gap-2">
+                {printButton ? printButton(question.id) : null}
                 {inBook ? null : importButton ? (
                   importButton(question.id)
                 ) : (
