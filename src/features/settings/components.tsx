@@ -2,11 +2,12 @@
 
 import { useState, useTransition } from "react";
 
-// 客戶端組件直接 import client-safe 葉模塊（barrel 會帶入 db）：
-// actions 經 "use server" 變為 server 引用；type import 編譯期擦除。
-import {
-  saveSettings,
-  type SaveSettingsResult,
+// 客戶端組件不直接 import feature action——保存動作由路由層組合注入
+// （app/(user)/settings/actions.ts 的 saveSettingsAction：保存＋AD-8 閾值重算），
+// feature→app 方向以 props 傳遞保持 AD-11 無環。
+import type {
+  SaveSettingsInput,
+  SaveSettingsResult,
 } from "@/features/settings/actions";
 import { GRADES } from "@/features/settings/constants";
 import type { UserSettings } from "@/features/settings/queries";
@@ -85,7 +86,13 @@ function Stepper({
  * 年級選擇 + 消滅閾值 stepper（1–10）+ 紅綠燈窗口 stepper（5–10）
  * + 判分方式 / 語言唯讀行。clamp 雙側：UI stepper + saveSettings zod（spec B3）。
  */
-export function SettingsForm({ initial }: { initial: UserSettings }) {
+export function SettingsForm({
+  initial,
+  onSaveAction,
+}: {
+  initial: UserSettings;
+  onSaveAction: (input: SaveSettingsInput) => Promise<SaveSettingsResult>;
+}) {
   const [grade, setGrade] = useState<string>(initial.grade ?? "");
   const [masteryThreshold, setMasteryThreshold] = useState(initial.masteryThreshold);
   const [lightsWindow, setLightsWindow] = useState(initial.lightsWindow);
@@ -95,7 +102,7 @@ export function SettingsForm({ initial }: { initial: UserSettings }) {
   function onSave() {
     setStatus(null);
     startTransition(async () => {
-      const result: SaveSettingsResult = await saveSettings({
+      const result: SaveSettingsResult = await onSaveAction({
         grade: grade === "" ? null : grade,
         masteryThreshold,
         lightsWindow,

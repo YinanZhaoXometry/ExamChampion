@@ -57,9 +57,10 @@ npx drizzle-kit migrate    # 应用迁移到 DATABASE_URL
 Gates run today (2026-11-23):
 
 <!-- gates:begin — keep in sync with package.json `spec` chain and CI (ci.yml runs `npm run spec`) -->
-1. gate-sync — AGENTS.md gate list ⇄ Makefile `GATES` ⇄ CI mirror stay in lockstep
+1. gate-sync — AGENTS.md gate list ⇄ package.json `spec` chain ⇄ CI mirror stay in lockstep
 2. lint — eslint 零告警
 3. typecheck — tsc --noEmit 零错误
+4. test — vitest run 全过（掌握状态机 + AI 生成 mock 测试）
 <!-- gates:end -->
 
 Keep in sync with CI: `.github/workflows/ci.yml` runs `npm run spec` — same
@@ -119,6 +120,11 @@ Persisted keys（表）— owner file `src/db/schema.ts`（聚合），当前：
   Lane（B）按自己声明的 stub 签名写调用点，与先合并 Lane（A）的真实导出
   （更丰富的类型）typecheck 冲突。规则：stub 一律以"真实实现方"为准——merger
   改后合并方的调用点，不改先合并方的导出面。
+- **npm 11.3 arborist 对 better-auth⇄vitest 的 peerOptional 解析会假失败**（incident
+  2026-11-23）：引入 vitest 时 `npm install` 报 peer 冲突，`npm install
+  --legacy-peer-deps` 一次后 lockfile 稳定，此后普通 install 可用。CI 的 `npm ci`
+  按 lockfile 装，不受影响；新 worktree 首次 bootstrap 若遇同类报错，同样加
+  `--legacy-peer-deps` 一次即可。
 - **create-next-app 会覆写既有文件的 repo brain**（2026-11-23）：CNA 自带
   `AGENTS.md`/`README.md`/`.gitignore`，并入非空仓库时必须 exclude 这三者并
   `git diff AGENTS.md` 校验——本次 CNA 的 agent-rules 块曾整个覆盖本文件，

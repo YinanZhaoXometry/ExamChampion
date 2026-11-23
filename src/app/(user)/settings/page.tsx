@@ -1,6 +1,7 @@
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 
+import { saveSettingsAction } from "./actions";
 import { SettingsForm } from "@/features/settings/components";
 import { getUserSettings } from "@/features/settings";
 
@@ -26,7 +27,7 @@ export default async function SettingsPage() {
       <p className="mb-6 text-sm text-[#64748b]">
         年級與判定參數；消滅閾值變更後將由練習狀態機以新閾值重算（epic 05 接線）。
       </p>
-      <SettingsForm initial={settings} />
+      <SettingsForm initial={settings} onSaveAction={saveSettingsAction} />
     </main>
   );
 }

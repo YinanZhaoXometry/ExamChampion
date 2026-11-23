@@ -8,8 +8,9 @@
     "start": "next start",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
+    "test": "vitest run",
     "gate-sync": "sh scripts/check-gate-sync.sh",
-    "spec": "npm run gate-sync && npm run lint && npm run typecheck"
+    "spec": "npm run gate-sync && npm run lint && npm run typecheck && npm run test"
   },
   "dependencies": {
     "@ai-sdk/openai-compatible": "^3.0.94",
