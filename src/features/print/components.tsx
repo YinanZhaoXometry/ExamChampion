@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 
 import QuestionMarkdown from "@/components/question-markdown";
 
-import { finishSession, markResult } from "./actions";
+import { createSession, finishSession, markResult } from "./actions";
 import type { PrintSessionDetailItem, PrintSessionStatus } from "./queries";
 
 /**
@@ -453,6 +453,184 @@ function PrintSheetSection({
         <span>家長批改　□ 對　□ 錯</span>
         <span>簽名：＿＿＿＿＿＿＿＿</span>
       </div>
+    </section>
+  );
+}
+
+/**
+ * 題庫單題一鍵列印（ticket 03 / FR-29 入口② / spec B2）：createSession([單題])
+ * → 跳詳情頁。由 /bank 路由以 render slot 注入 BankQuestionList（AD-11：
+ * bank 不 import print，組合歸路由層，同 AddToBookButton 模式）。
+ */
+export function QuickPrintButton({
+  questionId,
+  label = "🖨️ 列印",
+}: {
+  questionId: string;
+  label?: string;
+}) {
+  const router = useRouter();
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const print = () => {
+    if (pending) return;
+    setPending(true);
+    setError(null);
+    void (async () => {
+      const result = await createSession({ questionIds: [questionId] });
+      if (result.ok) {
+        router.push(`/print/${result.sessionId}`);
+      } else {
+        setPending(false);
+        setError(result.error);
+      }
+    })();
+  };
+
+  return (
+    <span className="inline-flex flex-col items-end gap-0.5">
+      <button
+        type="button"
+        onClick={print}
+        disabled={pending}
+        title="生成單題列印練習"
+        className="rounded-full border border-[#e2e8f0] bg-white px-3 py-1 text-xs font-medium text-[#475569] transition hover:border-[#4f46e5] hover:text-[#4f46e5] disabled:opacity-50"
+      >
+        {pending ? "生成中…" : label}
+      </button>
+      {error ? (
+        <span className="text-[10px] text-rose-600">{error}</span>
+      ) : null}
+    </span>
+  );
+}
+
+/** 選題器清單項：路由層由 book.getBookQuestions（默認本）組裝傳入（AD-11）。 */
+export type PrintPickerItem = {
+  questionId: string;
+  title: string;
+  mastered: boolean;
+  available: boolean;
+};
+
+/**
+ * /print 頁選題器（ticket 03 / FR-29 入口③ / spec B2）：手動勾選清單 +
+ * 「全選未掌握」快選（未掌握 = book 條目的 mastered=false 口徑，與 /book
+ * 篩選一致）→ createSession(勾選) → 跳詳情頁。
+ */
+export function PrintQuestionPicker({ items }: { items: PrintPickerItem[] }) {
+  const router = useRouter();
+  const [selected, setSelected] = useState<Set<string>>(new Set());
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const selectable = items.filter((i) => i.available);
+  const unmastered = selectable.filter((i) => !i.mastered);
+
+  const toggle = (questionId: string) => {
+    setSelected((prev) => {
+      const next = new Set(prev);
+      if (next.has(questionId)) {
+        next.delete(questionId);
+      } else {
+        next.add(questionId);
+      }
+      return next;
+    });
+  };
+
+  const selectUnmastered = () => {
+    setSelected(new Set(unmastered.map((i) => i.questionId)));
+  };
+
+  const create = () => {
+    if (pending || selected.size === 0) return;
+    setPending(true);
+    setError(null);
+    void (async () => {
+      const result = await createSession({ questionIds: [...selected] });
+      setPending(false);
+      if (result.ok) {
+        setSelected(new Set());
+        router.push(`/print/${result.sessionId}`);
+      } else {
+        setError(result.error);
+      }
+    })();
+  };
+
+  return (
+    <section className="rounded-2xl border border-[#e2e8f0] bg-white p-5 shadow-sm">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 className="text-base font-extrabold text-[#1e293b]">選題生成列印練習</h2>
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={selectUnmastered}
+            disabled={pending || unmastered.length === 0}
+            title="勾選學習本中所有未消滅的題"
+            className="rounded-lg border border-[#e2e8f0] bg-white px-3 py-1.5 text-xs font-semibold text-[#475569] transition hover:border-[#4f46e5] hover:text-[#4f46e5] disabled:opacity-50"
+          >
+            全選未掌握（{unmastered.length}）
+          </button>
+          <button
+            type="button"
+            onClick={() => setSelected(new Set())}
+            disabled={pending || selected.size === 0}
+            className="rounded-lg border border-[#e2e8f0] bg-white px-3 py-1.5 text-xs font-semibold text-[#64748b] transition hover:border-[#cbd5e1] hover:text-[#1e293b] disabled:opacity-50"
+          >
+            清空
+          </button>
+          <button
+            type="button"
+            onClick={create}
+            disabled={pending || selected.size === 0}
+            className="rounded-lg bg-[#4f46e5] px-4 py-1.5 text-xs font-semibold text-white transition hover:bg-[#4338ca] disabled:opacity-50"
+          >
+            {pending
+              ? "生成中…"
+              : selected.size > 0
+                ? `🖨️ 生成列印練習（${selected.size}）`
+                : "🖨️ 生成列印練習"}
+          </button>
+        </div>
+      </div>
+      {error ? (
+        <p className="mt-3 text-xs font-semibold text-rose-600">{error}</p>
+      ) : null}
+
+      {items.length === 0 ? (
+        <p className="mt-4 rounded-xl border border-dashed border-[#cbd5e1] bg-[#f8fafc] p-4 text-center text-sm text-[#64748b]">
+          學習本還是空的——先去題庫導入題目，再回來選題列印。
+        </p>
+      ) : (
+        <ul className="mt-4 max-h-72 space-y-1.5 overflow-y-auto pr-1">
+          {items.map((item) => (
+            <li key={item.questionId} className="flex items-start gap-2">
+              <input
+                type="checkbox"
+                disabled={!item.available}
+                checked={selected.has(item.questionId)}
+                onChange={() => toggle(item.questionId)}
+                className="mt-0.5 h-4 w-4 accent-[#4f46e5]"
+              />
+              <span
+                className={`min-w-0 flex-1 truncate text-sm ${
+                  item.available ? "text-[#1e293b]" : "text-[#94a3b8]"
+                }`}
+              >
+                {item.title}
+              </span>
+              {item.mastered ? (
+                <span className="shrink-0 inline-flex items-center rounded-full bg-[#dcfce7] px-2 py-0.5 text-xs font-semibold text-[#166534]">
+                  已消滅
+                </span>
+              ) : null}
+            </li>
+          ))}
+        </ul>
+      )}
     </section>
   );
 }

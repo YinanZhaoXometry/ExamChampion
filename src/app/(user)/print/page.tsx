@@ -2,7 +2,9 @@ import { headers } from "next/headers";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
+import { getBookQuestions, getOrCreateDefaultBook } from "@/features/book";
 import { listSessions } from "@/features/print";
+import { PrintQuestionPicker } from "@/features/print/components";
 
 import { auth } from "@/lib/auth";
 
@@ -10,15 +12,28 @@ import { auth } from "@/lib/auth";
 export const instant = false;
 
 /**
- * /print 列表頁（FR-29/31 / spec B6 / ticket 02）：進行中的列印練習會話卡
- * （標題/日期/題數/已批改 n/total/狀態 badge）→ 進入詳情。
- * 路由殼只做組裝（AD-11）；ticket 03 在本頁加選題器（含「全選未掌握」快選）。
+ * /print 列表頁（FR-29/31 / spec B6 / ticket 02+03）：選題器（入口③，
+ * book 默認本為清單、「全選未掌握」快選——print→book 單向邊經路由層，
+ * AD-11）+ 進行中的列印練習會話卡（標題/日期/題數/已批改 n/total/狀態
+ * badge）→ 進入詳情。
  */
 export default async function PrintPage() {
   const session = await auth.api.getSession({ headers: await headers() });
   if (!session) redirect("/login");
+  const userId = session.user.id;
 
-  const sessions = await listSessions(session.user.id);
+  const sessions = await listSessions(userId);
+
+  // 選題器清單：默認本（首訪自動建，spec book B2）；mastered 由 practice
+  // 唯一推導（book queries 內部消費，AD-8）。
+  const book = await getOrCreateDefaultBook();
+  const bookItems = await getBookQuestions(userId, book.id);
+  const pickerItems = bookItems.map((i) => ({
+    questionId: i.questionId,
+    title: i.title,
+    mastered: i.mastered,
+    available: i.available,
+  }));
 
   return (
     <div className="min-h-screen bg-[#f6f7fb]">
@@ -39,11 +54,14 @@ export default async function PrintPage() {
           把練習搬到紙上：列印訂正單，孩子作答後回來批改，結果照樣計入紅綠燈與掌握判定。
         </p>
 
+        {/* 選題器（FR-29 入口③ / ticket 03）：含「全選未掌握」快選 */}
+        <PrintQuestionPicker items={pickerItems} />
+
         {sessions.length === 0 ? (
           <div className="rounded-2xl border border-dashed border-[#cbd5e1] bg-white/60 p-10 text-center text-sm text-[#64748b]">
             <p className="font-bold text-[#334155]">還沒有列印練習</p>
             <p className="mt-1">
-              可以從學習本批量勾選、題庫單題列印，或在本頁選題生成（即將在此提供）。
+              在上方選題器勾選生成，或從學習本批量勾選、題庫單題列印。
             </p>
             <Link
               href="/book"
