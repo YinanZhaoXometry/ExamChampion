@@ -241,13 +241,13 @@ export async function createBook(
  * revalidate（渲染期調用見文件頭註記）；極端併發首訪可能建出同名兩本——
  * spec B1 未約束唯一性，v1 單賬號家庭風險可忽略（查詢取第一本）。
  */
-export async function getOrCreateDefaultBook(): Promise<{ id: string }> {
+export async function getOrCreateDefaultBook(): Promise<{ id: string; name: string }> {
   const session = await auth.api.getSession({ headers: await headers() });
   if (!session) throw new Error("getOrCreateDefaultBook 需要已登入會話");
   const userId = session.user.id;
 
   const [existing] = await db
-    .select({ id: books.id })
+    .select({ id: books.id, name: books.name })
     .from(books)
     .where(and(eq(books.userId, userId), eq(books.name, DEFAULT_BOOK_NAME)))
     .limit(1);
@@ -256,7 +256,7 @@ export async function getOrCreateDefaultBook(): Promise<{ id: string }> {
   const [row] = await db
     .insert(books)
     .values({ userId, name: DEFAULT_BOOK_NAME })
-    .returning({ id: books.id });
+    .returning({ id: books.id, name: books.name });
   return row;
 }
 

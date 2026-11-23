@@ -1,23 +1,29 @@
+import type { ReactNode } from "react";
+
 import type { BankQuestionListItem } from "../queries";
 import { OriginBadge } from "./origin-badge";
 import { TagChip } from "./tag-chip";
 
 /**
  * 學生端題庫列表（FR-33/36 / ticket 03）：標題、標籤 chip、來源署名、
- * 頂踩計數、「已在學習本」徽章與「＋匯入學習本」佔位。
+ * 頂踩計數、「已在學習本」徽章與「＋匯入學習本」按鈕。
  *
- * `inBookIds` 是 book epic 未落地前的 props 接口佔位：日後由路由層
- * 經 book feature 導出面（AD-11：book.isInBook + bank.listBankQuestions
- * 在路由層組合）計算後傳入；本票一律不傳，徽章永不出現。
+ * `inBookIds` 由路由層經 book feature 導出面計算後傳入（AD-11：
+ * book.isInBook + bank.listBankQuestions 在路由層組合，不做 feature↔feature
+ * 反向調用）；`importButton` 同樣由路由層注入（book 的客戶端按鈕組件作
+ * render slot——bank 不 import book，動作歸 book、組合歸路由層）。
+ * 兩者皆不傳時維持佔位（book epic 未接入的場景）。
  */
 export function BankQuestionList({
   questions,
   uploaderNames,
   inBookIds,
+  importButton,
 }: {
   questions: BankQuestionListItem[];
   uploaderNames?: Record<string, string>;
   inBookIds?: ReadonlySet<string>;
+  importButton?: (questionId: string) => ReactNode;
 }) {
   if (questions.length === 0) {
     return (
@@ -64,15 +70,18 @@ export function BankQuestionList({
                 👍 {question.upCount}　👎 {question.downCount}
               </span>
               <span className="ml-auto flex items-center gap-2">
-                <button
-                  type="button"
-                  disabled
-                  title="學習本上線後可用"
-                  className="cursor-not-allowed rounded-full border border-[#e2e8f0] bg-white px-3 py-1 text-xs font-medium text-[#94a3b8]"
-                >
-                  ＋匯入學習本
-                </button>
-                <span className="text-xs text-[#cbd5e1]">學習本上線後可用</span>
+                {inBook ? null : importButton ? (
+                  importButton(question.id)
+                ) : (
+                  <button
+                    type="button"
+                    disabled
+                    title="學習本上線後可用"
+                    className="cursor-not-allowed rounded-full border border-[#e2e8f0] bg-white px-3 py-1 text-xs font-medium text-[#94a3b8]"
+                  >
+                    ＋匯入學習本
+                  </button>
+                )}
               </span>
             </div>
           </li>
