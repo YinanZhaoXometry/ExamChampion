@@ -6,7 +6,24 @@ worktrees, branch names, and agent memory are advisory layers, never
 authority.
 
 Mechanize over memorize: any rule a machine can check becomes a gate in
-`make spec`; prose here is only for what code can't see.
+`npm run spec`; prose here is only for what code can't see.
+
+## Stage → artifact → tool ownership (this repo's names)
+
+| Stage | Artifact | Home | Played by |
+|---|---|---|---|
+| brief | `docs/product/brief-{name}/` | declared home | `bmad-product-brief` / owner |
+| PRD | `prd-{slug}/prd-{slug}.md` | `_bmad-output/initiative-*/` | `bmad-prd` |
+| UX | `docs/design/`（DESIGN.md + EXPERIENCE.md） | declared home | `bmad-ux`；交互基线 = `throwaway/prototype-ui-walkthrough` 原型 |
+| architecture spine | `architecture-{slug}/architecture-{slug}.md` | `_bmad-output/initiative-*/` | `bmad-architecture` |
+| grill/spec | `.scratch/phase-N/epic-NN-*/spec.md` | epic dir | owner session（路由 ladder 第 2 档） |
+| tickets | `.scratch/phase-N/epic-NN-*/issues/NN-*.md` | epic dir | owner session |
+| build | worktree 分支实现 | `../math-champion-p<N>-<NN>` | fresh implementer（agent） |
+| ADR / glossary | `docs/adr/` · 根 `GLOSSARY.md` | declared home（懒创建） | `domain-modeling` |
+
+Tool conventions: 规划工具一律 **infra-free**——产物直落 declared homes，memlog
+等工具状态由手维护；唯一例外 `_bmad/`（BMad 脚本基建，owner 批准 2026-11-23）。
+冲突规则见 `domain.md`：flag conflicts, never silently override。
 
 ## Routing ladder (pick by work size — never run the full chain mechanically)
 

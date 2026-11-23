@@ -9,9 +9,10 @@
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
+    "db-contract": "drizzle-kit generate && git diff --exit-code -- src/db/migrations",
     "seed:demo": "tsx --env-file=.env.local scripts/seed-demo.ts",
     "gate-sync": "sh scripts/check-gate-sync.sh",
-    "spec": "npm run gate-sync && npm run lint && npm run typecheck && npm run test"
+    "spec": "npm run gate-sync && npm run lint && npm run typecheck && npm run test && npm run db-contract"
   },
   "dependencies": {
     "@ai-sdk/openai-compatible": "^3.0.94",

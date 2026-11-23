@@ -8,6 +8,19 @@ on:
 jobs:
   spec:
     runs-on: ubuntu-latest
+    env:
+      # db-contract 门的 drizzle-kit generate 会求值 schema → src/db/index.ts
+      # 顶层 env()（AGENTS.md Gotchas）。占位值即可——迁移文件比对不需要真库。
+      DATABASE_URL: postgresql://placeholder:placeholder@localhost:5432/placeholder
+      BETTER_AUTH_SECRET: ci-placeholder-secret-ci-placeholder-secret
+      GOOGLE_CLIENT_ID: placeholder
+      GOOGLE_CLIENT_SECRET: placeholder
+      R2_ACCOUNT_ID: placeholder
+      R2_ACCESS_KEY_ID: placeholder
+      R2_SECRET_ACCESS_KEY: placeholder
+      R2_BUCKET: placeholder
+      R2_PUBLIC_BASE_URL: https://assets.placeholder.example
+      AI_API_KEY: placeholder
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

@@ -39,8 +39,16 @@ docs/
   phase-1/roadmap.md         ← the board: one row per epic, never pre-filed
 package.json                 ← scripts + gate 编排（npm run spec = every gate）
 scripts/check-gate-sync.sh   ← gate-sync implementation
-.github/workflows/ci.yml     ← CI mirror of `make spec`
-_bmad-output/                ← BMad 规划产物（PRD / 架构 spine / memlog）
+.github/workflows/ci.yml     ← CI mirror of `npm run spec`
+_bmad-output/                ← BMad 规划产物（PRD / 架构 spine / memlog）·
+                                仓库唯一获准的工具目录（owner 批准 2026-11-23）；
+                                其余规划产物一律落 declared homes（见下），工具不自带基建
+
+Declared homes（artifact class → 住址；懒创建）：
+  brief → docs/product/brief-{name}/ · UX → docs/design/（DESIGN.md+EXPERIENCE.md；
+  当前交互基线=throwaway/prototype-ui-walkthrough 分支原型）· 架构 spine →
+  _bmad-output/.../architecture-*/（既成事实，ratified）· ADR → docs/adr/ ·
+  术语表 → 根 GLOSSARY.md · 工单 → .scratch/
 ```
 
 ## Commands
@@ -54,6 +62,7 @@ npm run lint           # eslint（flat config）
 npm run typecheck      # tsc --noEmit
 npx drizzle-kit generate   # 由 src/db/schema.ts 生成迁移
 npx drizzle-kit migrate    # 应用迁移到 DATABASE_URL
+npm run db-contract        # generate + git diff 校验迁移与 schema 无漂移
 ```
 
 Gates run today (2026-11-23):
@@ -63,6 +72,7 @@ Gates run today (2026-11-23):
 2. lint — eslint 零告警
 3. typecheck — tsc --noEmit 零错误
 4. test — vitest run 全过（掌握状态机 + AI 生成 mock 测试）
+5. db-contract — drizzle-kit generate 后 `git diff --exit-code` 迁移与 schema 无漂移
 <!-- gates:end -->
 
 Keep in sync with CI: `.github/workflows/ci.yml` runs `npm run spec` — same
@@ -117,6 +127,10 @@ Persisted keys（表）— owner file `src/db/schema.ts`（聚合），当前：
 
 ## Gotchas
 
+- **AI agent 会话里裸 `npm`/`npx`/`node` 会挂**（incident 2026-11-23）：zcode/zsh
+  启动脚本注入的 nvm 懒加载别名在非交互 shell 报 `command not found:
+  _nvm_lazy_load`（owner 自己的终端正常）。规则：agent 会话一律显式
+  `/opt/homebrew/bin/{npm,npx,node}`；owner 终端不受影响。
 - **并行 Lane 各自生成 drizzle 迁移会在合并时对撞**（incident 2026-11-23）：
   Lane A/B 各从自己的分支基态 generate 出编号相同的 `0000_*` 迁移与 journal，
   合并时 `meta/_journal.json` add/add 冲突且两边 schema 快照互不兼容。规则：
