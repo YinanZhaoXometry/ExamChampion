@@ -3,3 +3,4 @@
  * 这里只做聚合导入 + re-export；drizzle-kit 迁移以本文件为入口。
  */
 export * from "@/features/auth/schema";
+export * from "@/features/bank/schema";

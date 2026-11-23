@@ -13,6 +13,19 @@ import { env } from "@/env";
  */
 export const auth = betterAuth({
   database: drizzleAdapter(db, { provider: "pg" }),
+  user: {
+    additionalFields: {
+      // role 是 user 表的擴展列（features/auth/schema.ts）；宣告後進入
+      // session.user 型別（AD-4）：/admin layout 與 admin Server Actions
+      // 經 auth.api.getSession() 復查 role。input: false 禁止客戶端自行賦值。
+      role: {
+        type: "string",
+        required: true,
+        defaultValue: "user",
+        input: false,
+      },
+    },
+  },
   socialProviders: {
     google: {
       clientId: env().GOOGLE_CLIENT_ID,
