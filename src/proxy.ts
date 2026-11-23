@@ -7,7 +7,15 @@ import { getSessionCookie } from "better-auth/cookies";
  * 真正的 role 校验在 /admin layout 与 admin Server Actions 内
  * 经 auth.api.getSession() 复查。
  */
-const PROTECTED_PREFIXES = ["/book", "/bank", "/practice", "/print", "/admin"];
+const PROTECTED_PREFIXES = [
+  "/book",
+  "/bank",
+  "/practice",
+  "/print",
+  "/admin",
+  "/settings",
+  "/home",
+];
 
 export default function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;

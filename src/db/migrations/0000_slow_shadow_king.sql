@@ -84,6 +84,25 @@ CREATE TABLE "votes" (
 	CONSTRAINT "votes_value_check" CHECK ("votes"."value" in (1, -1))
 );
 --> statement-breakpoint
+CREATE TABLE "user_settings" (
+	"user_id" text PRIMARY KEY NOT NULL,
+	"grade" text,
+	"mastery_threshold" integer DEFAULT 3 NOT NULL,
+	"lights_window" integer DEFAULT 8 NOT NULL,
+	"updated_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+--> statement-breakpoint
+CREATE TABLE "exam_goals" (
+	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
+	"user_id" text NOT NULL,
+	"name" text NOT NULL,
+	"date" date NOT NULL,
+	"goal_topics" text[] DEFAULT '{}'::text[] NOT NULL,
+	"is_recent" boolean DEFAULT false NOT NULL,
+	"created_at" timestamp with time zone DEFAULT now() NOT NULL,
+	"updated_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+--> statement-breakpoint
 ALTER TABLE "account" ADD CONSTRAINT "account_user_id_user_id_fk" FOREIGN KEY ("user_id") REFERENCES "public"."user"("id") ON DELETE no action ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "session" ADD CONSTRAINT "session_user_id_user_id_fk" FOREIGN KEY ("user_id") REFERENCES "public"."user"("id") ON DELETE no action ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "question_tags" ADD CONSTRAINT "question_tags_question_id_questions_id_fk" FOREIGN KEY ("question_id") REFERENCES "public"."questions"("id") ON DELETE restrict ON UPDATE no action;--> statement-breakpoint
@@ -97,4 +116,6 @@ CREATE INDEX "questions_visibility_status_idx" ON "questions" USING btree ("visi
 CREATE INDEX "questions_uploader_idx" ON "questions" USING btree ("uploader_id");--> statement-breakpoint
 CREATE UNIQUE INDEX "tags_kind_name_unique" ON "tags" USING btree ("kind","name");--> statement-breakpoint
 CREATE UNIQUE INDEX "votes_user_question_unique" ON "votes" USING btree ("user_id","question_id");--> statement-breakpoint
-CREATE INDEX "votes_question_idx" ON "votes" USING btree ("question_id");
+CREATE INDEX "votes_question_idx" ON "votes" USING btree ("question_id");--> statement-breakpoint
+CREATE INDEX "exam_goals_user_date_idx" ON "exam_goals" USING btree ("user_id","date");--> statement-breakpoint
+CREATE UNIQUE INDEX "exam_goals_recent_unique" ON "exam_goals" USING btree ("user_id") WHERE "exam_goals"."is_recent";
