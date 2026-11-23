@@ -28,11 +28,13 @@ src/
   env.ts                     ← 唯一环境变量入口（zod 校验）
   proxy.ts                   ← 会话存在性检查（Next 16 proxy，非权限边界）
 .env.example                 ← 环境变量样例（真实值在 Vercel env / 本地 .env.local）
-docs/agents/
-  workflow.md                ← process contract: epic lifecycle, worktrees, claims
-  issue-tracker.md           ← the .scratch/ board conventions (the tracker)
-  triage-labels.md           ← triage roles as board Status strings
-  domain.md                  ← glossary/ADR reading rules (files created lazily)
+docs/
+  deployment.md              ← 部署与本地启动实操手册（四把钥匙/Vercel/运维）
+  agents/
+    workflow.md                ← process contract: epic lifecycle, worktrees, claims
+    issue-tracker.md           ← the .scratch/ board conventions (the tracker)
+    triage-labels.md           ← triage roles as board Status strings
+    domain.md                  ← glossary/ADR reading rules (files created lazily)
 .scratch/
   phase-1/roadmap.md         ← the board: one row per epic, never pre-filed
 package.json                 ← scripts + gate 编排（npm run spec = every gate）
