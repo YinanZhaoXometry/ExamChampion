@@ -147,9 +147,8 @@ git worktree remove ../exam-champion-phase-<N> && git branch -d phase/<N>-<slug>
 - **Workflow installed and configured, not yet exercised.** Skills, the BMad
   runtime, the tracker config, and these docs are in place. No Phase has been
   planned and no worktree has been used.
-- **Uncommitted as of setup.** `main` had no commits on 2026-11-24 and the
-  setup was left uncommitted. The first commit must land before any worktree
-  is created.
+- **First commit landed 2026-11-24.** The workflow setup is committed on
+  `main` (`41651bc`), so a first worktree now has history to branch from.
 - **BMad writes to `docs/`** and no initiative is active.
 
 ## 5. Code boundaries
