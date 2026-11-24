@@ -1,0 +1,106 @@
+# AGENTS.md
+
+Guidance for AI agents working in this repository.
+
+## What this is
+
+**Exam Champion** (slug `exam-champion`, renamed from `chinese-champion` on
+2026-11-24): dedicated to learning across all Hong Kong primary school
+subjects. Only 语文 (Chinese Language) is set up so far.
+
+That is the owner's whole statement of 2026-11-24. No brief, PRD, or
+architecture exists, so nothing else has been decided: don't assume features,
+curriculum, age range, or platform, and don't infer scope or stack from the
+name. Product vision is BMad's job and lands in `docs/`.
+
+No application code yet, so there is no stack, package manager, build, test,
+or env var. Repo shape: single repo, single context. No git remote.
+
+## Repo layout
+
+Annotated map (canonical):
+[docs/project-structure.md](docs/project-structure.md). Update it in the same
+commit that adds or moves a directory.
+
+    AGENTS.md              ← this file: hard constraints and commands
+    CONTRIBUTING.md        ← reading order, env setup, workflow, gotchas
+    README.md              ← intro + pointers only
+    docs/                  ← all planning; also BMad's output folder
+      agents/              ← per-repo config the engineering skills read
+    .scratch/              ← local spec/epic/issue tracking (not created yet)
+    .agents/skills/        ← 67 project skills, canonical copies (28 BMad + 39 Matt Pocock)
+    .claude/skills/        ← relative symlinks into .agents/skills/
+    _bmad/                 ← BMad runtime: config + scripts. Tooling, not docs
+
+## Commands
+
+No application commands exist yet: nothing to install, build, test, or run.
+
+    git worktree add ../exam-champion-phase-<N> -b phase/<N>-<slug>    # Phase worktree
+    git worktree add ../exam-champion-fix-<slug> -b fix/<slug>         # bugfix worktree
+    git worktree remove ../exam-champion-phase-<N> && git branch -d phase/<N>-<slug>   # after merge to main
+
+    uv run _bmad/scripts/resolve_config.py --project-root . --key core.output_folder   # where BMad writes
+    /opt/homebrew/bin/npx skills list      # project skills and their sources
+
+## Hard rules
+
+The symptom and root cause behind each rule:
+[CONTRIBUTING.md](CONTRIBUTING.md), section 6.
+
+- **Node tools by absolute path in agent sessions**: `/opt/homebrew/bin/{node,npm,npx}`. Bare `node`, `npm`, and `npx` fail.
+- **Anything under `_bmad/` runs with `uv run`**, never bare `python3`: the scripts need Python 3.11+ and `python3` here is 3.9.
+- **Never `_bmad-output/`.** BMad writes to `docs/` (`core.output_folder` in `_bmad/config.toml`).
+- **Commit on `main` before the first worktree.** With no commits, `git worktree add -b` creates an orphan branch.
+- **Never build on the main checkout.** Every Phase and every bugfix runs in a standalone `git worktree`; remove the worktree and branch right after the merge into `main` is verified.
+- **`.scratch/` is the issue tracker**: committed, never ignored. No GitHub Issues.
+- **One pipeline per scope**: never run BMad's and the Matt Pocock skills over the same scope.
+- **Update the directory map in the same commit** that adds or moves a directory.
+
+## Dev workflow
+
+Process detail: [CONTRIBUTING.md](CONTRIBUTING.md). Tracker conventions:
+[docs/agents/issue-tracker.md](docs/agents/issue-tracker.md).
+
+> Store all BMAD outputs in `/docs`, never `_bmad-output/`. Track specs,
+> epics, and issues locally under `.scratch/phase-<N>-<slug>/epic-<M>-<slug>/`
+> (no GitHub Issues), restarting Epic numbering at 1 per Phase and
+> parallelizing independent slices when architecture boundaries allow. Develop
+> every Phase and every bugfix in a standalone `git worktree`, then remove the
+> worktree and branch after merging to `main`.
+
+BMad has one output folder (`core.output_folder` in `_bmad/config.toml`, set
+to `{project-root}/docs`) and groups work by initiative. It writes
+`docs/<initiative-folder>/…`, or loose folders in `docs/` when no initiative
+is active, not separate `docs/product/`, `docs/design/`, `docs/architecture/`
+trees.
+
+Ownership: BMAD owns the product vision, UX, and architecture spine (in
+`docs/`). The Matt Pocock skills own assumption stress-testing, specs,
+vertical-slice issues, TDD, and review (in `.scratch/`).
+
+## Agent skills
+
+### Issue tracker
+
+Local markdown under `.scratch/phase-<N>-<slug>/epic-<M>-<slug>/` (no GitHub Issues); status tracked inline. See [docs/agents/issue-tracker.md](docs/agents/issue-tracker.md).
+
+### Triage labels
+
+Default five roles (`needs-triage` / `needs-info` / `ready-for-agent` / `ready-for-human` / `wontfix`), written on the issue file's `Status:` line. See [docs/agents/triage-labels.md](docs/agents/triage-labels.md).
+
+### Domain docs
+
+Single-context, under `docs/`: `docs/GLOSSARY.md` and `docs/adr/`, created lazily. See [docs/agents/domain.md](docs/agents/domain.md).
+
+## Architecture
+
+None yet. The binding contract will be the architecture spine BMad writes to
+`docs/` (decisions `AD-n`). Until it exists, nothing about the system is
+decided.
+
+## State truth
+
+No environment variable is read. `.gitignore` already excludes `.env` and
+`.env.*`, keeping only `.env.example`. Register each variable here (key, owner
+file, meaning) in the commit that first reads it.

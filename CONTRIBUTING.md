@@ -1,0 +1,239 @@
+# Contributing
+
+Process path for Exam Champion. Hard constraints and commands live in
+[AGENTS.md](AGENTS.md); the directory map is
+[docs/project-structure.md](docs/project-structure.md).
+
+## 1. Planning docs: reading order
+
+No planning documents exist yet (2026-11-24). BMad writes them into `docs/`:
+inside the active initiative's folder when one is set, directly in `docs/`
+otherwise. Once they exist, read them in this order before touching a feature.
+
+| # | Read | Why | Written by |
+| --- | --- | --- | --- |
+| 1 | `brief-<slug>/brief-<slug>.md` | Product brief | `bmad-agent-analyst` |
+| 2 | `prd-<slug>/prd-<slug>.md` | PRD. New product or multi-Phase only | `bmad-agent-pm` |
+| 3 | `ux-<slug>/DESIGN.md`, then `EXPERIENCE.md` | UX. Only if the product has a UI | `bmad-ux` |
+| 4 | `architecture-<slug>/architecture-<slug>.md` | Architecture spine, decisions `AD-n` | `bmad-architecture` |
+| 5 | `.scratch/phase-<N>-<slug>/epic-<M>-<slug>/` | `spec.md`, `epic.md`, `issues/` | `/to-spec`, `/to-tickets` |
+
+`bmad-architecture` reads a ticket first. BMad's own help says that with no
+initiative file yet, `bmad-agent-po` writes it before architecture.
+
+Per-area vocabulary and decision records:
+[docs/agents/domain.md](docs/agents/domain.md).
+
+## 2. Environment setup
+
+Nothing needs installing to read or edit the planning docs: there is no
+application code yet. These are the tools the workflow itself uses, with the
+versions verified on this machine on 2026-11-24.
+
+```bash
+git --version                    # 2.45.0
+uv --version                     # 0.11.16  (~/.local/bin/uv)
+/opt/homebrew/bin/npx --version  # 11.3.0 (npm; Node 24.1.0)
+
+# Where BMad writes its output:
+uv run _bmad/scripts/resolve_config.py --project-root . --key core.output_folder
+#   {project-root}/docs
+
+# Project skills and where each came from:
+/opt/homebrew/bin/npx skills list
+```
+
+The commands that installed the project skills on 2026-11-24. Each skill is
+recorded in [skills-lock.json](skills-lock.json):
+
+```bash
+/opt/homebrew/bin/npx skills add bmad-code-org/BMAD-METHOD/skills/core-tools --skill '*' -y
+/opt/homebrew/bin/npx skills add bmad-code-org/BMAD-METHOD/skills/method --skill '*' -y
+/opt/homebrew/bin/npx skills@latest add mattpocock/skills -y
+```
+
+Then run `bmad setup` through the `bmad` skill, and check
+`output_folder` in `_bmad/config.toml` afterwards (see Gotchas).
+
+Critical warnings:
+
+- **Always `uv run` for anything under `_bmad/`.** Bare `python3` here is 3.9.5 and the scripts stop with `Python 3.11+ is required`.
+- **In agent sessions, call `/opt/homebrew/bin/{node,npm,npx}` by absolute path.** Bare `node`, `npm`, and `npx` fail with `command not found: _nvm_lazy_load`.
+- **Commit on `main` before the first worktree.** With no commits, `git worktree add … -b` creates an orphan branch.
+- **`_bmad-output/` must not come back.** BMad's default output folder is `{project-root}/_bmad-output`; this repo points it at `{project-root}/docs` in `_bmad/config.toml`.
+- **No env var exists yet.** `.gitignore` already excludes `.env` and `.env.*`, keeping only `.env.example`, so the first secret cannot be committed by accident.
+
+## 3. Workflow
+
+### Ownership
+
+- **BMAD** owns product vision, UX, and the architecture spine, all in `docs/`.
+- **Matt Pocock skills** own assumption stress-testing, specs, vertical-slice issues, TDD, and review, all in `.scratch/` (local markdown, no GitHub Issues).
+
+| Scope | Path |
+| --- | --- |
+| Small bug, one session | worktree → `/diagnosing-bugs` (if bug) → `/tdd` → `/implement` → `/code-review` → merge and cleanup |
+| Feature, single Phase | `bmad-agent-analyst` → (`bmad-ux` if UI) → `bmad-architecture` → `/grill-with-docs` → `/to-spec` → `/to-tickets` → `/tdd` → `/code-review` |
+| New product, multi-Phase | full pipeline, including `bmad-agent-pm` (PRD) before UX and architecture |
+
+The names above are the skills installed in `.agents/skills/`. BMad 6.13.0-next
+has retired `bmad-product-brief` and `bmad-prd` (Gotchas), and there is no
+`/diagnose` or `/to-issues` here: the skills are `/diagnosing-bugs` and
+`/to-tickets`.
+
+### Phase → Epic → Issue
+
+All tracking is local under `.scratch/`, committed to git. Epics restart at 1
+inside each Phase.
+
+```text
+.scratch/
+└── phase-<N>-<slug>/
+    └── epic-<M>-<slug>/
+        ├── spec.md          # complete user stories & technical spec
+        ├── epic.md          # slice table, parallel groups, status overview
+        └── issues/
+            ├── 01-<slug>.md # Status tracked inline
+            └── 02-<slug>.md
+```
+
+Full conventions: [docs/agents/issue-tracker.md](docs/agents/issue-tracker.md).
+
+**Parallel planning rule.** When planning a Phase, check module boundaries in
+the architecture spine (`architecture-<slug>/architecture-<slug>.md`). Mark
+independent Epics or slices in `epic.md` as **parallelizable** only when their
+code boundaries do not conflict; serialize dependent slices.
+
+### Per session
+
+1. **Plan on the main checkout.** Read the spine and the relevant decision
+   records before deciding anything. Commit the spec and its issues on `main`:
+   a worktree only sees committed files.
+2. **Create a worktree before any code.** Never implement on `main`.
+3. **Build through the issues.** Take the lowest-numbered open issue, set its
+   `Status:`, then `/tdd` → `/implement` → `/code-review` inside the worktree.
+   Point the session at the spec, the issue, and the decision by path rather
+   than paraphrasing them.
+4. **Merge and clean up** as soon as the merge into `main` is verified.
+5. **Record what bit you.** New gotchas go in section 6, dated, as symptom →
+   root cause → rule.
+
+### Git worktree lifecycle
+
+Every Phase and every bugfix gets a standalone worktree beside the repo.
+
+```bash
+# Phase
+git worktree add ../exam-champion-phase-<N> -b phase/<N>-<slug>
+
+# Bugfix
+git worktree add ../exam-champion-fix-<slug> -b fix/<slug>
+
+# Parallel lane inside a Phase: branch off the Phase branch, merge back into
+# the Phase branch first
+git worktree add ../exam-champion-phase-<N>-<lane> -b phase/<N>-<slug>/<lane> phase/<N>-<slug>
+
+# After the merge into main is verified: immediately
+git worktree remove ../exam-champion-phase-<N> && git branch -d phase/<N>-<slug>
+```
+
+## 4. Current state (2026-11-24)
+
+- **Empty project.** No code, stack, commands, tests, env vars, or remote.
+- **One product statement, nothing more.** Exam Champion (owner,
+  2026-11-24, renamed from `chinese-champion`) is dedicated to learning
+  across all Hong Kong primary school subjects; only 语文 (Chinese Language)
+  is set up so far. There is no brief, PRD, or architecture yet.
+- **Workflow installed and configured, not yet exercised.** Skills, the BMad
+  runtime, the tracker config, and these docs are in place. No Phase has been
+  planned and no worktree has been used.
+- **Uncommitted as of setup.** `main` had no commits on 2026-11-24 and the
+  setup was left uncommitted. The first commit must land before any worktree
+  is created.
+- **BMad writes to `docs/`** and no initiative is active.
+
+## 5. Code boundaries
+
+No code yet, so no modules and no boundaries. The rules bind from the first
+line of code. When the first slice lands, add one row per module here
+(Module | Owns | Writes | Governed by) and keep the per-directory owner lines
+in [docs/project-structure.md](docs/project-structure.md) in step with it.
+
+## 6. Gotchas
+
+New entries land here, dated: **<symptom>** (<date>): <root cause>. <imperative
+rule.>
+
+- **`node`, `npm`, `npx` fail with `command not found: _nvm_lazy_load`**
+  (2026-11-24): the interactive shell defines them as functions that call
+  nvm's lazy loader, which is not defined in a non-interactive agent shell. A
+  function wins over `PATH`, so prepending the Homebrew directory does not
+  help. In agent sessions call `/opt/homebrew/bin/{node,npm,npx}` by absolute
+  path.
+- **`npx skills add mattpock/skills` fails with `SKILLS_GIT_AUTH_FAILED`**
+  (2026-11-24): there is no GitHub account named `mattpock`. The owner is
+  `mattpocock`, and the CLI reports a missing repository as an authentication
+  failure. Use `mattpocock/skills`.
+- **`bmad setup` never asks where to put output, and an empty
+  `_bmad-output/` appears** (2026-11-24): BMad 6.13.0-next ships no
+  configuration questions, so setup writes the template default
+  `output_folder = "{project-root}/_bmad-output"` and creates that folder.
+  Hand-edit `output_folder` in `_bmad/config.toml` to `{project-root}/docs`
+  and delete the empty `_bmad-output/`. Setup never changes an existing value,
+  so the edit survives later runs.
+- **BMad output does not split into `docs/product/`, `docs/design/`,
+  `docs/architecture/`** (2026-11-24): BMad has one output folder and groups
+  work by initiative. Everything for one body of work sits together in
+  `docs/<initiative-folder>/`, or loose in `docs/` when no initiative is
+  active; a split by document type is not something its configuration can
+  express. Point `core.output_folder` at `docs/` and expect the initiative
+  layout.
+- **`bmad-product-brief`, `bmad-prd`, `bmad-create-epics-and-stories` are not
+  found** (2026-11-24): BMad 6.13.0-next retired them
+  ([retired.toml](.agents/skills/bmod-method/retired.toml)). Use
+  `bmad-agent-analyst` for a brief, `bmad-agent-pm` for a PRD, and
+  `bmad-agent-po` for epics and stories.
+- **A BMad script stops with `Python 3.11+ is required`** (2026-11-24): bare
+  `python3` here is 3.9.5 and has no `tomllib`. Run everything under `_bmad/`
+  with `uv run`, which provisions the interpreter.
+- **The first `git worktree add … -b <branch>` produces a branch with no
+  history** (2026-11-24): on a repository with no commits git prints
+  `No possible source branch, inferring '--orphan'` and creates an orphan
+  branch unrelated to `main`. Make the first commit on `main` before creating
+  any worktree.
+
+## 7. AI agent collaboration rules
+
+One owner, who plans and commits on the main checkout, plus agent sessions
+that implement in worktrees. Coordination state is committed files on `main`:
+a worktree cannot see anything else, so if it is not committed it does not
+exist.
+
+- **Never build on the main checkout.** Every Phase and every bugfix runs in a
+  standalone `git worktree`; remove the worktree and branch right after the
+  merge into `main` is verified.
+- **Store all BMAD outputs in `/docs`**, never `_bmad-output/`. Track specs,
+  epics, and issues locally under
+  `.scratch/phase-<N>-<slug>/epic-<M>-<slug>/` (no GitHub Issues), restarting
+  Epic numbering at 1 per Phase and parallelizing independent slices when
+  architecture boundaries allow.
+- **One pipeline per scope.** Never run BMad's and the Matt Pocock skills over
+  the same scope.
+- **Precise-path adds on the shared main checkout.** `git add <exact paths>`,
+  never `-A` or `.`. Leave foreign uncommitted work alone: never commit,
+  delete, or overwrite it.
+- **Update the directory map in the same commit** that adds or moves a
+  directory ([docs/project-structure.md](docs/project-structure.md)).
+- **Carry decision IDs.** Reference spine `AD-n` and ticket `R<n>` by ID in
+  specs and issues; never paraphrase them into a prompt without the path.
+- **Use glossary terms verbatim** ([docs/agents/domain.md](docs/agents/domain.md))
+  in code, docs, and issues. A ticket contradicting a decision or the glossary
+  is surfaced, never silently overridden.
+- **Check names against what is installed.** Before a doc or a plan names a
+  skill, confirm it is in `.agents/skills/` (`/opt/homebrew/bin/npx skills
+  list`). Retired and renamed skills are listed in
+  [retired.toml](.agents/skills/bmod-method/retired.toml).
+- **Same-named skills at user scope win in ZCode.** Where a Matt Pocock skill
+  is also installed under `~/.agents/skills/`, that copy is the one ZCode
+  loads; the project copy in `.agents/skills/` serves other agents and other
+  machines. Update both when a skill changes.

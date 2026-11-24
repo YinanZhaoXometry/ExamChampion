@@ -1,0 +1,81 @@
+# Issue tracker: Local Markdown
+
+Issues and specs for this repo live as markdown files in `.scratch/`, committed
+to git. No GitHub Issues. Configured 2026-11-24.
+
+## Layout: Phase → Epic → Issue
+
+Work is managed in Phases. Epics live under a Phase and restart at 1 inside
+each one.
+
+```text
+.scratch/
+└── phase-<N>-<slug>/
+    └── epic-<M>-<slug>/          # one directory per Epic (the "feature" directory)
+        ├── spec.md               # complete user stories & technical spec
+        ├── epic.md               # slice table, parallel groups, status overview
+        └── issues/
+            ├── 01-<slug>.md      # one vertical slice per file, numbered from 01
+            └── 02-<slug>.md
+```
+
+`.scratch/` does not exist yet. It is created when the first Epic of the first
+Phase is planned.
+
+## Conventions
+
+- The feature directory the skills refer to is the Epic directory,
+  `.scratch/phase-<N>-<slug>/epic-<M>-<slug>/`.
+- The spec is `spec.md` in that directory.
+- Implementation issues are one file per ticket at `issues/<NN>-<slug>.md`,
+  numbered from `01` in dependency order (blockers first), never a single
+  combined tickets file.
+- Status is a `Status:` line near the top of each issue file (role strings in
+  [triage-labels.md](triage-labels.md)). `epic.md` mirrors it as ✅ done /
+  ⬜ todo in its slice table, in the same commit.
+- `epic.md` also marks which Epics or slices are **parallelizable**.
+- Comments and conversation history append to the bottom of the file under a
+  `## Comments` heading.
+- Carry decision IDs into `spec.md` and `issues/`: architecture spine `AD-n`,
+  ticket requirement `R<n>`.
+- Standalone bugfix outside an Epic: its own `.scratch/<slug>/` directory with
+  a `Status:` line. A bug found inside an Epic is an `issues/` file there.
+- A worktree only sees committed files: commit a spec or an issue on `main`
+  before opening the worktree that implements it.
+
+## Relationship to BMad
+
+BMad's planning output lives in `docs/` (see
+[CONTRIBUTING.md](../../CONTRIBUTING.md), section 3). When `bmad-agent-po`
+builds a ticket tree it is `docs/initiative-<slug>/` holding
+`tickets/tickets.toml` and `tickets/epic-<slug>/`; the layout reference is
+[help/ticketing-and-epics.md](../../.agents/skills/bmod-method/help/ticketing-and-epics.md).
+
+One pipeline per scope: work tracked in `.scratch/` is not also sliced into
+BMad story tickets, and the other way round. How a `.scratch/` Epic maps to a
+BMad epic is not decided yet; record the decision here when the first
+initiative is planned.
+
+## When a skill says "publish to the issue tracker"
+
+Create the file inside the Epic directory, creating directories as needed:
+`spec.md` for a spec, `issues/<NN>-<slug>.md` for a ticket. A standalone
+bugfix goes in its own `.scratch/<slug>/`.
+
+## When a skill says "fetch the relevant ticket"
+
+Read the file at the referenced path. The user will normally pass the path or
+the issue number directly. Numbers come from the files on disk, never from
+memory.
+
+## Wayfinding operations
+
+Used by `/wayfinder`. The **map** is a file with one **child** file per ticket.
+The effort's directory is `.scratch/<effort>/`.
+
+- **Map**: `.scratch/<effort>/map.md` (the Notes / Decisions-so-far / Fog body).
+- **Child ticket**: `.scratch/<effort>/issues/NN-<slug>.md`, numbered from `01`, with the question in the body. A `Type:` line records the ticket type (`research`/`prototype`/`grilling`/`task`); a `Status:` line records `claimed`/`resolved`.
+- **Blocking**: a `Blocked by: NN, NN` line near the top. A ticket is unblocked when every file it lists is `resolved`.
+- **Frontier**: scan `.scratch/<effort>/issues/` for files that are open, unblocked, and unclaimed; first by number wins.
+- **Claim**: set `Status: claimed` and save before any work.
+- **Resolve**: append the answer under an `## Answer` heading, set `Status: resolved`, then append a context pointer (gist + link) to the map's Decisions-so-far in `map.md`.

@@ -1,0 +1,3 @@
+[core]
+project_name = "Exam Champion"
+output_folder = "{project-root}/docs"

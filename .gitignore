@@ -1,0 +1,10 @@
+# macOS
+.DS_Store
+
+# Environment: secrets are never committed. Only the template is tracked.
+.env
+.env.*
+!.env.example
+
+# Stack-specific ignores (dependencies, build output) get added with the
+# first scaffold.
