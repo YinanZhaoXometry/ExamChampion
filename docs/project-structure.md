@@ -2,7 +2,7 @@
 
 > **Drift rule:** update this map in the same commit that adds or moves a directory.
 
-Legend: **exists** = on disk (2026-11-24) · **lazy** = created the first time
+Legend: **exists** = on disk (2026-11-25) · **lazy** = created the first time
 it is needed, by the tool named. Single repo, single context; no monorepo
 split. No application code yet.
 
@@ -11,17 +11,27 @@ exam-champion/
 ├── AGENTS.md                 exists  Hard constraints and commands. The rulebook agents load
 ├── CONTRIBUTING.md           exists  Reading order, env setup, workflow, gotchas
 ├── README.md                 exists  Intro + pointers only
-├── .gitignore                exists  macOS junk and .env*; keeps .env.example
+├── .gitignore                exists  macOS junk, __pycache__/ and .env*; keeps .env.example
 ├── docs/                     exists  All planning. Also BMad's output folder (core.output_folder)
 │   ├── project-structure.md  exists  This map
 │   ├── agents/               exists  Per-repo config the engineering skills read
 │   │   ├── issue-tracker.md          Owns: where issues live, how they are published and fetched
 │   │   ├── triage-labels.md          Owns: the label strings for the five triage roles
 │   │   └── domain.md                 Owns: where the glossary and ADRs live, and reading rules
+│   ├── brief-exam-champion/  exists  Brief run for Exam Champion, at the docs/ root because no
+│   │                                  initiative is active. brief-exam-champion.md is the document,
+│   │                                  its .html the view, review-rubric.md the review;
+│   │                                  .memlog.md and .template.md are its run state
+│   ├── prd-exam-champion/    exists  PRD run for the first stage of Exam Champion, placed the same
+│   │                                  way. prd-exam-champion.md is the document; .memlog.md and
+│   │                                  .template.md are its run state
 │   ├── GLOSSARY.md           lazy    Term authority (/domain-modeling)
 │   ├── adr/                  lazy    Decision records, 0001-<slug>.md (/domain-modeling)
-│   └── initiative-<slug>/    lazy    BMad output for one initiative: brief-<slug>/, prd-<slug>/,
-│                                      ux-<slug>/, architecture-<slug>/, tickets/
+│   └── initiative-exam-champion-stage-1/  exists  BMad ticket tree for stage 1, active per
+│                                       _bmad/custom/config.user.toml: the initiative file
+│                                       (requirements R1-R7 lifted from the PRD), its .memlog.md,
+│                                       and tickets/ once epics are cut. A later
+│                                       initiative-<slug>/ follows the same shape
 ├── .scratch/                 lazy    Local specs, epics, issues. The issue tracker:
 │   │                                committed, never ignored
 │   └── phase-<N>-<slug>/
@@ -36,7 +46,7 @@ exam-champion/
     ├── config.toml                   Committed. [core] output_folder → {project-root}/docs
     ├── scripts/, core-tools/, method/ Committed. Scripts the BMad skills call, run with uv run
     ├── custom/.gitignore             Committed. Ignores *.user.toml
-    ├── custom/config.user.toml       Ignored, not created yet. Personal answers, active initiative
+    ├── custom/config.user.toml       Ignored. Created 2026-11-25: [core] active_initiative
     └── render/                       Ignored (own .gitignore). Machine-specific skill snapshots
 ```
 

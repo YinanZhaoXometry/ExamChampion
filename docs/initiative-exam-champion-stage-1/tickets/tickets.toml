@@ -1,0 +1,26 @@
+# Exam Champion stage 1 — the initiative's agreed children, in build order.
+# Drafted 2026-11-25 by SPEC from the initiative's R1-R7; R6 is deferred by
+# Decision (see the initiative's Notes), so no epic covers it yet.
+
+[[epic]]
+id = 1
+slug = "epic-shengzi-list"
+title = "The List: enter, see, fix"
+description = "The owner enters, corrects and removes 生字詞 and sees them grouped by 年級 with each one's state, on the running site. The app scaffold and deployment come with it as its first stories."
+covers = ["R1", "R2", "R3"]
+
+[[epic]]
+id = 2
+slug = "epic-sheet-print"
+title = "Pick a Batch, print a Sheet"
+description = "The owner picks about 20 not-known 生字詞 and prints a copy Sheet with writing grids and Hanyu Pinyin. The recall kind waits for OQ-1 and OQ-2 (version after)."
+covers = ["R4", "R5"]
+after = [{ epic = 1, needs = "the List and its known/not-known states" }]
+
+[[epic]]
+id = 3
+slug = "epic-marking-loop"
+title = "Mark the Sheet, bring the shaky ones back"
+description = "Marking a finished Sheet sets the marked 生字詞 not known and the rest known; the not-known-only pick view rides on epic 2's picker reading these states."
+covers = ["R7"]
+after = [{ epic = 2, needs = "the Batch and Sheet records a Sheet is marked from" }]

@@ -1,0 +1,389 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-field="title">Exam Champion</title>
+<style>
+:root {
+  color-scheme: light;
+  --page: #ecefec; --paper: #ffffff; --ink: #1c2321; --muted: #5f6b67; --rule: #d8dfdc;
+  --accent: #2c6e5a; --lead: #f3f7f5; --ask: #fff6e0; --ask-rule: #d9a521;
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+  --serif: Georgia, "Iowan Old Style", "Times New Roman", serif;
+}
+* { box-sizing: border-box; }
+html { background: var(--page); }
+body { margin: 0; padding: 2rem 1rem 3rem; font: 16px/1.6 var(--sans); color: var(--ink); }
+main { max-width: 52rem; margin: 0 auto; background: var(--paper); border: 1px solid var(--rule); box-shadow: 0 0.25rem 1.5rem rgb(0 0 0 / 6%); padding: 2.25rem 2.5rem 2.5rem; }
+header { padding-bottom: 1rem; border-bottom: 2px solid var(--ink); }
+.kicker { margin: 0 0 0.3rem; font: 700 0.72rem/1.2 var(--sans); letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent); }
+h1 { margin: 0; font: 700 2.1rem/1.15 var(--serif); letter-spacing: -0.01em; }
+.meta { margin: 0.4rem 0 0; font-size: 0.85rem; color: var(--muted); }
+.meta span + span::before { content: " · "; }
+.lead { margin-top: 1.5rem; padding: 1.25rem 1.5rem; background: var(--lead); border-left: 4px solid var(--accent); font: 1.08rem/1.6 var(--serif); }
+.lead p { margin: 0 0 0.85rem; }
+.lead > div > :last-child > :last-child { margin-bottom: 0; }
+.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem 1.75rem; margin-top: 1.75rem; }
+.grid section { min-width: 0; }
+.grid .wide { grid-column: 1 / -1; }
+section > h2 { margin: 0 0 0.5rem; padding-bottom: 0.3rem; border-bottom: 1px solid var(--rule); font: 700 0.78rem/1.2 var(--sans); letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent); }
+section p, section ul, section ol { margin: 0 0 0.75rem; }
+section ul, section ol { padding-left: 1.2rem; }
+section h3 { margin: 0.9rem 0 0.3rem; font-size: 0.95rem; }
+.ask { margin-top: 1.75rem; padding: 1.1rem 1.4rem; background: var(--ask); border: 1px solid var(--ask-rule); border-radius: 0.35rem; }
+.ask > h2 { border: 0; padding: 0; color: #86630c; }
+.vision { margin-top: 1.75rem; font: italic 1.02rem/1.6 var(--serif); color: var(--muted); }
+.vision > h2 { font-style: normal; }
+.rest { margin-top: 1.75rem; padding-top: 1.25rem; border-top: 1px solid var(--rule); font-size: 0.95rem; }
+.rest h2 { margin: 0 0 0.5rem; font: 700 0.78rem/1.2 var(--sans); letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
+table { width: 100%; border-collapse: collapse; margin: 0 0 1rem; font-size: 0.88rem; }
+th, td { padding: 0.35rem 0.5rem; border: 1px solid var(--rule); text-align: left; vertical-align: top; }
+pre { white-space: pre-wrap; font: 0.9rem/1.5 var(--sans); margin: 0; }
+a { color: var(--accent); }
+@media (max-width: 40rem) {
+  body { padding: 1rem 0.75rem 2rem; }
+  main { padding: 1.5rem 1.25rem; }
+  h1 { font-size: 1.65rem; }
+  .grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media print {
+  html { background: none; }
+  body { padding: 0; }
+  main { border: 0; box-shadow: none; padding: 0; max-width: none; }
+  .grid section { break-inside: avoid; }
+}
+</style>
+<style>
+pre.fallback { white-space: pre-wrap; word-wrap: break-word; }
+
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <p class="kicker">Product brief</p>
+    <h1 data-field="title">Exam Champion</h1>
+    <p class="meta"><span data-field="updated">2026-11-25</span><span data-field="status">final</span></p>
+  </header>
+  <section class="lead" data-section="Executive summary"><div data-body><div data-md="0"><pre class="fallback">Exam Champion is a web app for Hong Kong primary-school Chinese. Its first
+stage does one thing: help the owner&#x27;s child, now in Primary 3, remember
+生字詞, the new Chinese he keeps meeting in his Chinese study and does not
+know. He &quot;lost points in this final exam&quot; because of it (owner, 2026-11-24).
+
+The owner keeps those 生字詞 in one list, grouped by 年級 (grade). For a
+practice session the owner picks a batch of them, and the app compiles it
+into a PDF practice sheet with writing grids and Hanyu Pinyin. The sheet
+either shows each one to copy, or gives only the pinyin so the child writes
+from memory. The owner prints it and the child writes on paper: the child
+never uses the app or looks at a screen for it. When the sheet is done, the
+owner marks the 生字詞 still not known. The rest count as known, and the
+ones still not known can be picked again.
+
+Beyond this stage the owner wants Exam Champion to cover all Hong Kong
+primary school subjects.</pre></div></div></section>
+  <div class="grid">
+    <section class="wide" data-section="Problem"><h2>Problem</h2><div data-body><div data-md="1"><pre class="fallback">The owner&#x27;s child, now in Primary 3, &quot;always has some new chinese he does not
+know, therefore, he lost points in this final exam&quot; (owner, 2026-11-24). The
+first stage exists to fix that one thing: remembering 生字詞 (owner,
+2026-11-25; Assumptions, A1).</pre></div></div></section>
+    <section data-section="Solution"><h2>Solution</h2><div data-body><div data-md="2"><pre class="fallback">A web app, in Traditional Chinese, that turns the 生字詞 the child does not
+yet know into writing practice on paper.
+
+- The owner keeps the 生字詞 in one list, grouped by 年級 (grade).
+- For a practice session the owner picks a batch of a few 生字詞, or any batch
+  of them (the owner&#x27;s example is 20). Any 生字詞 that is not yet known can
+  be picked (owner, 2026-11-24 and 2026-11-25).
+- The app compiles the batch into a PDF with Chinese writing grids and Hanyu
+  Pinyin. The user chooses between two kinds of sheet: one that shows each
+  生字詞 to copy, or one that gives only the pinyin and has the child write
+  from memory (owner, 2026-11-25; Open questions, 3).
+- The owner prints the sheet and the child writes on paper. The child does
+  not use the app or look at a screen for it (owner, 2026-11-25).
+- When the sheet is done, the owner marks the 生字詞 the child still does not
+  know; every other 生字詞 on the sheet counts as known (owner, 2026-11-25).</pre></div></div></section>
+    <section data-section="What makes it different"><h2>What makes it different</h2><div data-body><div data-md="3"><pre class="fallback">The child never uses the app and never looks at a screen for it. The owner
+picks the batch, prints the sheet and marks the result (owner, 2026-11-25).
+Printing is not by itself the difference: 默書啦喂 prints practice sheets too
+(Open questions, 1; Assumptions, A2).</pre></div></div></section>
+    <section data-section="Who it serves"><h2>Who it serves</h2><div data-body><div data-md="4"><pre class="fallback">The owner, the child&#x27;s parent, enters the 生字詞, picks the batches, prints the
+sheets and marks the results (owner, 2026-11-24 and 2026-11-25).
+
+The child is in Primary 3 (小三) now (owner, 2026-11-25), practises on paper
+and never uses the app.</pre></div></div></section>
+    <section data-section="Success criteria"><h2>Success criteria</h2><div data-body><div data-md="5"><pre class="fallback">The coach&#x27;s proposal, not yet accepted by the owner (Assumptions, A4).
+
+- At the next 默書 (school dictation) or exam at school, the child loses no
+  marks on a 生字詞 already marked known on a sheet. Checked against the
+  graded school paper.
+- Stop rule: 生字詞 marked known on a sheet still lose marks at school, in a
+  number of consecutive 默書 or exams. The owner has not yet named that
+  number (Open questions, 2).</pre></div></div></section>
+    <section class="wide" data-section="Scope"><h2>Scope</h2><div data-body><div data-md="6"><pre class="fallback">In the first stage, the Solution above and nothing else: 语文 (Chinese
+Language) only, and within it only remembering 生字詞 (owner, 2026-11-25);
+Traditional Chinese throughout (owner, 2026-11-24).
+
+Out of the first stage (Assumptions, A5):
+
+- Anything the child does on a screen: no on-screen practice and no login for
+  the child (owner, 2026-11-25).
+- Other subjects: only 语文 is set up so far (owner, 2026-11-24).
+
+To avoid reinventing the wheel, the owner asked to learn from math-champion
+(owner, 2026-11-24) and to practise with &quot;那个打印模式&quot; (owner, 2026-11-25;
+Assumptions, A6).</pre></div></div></section>
+  </div>
+  
+  <section class="vision" data-section="Vision"><h2>Vision</h2><div data-body><div data-md="7"><pre class="fallback">Beyond this stage the owner&#x27;s stated aim is learning across all Hong Kong
+primary school subjects; only 语文 (Chinese Language) is set up so far (owner,
+2026-11-24; confirmed 2026-11-25).</pre></div></div></section>
+  <section class="rest" data-rest><div data-md="8"><pre class="fallback">## Assumptions
+
+What the coach inferred. The owner has confirmed none of it.
+
+- **A1 (Problem).** 生字詞 covers multi-character words as well as single
+  characters.
+- **A2 (What makes it different).** The advantage is ownership and focus: the
+  list holds exactly this child&#x27;s 生字詞 grouped by 年級, and any 生字詞 still
+  not known can be picked again without anyone having to remember it.
+- **A3 (Who it serves).** Nobody else uses the app, and the stakes are
+  personal use: no audience beyond the owner&#x27;s own family is stated.
+- **A4 (Success criteria).** Both criteria are the coach&#x27;s, and the stop rule
+  has no number.
+- **A5 (Scope).** The first stage also leaves out sound or speech, Cantonese
+  romanization, stroke-order animation, import from files, a preloaded
+  official character list and accounts for other families.
+- **A6 (Scope).** &quot;那个打印模式&quot; is the print mode of math-champion, which
+  already has batch selection, a printed session and marking; the build
+  reuses them.
+
+## Open questions
+
+The owner&#x27;s to answer. Each says when to revisit.
+
+1. **Why build this rather than use an existing app** (What makes it
+   different). 默書啦喂, a Hong Kong dictation app, already prints practice
+   sheets with 田字格, 粵拼 and 普通話拼音 and can show only the items marked
+   未掌握
+   ([App Store listing, read 2026-11-25](https://apps.apple.com/hk/app/id6753712775)).
+   Deferred by the owner on 2026-11-25. Revisit when the owner raises it.
+2. **What would show it is working, and what would make the owner stop**
+   (Success criteria). The owner has named no bar or stop rule. Revisit
+   before the first sheet is used.
+3. **Whether pinyin alone is a usable prompt for this child** (Solution). It
+   depends on whether the school teaches Chinese in Putonghua or in Cantonese
+   (普教中 or 粵教中), which the owner has not said; Hanyu Pinyin belongs to the
+   separate Putonghua subject (普通話科課程指引, 2017). Deferred by the owner on
+   2026-11-25. Revisit when the recall sheet is specified.
+4. **Hong Kong glyph forms** (Solution). The reference for Hong Kong schools
+   is 《常用字字形表》, whose forms differ from Taiwan&#x27;s. Deferred by the owner
+   on 2026-11-25. Revisit when characters are first entered and the sheet
+   layout is designed.
+5. **How the child practises at home now** (Problem, What makes it
+   different). Asked three times on 2026-11-25 and not answered. Revisit when
+   the owner raises it.</pre></div></section>
+</main>
+<script type="application/json" id="view-data">{"layout": "view", "slots": ["Exam Champion is a web app for Hong Kong primary-school Chinese. Its first\nstage does one thing: help the owner's child, now in Primary 3, remember\n生字詞, the new Chinese he keeps meeting in his Chinese study and does not\nknow. He \"lost points in this final exam\" because of it (owner, 2026-11-24).\n\nThe owner keeps those 生字詞 in one list, grouped by 年級 (grade). For a\npractice session the owner picks a batch of them, and the app compiles it\ninto a PDF practice sheet with writing grids and Hanyu Pinyin. The sheet\neither shows each one to copy, or gives only the pinyin so the child writes\nfrom memory. The owner prints it and the child writes on paper: the child\nnever uses the app or looks at a screen for it. When the sheet is done, the\nowner marks the 生字詞 still not known. The rest count as known, and the\nones still not known can be picked again.\n\nBeyond this stage the owner wants Exam Champion to cover all Hong Kong\nprimary school subjects.", "The owner's child, now in Primary 3, \"always has some new chinese he does not\nknow, therefore, he lost points in this final exam\" (owner, 2026-11-24). The\nfirst stage exists to fix that one thing: remembering 生字詞 (owner,\n2026-11-25; Assumptions, A1).", "A web app, in Traditional Chinese, that turns the 生字詞 the child does not\nyet know into writing practice on paper.\n\n- The owner keeps the 生字詞 in one list, grouped by 年級 (grade).\n- For a practice session the owner picks a batch of a few 生字詞, or any batch\n  of them (the owner's example is 20). Any 生字詞 that is not yet known can\n  be picked (owner, 2026-11-24 and 2026-11-25).\n- The app compiles the batch into a PDF with Chinese writing grids and Hanyu\n  Pinyin. The user chooses between two kinds of sheet: one that shows each\n  生字詞 to copy, or one that gives only the pinyin and has the child write\n  from memory (owner, 2026-11-25; Open questions, 3).\n- The owner prints the sheet and the child writes on paper. The child does\n  not use the app or look at a screen for it (owner, 2026-11-25).\n- When the sheet is done, the owner marks the 生字詞 the child still does not\n  know; every other 生字詞 on the sheet counts as known (owner, 2026-11-25).", "The child never uses the app and never looks at a screen for it. The owner\npicks the batch, prints the sheet and marks the result (owner, 2026-11-25).\nPrinting is not by itself the difference: 默書啦喂 prints practice sheets too\n(Open questions, 1; Assumptions, A2).", "The owner, the child's parent, enters the 生字詞, picks the batches, prints the\nsheets and marks the results (owner, 2026-11-24 and 2026-11-25).\n\nThe child is in Primary 3 (小三) now (owner, 2026-11-25), practises on paper\nand never uses the app.", "The coach's proposal, not yet accepted by the owner (Assumptions, A4).\n\n- At the next 默書 (school dictation) or exam at school, the child loses no\n  marks on a 生字詞 already marked known on a sheet. Checked against the\n  graded school paper.\n- Stop rule: 生字詞 marked known on a sheet still lose marks at school, in a\n  number of consecutive 默書 or exams. The owner has not yet named that\n  number (Open questions, 2).", "In the first stage, the Solution above and nothing else: 语文 (Chinese\nLanguage) only, and within it only remembering 生字詞 (owner, 2026-11-25);\nTraditional Chinese throughout (owner, 2026-11-24).\n\nOut of the first stage (Assumptions, A5):\n\n- Anything the child does on a screen: no on-screen practice and no login for\n  the child (owner, 2026-11-25).\n- Other subjects: only 语文 is set up so far (owner, 2026-11-24).\n\nTo avoid reinventing the wheel, the owner asked to learn from math-champion\n(owner, 2026-11-24) and to practise with \"那个打印模式\" (owner, 2026-11-25;\nAssumptions, A6).", "Beyond this stage the owner's stated aim is learning across all Hong Kong\nprimary school subjects; only 语文 (Chinese Language) is set up so far (owner,\n2026-11-24; confirmed 2026-11-25).", "## Assumptions\n\nWhat the coach inferred. The owner has confirmed none of it.\n\n- **A1 (Problem).** 生字詞 covers multi-character words as well as single\n  characters.\n- **A2 (What makes it different).** The advantage is ownership and focus: the\n  list holds exactly this child's 生字詞 grouped by 年級, and any 生字詞 still\n  not known can be picked again without anyone having to remember it.\n- **A3 (Who it serves).** Nobody else uses the app, and the stakes are\n  personal use: no audience beyond the owner's own family is stated.\n- **A4 (Success criteria).** Both criteria are the coach's, and the stop rule\n  has no number.\n- **A5 (Scope).** The first stage also leaves out sound or speech, Cantonese\n  romanization, stroke-order animation, import from files, a preloaded\n  official character list and accounts for other families.\n- **A6 (Scope).** \"那个打印模式\" is the print mode of math-champion, which\n  already has batch selection, a printed session and marking; the build\n  reuses them.\n\n## Open questions\n\nThe owner's to answer. Each says when to revisit.\n\n1. **Why build this rather than use an existing app** (What makes it\n   different). 默書啦喂, a Hong Kong dictation app, already prints practice\n   sheets with 田字格, 粵拼 and 普通話拼音 and can show only the items marked\n   未掌握\n   ([App Store listing, read 2026-11-25](https://apps.apple.com/hk/app/id6753712775)).\n   Deferred by the owner on 2026-11-25. Revisit when the owner raises it.\n2. **What would show it is working, and what would make the owner stop**\n   (Success criteria). The owner has named no bar or stop rule. Revisit\n   before the first sheet is used.\n3. **Whether pinyin alone is a usable prompt for this child** (Solution). It\n   depends on whether the school teaches Chinese in Putonghua or in Cantonese\n   (普教中 or 粵教中), which the owner has not said; Hanyu Pinyin belongs to the\n   separate Putonghua subject (普通話科課程指引, 2017). Deferred by the owner on\n   2026-11-25. Revisit when the recall sheet is specified.\n4. **Hong Kong glyph forms** (Solution). The reference for Hong Kong schools\n   is 《常用字字形表》, whose forms differ from Taiwan's. Deferred by the owner\n   on 2026-11-25. Revisit when characters are first entered and the sheet\n   layout is designed.\n5. **How the child practises at home now** (Problem, What makes it\n   different). Asked three times on 2026-11-25 and not answered. Revisit when\n   the owner raises it."]}</script>
+<script>
+var MARKED_SRC = "https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js";
+var MERMAID_SRC = "https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js";
+var PRESENTER_HTML = "\u003c!doctype html\u003e\u003chtml\u003e\u003chead\u003e\u003cmeta charset=\"utf-8\"\u003e\u003ctitle\u003eSpeaker notes\u003c/title\u003e\u003cstyle\u003e\n:root { color-scheme: light dark; --bg: #ffffff; --fg: #1f2328; --muted: #59636e; }\n@media (prefers-color-scheme: dark) { :root { --bg: #15181d; --fg: #e3e6ea; --muted: #9aa3ad; } }\nbody { margin: 0; padding: 1.2em 1.6em; background: var(--bg); color: var(--fg);\n  font: 20px/1.55 -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Arial, sans-serif; }\nheader { display: flex; justify-content: space-between; color: var(--muted); font-size: 15px; }\nh1 { font-size: 1.3em; margin: 0.4em 0 0.8em; }\n#next { color: var(--muted); font-size: 15px; border-top: 1px solid var(--muted); padding-top: 0.6em; margin-top: 1.5em; }\n.empty { color: var(--muted); }\npre { white-space: pre-wrap; font: inherit; }\n\u003c/style\u003e\u003c/head\u003e\u003cbody\u003e\u003cheader\u003e\u003cspan id=\"section\"\u003e\u003c/span\u003e\u003cspan id=\"pos\"\u003e\u003c/span\u003e\u003c/header\u003e\n\u003ch1 id=\"title\"\u003e\u003c/h1\u003e\u003cdiv id=\"notes\"\u003e\u003c/div\u003e\u003cdiv id=\"next\"\u003e\u003c/div\u003e\u003c/body\u003e\u003c/html\u003e";
+
+(function () {
+  var data = JSON.parse(document.getElementById('view-data').textContent);
+  var hasMarked = false;
+
+  function md(text) { return hasMarked ? window.marked.parse(text) : null; }
+  function inline(text) { return hasMarked ? window.marked.parseInline(text) : null; }
+
+  function load(src) {
+    return new Promise(function (resolve, reject) {
+      var s = document.createElement('script');
+      s.src = src; s.onload = resolve; s.onerror = reject;
+      document.head.appendChild(s);
+    });
+  }
+
+  function drawDiagrams() {
+    var blocks = document.querySelectorAll('pre > code.language-mermaid');
+    if (!blocks.length) return;
+    var nodes = [];
+    blocks.forEach(function (code) {
+      var div = document.createElement('div');
+      div.className = 'mermaid';
+      div.textContent = code.textContent;
+      code.parentNode.replaceWith(div);
+      nodes.push(div);
+    });
+    load(MERMAID_SRC).then(function () {
+      var dark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      window.mermaid.initialize({ startOnLoad: false, theme: dark ? 'dark' : 'default', securityLevel: 'strict' });
+      return window.mermaid.run({ nodes: nodes, suppressErrors: true });
+    }).catch(function () {
+      nodes.forEach(function (div) {
+        if (div.querySelector('svg')) return;
+        var pre = document.createElement('pre');
+        pre.className = 'fallback';
+        pre.textContent = div.textContent;
+        div.replaceWith(pre);
+      });
+    });
+  }
+
+  function renderDocument() {
+    var html = md(data.markdown);
+    if (html === null) return;
+    var doc = document.getElementById('doc');
+    doc.innerHTML = html;
+    // marked adds no heading ids, and table-of-contents links need GitHub's anchors.
+    var seen = {};
+    doc.querySelectorAll('h1,h2,h3,h4,h5,h6').forEach(function (h) {
+      var base = h.textContent.trim().toLowerCase().replace(/[^\p{L}\p{N}_\- ]/gu, '').replace(/ /g, '-');
+      h.id = seen[base] ? base + '-' + seen[base] : base;
+      seen[base] = (seen[base] || 0) + 1;
+    });
+  }
+
+  function renderSlides() {
+    document.querySelectorAll('.slide').forEach(function (el, i) {
+      var s = data.slides[i];
+      var t = inline(s.title);
+      if (t !== null) el.querySelector('.slide-title').innerHTML = t;
+      var b = md(s.body);
+      if (b !== null) el.querySelector('.slide-body').innerHTML = b;
+    });
+  }
+
+  function notesHtml(i) {
+    var s = data.slides[i];
+    if (!s.notes) return '<p class="empty">No notes for this slide.</p>';
+    var h = md(s.notes);
+    if (h !== null) return h;
+    var pre = document.createElement('pre');
+    pre.className = 'fallback';
+    pre.textContent = s.notes;
+    return pre.outerHTML;
+  }
+
+  function startDeck() {
+    var slides = document.querySelectorAll('.slide');
+    var total = slides.length;
+    var current = 0;
+    var panel = document.getElementById('notes-panel');
+    var counter = document.getElementById('counter');
+    var presenter = null;
+    document.body.classList.add('slides');
+
+    function fromHash() {
+      var m = /^#(\d+)$/.exec(location.hash);
+      if (!m) return null;
+      var n = parseInt(m[1], 10);
+      return n >= 1 && n <= total ? n - 1 : null;
+    }
+
+    function updatePresenter() {
+      if (!presenter || presenter.closed) return;
+      var d = presenter.document;
+      var s = data.slides[current];
+      d.getElementById('pos').textContent = (current + 1) + ' / ' + total;
+      d.getElementById('section').textContent = s.section && s.section !== s.title ? s.section : '';
+      d.getElementById('title').innerHTML = slides[current].querySelector('.slide-title').innerHTML;
+      d.getElementById('notes').innerHTML = notesHtml(current);
+      d.getElementById('next').textContent = current + 1 < total ? 'Next: ' + data.slides[current + 1].title : 'Last slide';
+    }
+
+    function show(i) {
+      if (!total) return;
+      current = Math.max(0, Math.min(total - 1, i));
+      slides.forEach(function (el, j) { el.classList.toggle('active', j === current); });
+      counter.textContent = (current + 1) + ' / ' + total;
+      if (!panel.hidden) panel.innerHTML = notesHtml(current);
+      // Some browsers refuse replaceState on file:// pages.
+      try { if (location.hash !== '#' + (current + 1)) history.replaceState(null, '', '#' + (current + 1)); } catch (e) {}
+      updatePresenter();
+    }
+
+    function toggleNotes() {
+      panel.hidden = !panel.hidden;
+      if (!panel.hidden) panel.innerHTML = notesHtml(current);
+    }
+
+    function openPresenter() {
+      if (presenter && !presenter.closed) { presenter.focus(); return; }
+      presenter = window.open('', 'deck-presenter', 'width=760,height=600');
+      if (!presenter) { toggleNotes(); return; }
+      var d = presenter.document;
+      d.open();
+      d.write(PRESENTER_HTML);
+      d.close();
+      d.addEventListener('keydown', onKey);
+      updatePresenter();
+    }
+
+    function onKey(e) {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      var k = e.key;
+      if (k === 'ArrowRight' || k === 'ArrowDown' || k === 'PageDown' || (k === ' ' && !e.shiftKey)) show(current + 1);
+      else if (k === 'ArrowLeft' || k === 'ArrowUp' || k === 'PageUp' || (k === ' ' && e.shiftKey)) show(current - 1);
+      else if (k === 'Home') show(0);
+      else if (k === 'End') show(total - 1);
+      else if (k === 'n' || k === 'N') toggleNotes();
+      else if (k === 'p' || k === 'P') openPresenter();
+      else if (k === 'f' || k === 'F') {
+        if (document.fullscreenElement) document.exitFullscreen();
+        else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen();
+      } else return;
+      e.preventDefault();
+    }
+
+    document.addEventListener('keydown', onKey);
+    document.getElementById('deck').addEventListener('click', function (e) {
+      if (e.target.closest('a') || String(window.getSelection())) return;
+      show(e.clientX < window.innerWidth / 3 ? current - 1 : current + 1);
+    });
+    window.addEventListener('hashchange', function () {
+      var n = fromHash();
+      if (n !== null && n !== current) show(n);
+    });
+    window.addEventListener('beforeunload', function () { if (presenter && !presenter.closed) presenter.close(); });
+    var start = fromHash();
+    show(start === null ? 0 : start);
+  }
+
+  function renderSlots() {
+    document.querySelectorAll('[data-md]').forEach(function (el) {
+      var h = md(data.slots[+el.getAttribute('data-md')]);
+      if (h !== null) el.innerHTML = h;
+    });
+  }
+
+  function renderAll() {
+    if (data.layout === 'slides') renderSlides();
+    else if (data.layout === 'view') renderSlots();
+    else renderDocument();
+    if (hasMarked) drawDiagrams();
+  }
+
+  if (data.layout === 'slides') startDeck();
+  // A document can carry text from outside sources, so raw HTML shows as text and script URLs are dropped.
+  function escapeHtml(s) {
+    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+  function unsafeUrl(href) {
+    var h = String(href || '').replace(/[\s\u0000-\u001f]/g, '').toLowerCase();
+    return /^(javascript|vbscript):/.test(h) || (/^data:/.test(h) && !/^data:image\/(png|gif|jpe?g|webp);/.test(h));
+  }
+  function harden() {
+    window.marked.use({ renderer: {
+      html: function (h) { return escapeHtml(h); },
+      link: function (href, title, text) { return unsafeUrl(href) ? text : false; },
+      image: function (href, title, text) { return unsafeUrl(href) ? escapeHtml(text) : false; }
+    } });
+  }
+
+  load(MARKED_SRC).then(function () { hasMarked = !!window.marked; if (hasMarked) harden(); }, function () {}).then(renderAll);
+})();
+
+</script>
+</body>
+</html>
