@@ -6,9 +6,12 @@ Process path for Exam Champion. Hard constraints and commands live in
 
 ## 1. Planning docs: reading order
 
-No planning documents exist yet (2026-11-24). BMad writes them into `docs/`:
-inside the active initiative's folder when one is set, directly in `docs/`
-otherwise. Once they exist, read them in this order before touching a feature.
+The brief and the PRD exist (both 2026-11-25); the other rows do not yet.
+BMad writes planning documents into `docs/`: inside the active initiative's
+folder when one is set, directly in `docs/` otherwise. Read them in this
+order before touching a feature. Today: row 1 is
+`docs/brief-exam-champion/brief-exam-champion.md`, row 2
+`docs/prd-exam-champion/prd-exam-champion.md`.
 
 | # | Read | Why | Written by |
 | --- | --- | --- | --- |
@@ -137,16 +140,21 @@ git worktree add ../exam-champion-phase-<N>-<lane> -b phase/<N>-<slug>/<lane> ph
 git worktree remove ../exam-champion-phase-<N> && git branch -d phase/<N>-<slug>
 ```
 
-## 4. Current state (2026-11-24)
+## 4. Current state (2026-11-25)
 
 - **Empty project.** No code, stack, commands, tests, env vars, or remote.
-- **One product statement, nothing more.** Exam Champion (owner,
-  2026-11-24, renamed from `chinese-champion`) is dedicated to learning
-  across all Hong Kong primary school subjects; only 语文 (Chinese Language)
-  is set up so far. There is no brief, PRD, or architecture yet.
-- **Workflow installed and configured, not yet exercised.** Skills, the BMad
-  runtime, the tracker config, and these docs are in place. No Phase has been
-  planned and no worktree has been used.
+- **Product statement, brief and PRD.** Exam Champion (owner, 2026-11-24,
+  renamed from `chinese-champion`) is dedicated to learning across all Hong
+  Kong primary school subjects; only 语文 (Chinese Language) is set up so
+  far. The product brief exists
+  (`docs/brief-exam-champion/brief-exam-champion.md`, 2026-11-25), and the
+  PRD for its first stage
+  (`docs/prd-exam-champion/prd-exam-champion.md`, 2026-11-25). There is no
+  architecture yet.
+- **Workflow installed and configured; brief and PRD exercised.** Skills,
+  the BMad runtime, the tracker config, and these docs are in place.
+  `bmad-agent-analyst` produced the brief and `bmad-agent-pm` the PRD (both
+  2026-11-25). No Phase has been planned and no worktree has been used.
 - **First commit landed 2026-11-24.** The workflow setup is committed on
   `main` (`41651bc`), so a first worktree now has history to branch from.
 - **BMad writes to `docs/`** and no initiative is active.
@@ -200,6 +208,15 @@ rule.>
   `No possible source branch, inferring '--orphan'` and creates an orphan
   branch unrelated to `main`. Make the first commit on `main` before creating
   any worktree.
+- **`_bmad/scripts/__pycache__/` shows up untracked after any BMad script
+  runs** (2026-11-25): `uv run` imports the helper modules under
+  `_bmad/scripts/` and Python writes their bytecode cache beside them.
+  `__pycache__/` is in `.gitignore` since 2026-11-25; never stage the folder.
+- **A command held in a shell variable fails with
+  `no such file or directory: uv run …`** (2026-11-25): the agent shell is
+  zsh, which does not split an unquoted `$VAR` into words, so the whole
+  string becomes one command name. Put the command in a function,
+  `m() { uv run … "$@"; }`, or write it out each time.
 
 ## 7. AI agent collaboration rules
 

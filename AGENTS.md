@@ -8,10 +8,15 @@ Guidance for AI agents working in this repository.
 2026-11-24): dedicated to learning across all Hong Kong primary school
 subjects. Only 语文 (Chinese Language) is set up so far.
 
-That is the owner's whole statement of 2026-11-24. No brief, PRD, or
-architecture exists, so nothing else has been decided: don't assume features,
-curriculum, age range, or platform, and don't infer scope or stack from the
-name. Product vision is BMad's job and lands in `docs/`.
+That was the owner's whole statement of 2026-11-24. The product brief exists
+since 2026-11-25
+(`docs/brief-exam-champion/brief-exam-champion.md`): read it first. The PRD
+for the first stage exists since 2026-11-25
+(`docs/prd-exam-champion/prd-exam-champion.md`, FR-1 to FR-7): its
+requirements are the build contract, and its Open questions name what each
+one blocks. No architecture exists, so nothing below requirements is decided
+and the stack is not chosen: don't infer scope or stack from the name.
+Product vision is BMad's job and lands in `docs/`.
 
 No application code yet, so there is no stack, package manager, build, test,
 or env var. Repo shape: single repo, single context. No git remote.

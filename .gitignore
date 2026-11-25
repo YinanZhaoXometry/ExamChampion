@@ -8,3 +8,6 @@
 
 # Stack-specific ignores (dependencies, build output) get added with the
 # first scaffold.
+
+# Python bytecode caches: every `uv run _bmad/scripts/*.py` leaves one behind.
+__pycache__/
