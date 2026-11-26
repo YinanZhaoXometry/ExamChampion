@@ -1,15 +1,20 @@
 import Link from "next/link";
 
 import { gradeLabel, stateLabel } from "@/features/list/constants";
-import { AddSingleDialog, PasteBatchDialog } from "@/features/list/components";
+import {
+  AddSingleDialog,
+  EditDialog,
+  PasteBatchDialog,
+  RemoveButton,
+} from "@/features/list/components";
 import { FILTER_GROUPS, filterHref, resolveFilters } from "@/features/list/filters";
 import { listShengzi } from "@/features/list/queries";
 import { groupByGrade } from "@/features/list/view";
 
 /**
- * The List (字庫) — slice 05: the filter row over URL searchParams (年級 and
- * 狀態 pills; back/refresh/shared links restore the exact view). Sections and
- * counts reflect the active filters; row actions arrive in slice 06.
+ * The List (字庫) — slice 06: rows gain 編輯 and 刪除; filters from slice 05.
+ * The dialog behaviors are the UX spines' contract; actions validate through
+ * the pure seam before touching the database.
  */
 export default async function ListPage({
   searchParams,
@@ -101,14 +106,20 @@ export default async function ListPage({
                     {section.rows.map((row) => (
                       <li key={row.id} className="flex items-center justify-between py-2">
                         <span className="text-sm font-bold text-[#1e293b]">{row.text}</span>
-                        <span
-                          className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${
-                            row.state === "known"
-                              ? "bg-[#dcfce7] text-[#166534]"
-                              : "bg-[#f1f5f9] text-[#475569]"
-                          }`}
-                        >
-                          {stateLabel(row.state)}
+                        <span className="flex items-center gap-3">
+                          <span
+                            className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${
+                              row.state === "known"
+                                ? "bg-[#dcfce7] text-[#166534]"
+                                : "bg-[#f1f5f9] text-[#475569]"
+                            }`}
+                          >
+                            {stateLabel(row.state)}
+                          </span>
+                          <EditDialog row={{ id: row.id, text: row.text, grade: row.grade }} />
+                          <RemoveButton
+                            row={{ id: row.id, text: row.text, grade: row.grade }}
+                          />
                         </span>
                       </li>
                     ))}

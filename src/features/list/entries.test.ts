@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { parseTokens, planBatchInsert, validateSingleEntry } from "./entries";
+import { parseTokens, planBatchInsert, validateEditEntry, validateSingleEntry } from "./entries";
 
 // Seam: the list domain's entry logic (spec, Testing Decisions).
 // validateSingleEntry: trim, reject empty, reject duplicates anywhere in the List.
@@ -75,5 +75,41 @@ describe("planBatchInsert", () => {
 
   it("returns empty plans for an empty block", () => {
     expect(planBatchInsert("  \n ", [])).toEqual({ toInsert: [], skipped: [] });
+  });
+});
+
+// validateEditEntry: the edit path (slice 06) — the row's own current text
+// never counts as its own duplicate.
+describe("validateEditEntry", () => {
+  const rows = [
+    { id: "a", text: "聰明" },
+    { id: "b", text: "努力" },
+  ];
+
+  it("accepts keeping the row's own text", () => {
+    expect(validateEditEntry("a", "聰明", rows)).toEqual({ ok: true, text: "聰明" });
+  });
+
+  it("accepts a new text and trims it", () => {
+    expect(validateEditEntry("a", "  友誼 ", rows)).toEqual({ ok: true, text: "友誼" });
+  });
+
+  it("rejects another row's exact text", () => {
+    expect(validateEditEntry("a", "努力", rows)).toEqual({
+      ok: false,
+      reason: "duplicate",
+    });
+  });
+
+  it("rejects empty input", () => {
+    expect(validateEditEntry("a", "  ", rows)).toEqual({ ok: false, reason: "empty" });
+  });
+
+  it("treats text as free once its own row is gone from the List", () => {
+    // rows no longer hold the removed row, so its old text is claimable.
+    expect(validateEditEntry("b", "聰明", [{ id: "b", text: "努力" }])).toEqual({
+      ok: true,
+      text: "聰明",
+    });
   });
 });

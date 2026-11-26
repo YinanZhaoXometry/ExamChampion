@@ -28,6 +28,31 @@ export function validateSingleEntry(
 /** Creation never sets the state: RULE-3 defaults it to not_known. */
 export const INITIAL_STATE: StateCode = "not_known";
 
+export type EditEntryResult =
+  | { ok: true; text: string }
+  | { ok: false; reason: "empty" | "duplicate" };
+
+/**
+ * Edit validation (slice 06): same rules as creation, except the row's own
+ * current text never counts as its own duplicate — matched by id, so it also
+ * works for rows that were just re-added under a new id.
+ */
+export function validateEditEntry(
+  id: string,
+  raw: string,
+  rows: { id: string; text: string }[],
+): EditEntryResult {
+  const text = raw.trim();
+  if (text.length === 0) {
+    return { ok: false, reason: "empty" };
+  }
+  const otherTexts = rows.filter((row) => row.id !== id).map((row) => row.text);
+  if (otherTexts.includes(text)) {
+    return { ok: false, reason: "duplicate" };
+  }
+  return { ok: true, text };
+}
+
 /** A pasted block splits on newlines and spaces; empty segments vanish. */
 export function parseTokens(raw: string): string[] {
   return raw
