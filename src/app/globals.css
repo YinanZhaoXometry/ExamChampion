@@ -1,0 +1,12 @@
+@import "tailwindcss";
+
+/*
+ * Exam Champion — The List (DESIGN.md): Arial body with the platform's
+ * system CJK face; no webfont is loaded. One light theme only — no dark
+ * mode (DESIGN.md, Brand & Style).
+ */
+body {
+  background: #f6f7fb;
+  color: #475569;
+  font-family: Arial, "PingFang TC", "Microsoft JhengHei", sans-serif;
+}

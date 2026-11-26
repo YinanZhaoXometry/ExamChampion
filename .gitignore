@@ -6,8 +6,26 @@
 .env.*
 !.env.example
 
-# Stack-specific ignores (dependencies, build output) get added with the
-# first scaffold.
+# Dependencies / build output (added with the first scaffold, 2026-11-27)
+/node_modules
+/.pnp
+.pnp.*
+.yarn/*
+!.yarn/patches
+!.yarn/plugins
+!.yarn/releases
+!.yarn/versions
+/coverage
+/.next/
+/out/
+/build
+.vercel
+*.tsbuildinfo
+next-env.d.ts
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
 
 # Python bytecode caches: every `uv run _bmad/scripts/*.py` leaves one behind.
 __pycache__/
