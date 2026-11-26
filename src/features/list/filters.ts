@@ -52,3 +52,16 @@ export function filterHref(filters: ListFilters, key: "grade" | "state", code: s
   const query = params.toString();
   return query.length > 0 ? `/list?${query}` : "/list";
 }
+
+/** The tested filtering predicate for the List rows (review: Feature Envy —
+ * this lives beside resolveFilters, not in the page). */
+export function filterRows<T extends { grade: string; state: string }>(
+  rows: T[],
+  filters: ListFilters,
+): T[] {
+  return rows.filter(
+    (row) =>
+      (filters.grade === "all" || row.grade === filters.grade) &&
+      (filters.state === "all" || row.state === filters.state),
+  );
+}

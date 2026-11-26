@@ -5,7 +5,7 @@ import { eq } from "drizzle-orm";
 
 import { db } from "@/db";
 import { shengzi } from "@/features/list/schema";
-import { GRADE_CODES, type GradeCode } from "./constants";
+import { isGradeCode, type GradeCode } from "./constants";
 import {
   INITIAL_STATE,
   planBatchInsert,
@@ -33,9 +33,10 @@ export type EditResult =
 export async function addShengzi(
   input: { text: string; grade: string },
 ): Promise<AddSingleResult> {
-  if (!GRADE_CODES.includes(input.grade as GradeCode)) {
+  if (!isGradeCode(input.grade)) {
     return { ok: false, reason: "invalid_grade" };
   }
+  const grade: GradeCode = input.grade;
 
   const existing = await db.select({ text: shengzi.text }).from(shengzi);
   const result = validateSingleEntry(
@@ -46,13 +47,31 @@ export async function addShengzi(
     return result;
   }
 
-  await db.insert(shengzi).values({
-    text: result.text,
-    grade: input.grade as GradeCode,
-    state: INITIAL_STATE,
-  });
+  try {
+    await db.insert(shengzi).values({
+      text: result.text,
+      grade,
+      state: INITIAL_STATE,
+    });
+  } catch (error) {
+    // A concurrent insert may win the race past the read above; the unique
+    // index is the final arbiter, and the user sees the duplicate message.
+    if (isUniqueViolation(error)) {
+      return { ok: false, reason: "duplicate" };
+    }
+    throw error;
+  }
   revalidatePath("/list");
   return { ok: true };
+}
+
+function isUniqueViolation(error: unknown): boolean {
+  return (
+    typeof error === "object" &&
+    error !== null &&
+    "code" in error &&
+    (error as { code?: string }).code === "23505"
+  );
 }
 
 /**
@@ -62,9 +81,10 @@ export async function addShengzi(
 export async function addShengziBatch(
   input: { raw: string; grade: string },
 ): Promise<AddBatchResult> {
-  if (!GRADE_CODES.includes(input.grade as GradeCode)) {
+  if (!isGradeCode(input.grade)) {
     return { ok: false, reason: "invalid_grade" };
   }
+  const grade: GradeCode = input.grade;
 
   const existing = await db.select({ text: shengzi.text }).from(shengzi);
   const plan = planBatchInsert(
@@ -75,7 +95,7 @@ export async function addShengziBatch(
     await db.insert(shengzi).values(
       plan.toInsert.map((text) => ({
         text,
-        grade: input.grade as GradeCode,
+        grade,
         state: INITIAL_STATE,
       })),
     );
@@ -94,9 +114,10 @@ export async function updateShengzi(input: {
   text: string;
   grade: string;
 }): Promise<EditResult> {
-  if (!GRADE_CODES.includes(input.grade as GradeCode)) {
+  if (!isGradeCode(input.grade)) {
     return { ok: false, reason: "invalid_grade" };
   }
+  const grade: GradeCode = input.grade;
 
   const rows = await db
     .select({ id: shengzi.id, text: shengzi.text })
@@ -110,7 +131,7 @@ export async function updateShengzi(input: {
     .update(shengzi)
     .set({
       text: result.text,
-      grade: input.grade as GradeCode,
+      grade,
       updatedAt: new Date(),
     })
     .where(eq(shengzi.id, input.id));

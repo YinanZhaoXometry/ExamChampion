@@ -7,14 +7,15 @@ import {
   PasteBatchDialog,
   RemoveButton,
 } from "@/features/list/components";
-import { FILTER_GROUPS, filterHref, resolveFilters } from "@/features/list/filters";
+import { FILTER_GROUPS, filterHref, filterRows, resolveFilters } from "@/features/list/filters";
 import { listShengzi } from "@/features/list/queries";
 import { groupByGrade } from "@/features/list/view";
 
 /**
- * The List (字庫) — slice 06: rows gain 編輯 and 刪除; filters from slice 05.
- * The dialog behaviors are the UX spines' contract; actions validate through
- * the pure seam before touching the database.
+ * The List (字庫) — slice 05 filters + slice 06 row actions. Filtered-empty
+ * renders the sections' 暫無生字詞 states; only a truly empty ledger shows
+ * the 尚未錄入生字詞 card (EXPERIENCE.md State Patterns; review: the invented
+ * no-match card was removed).
  */
 export default async function ListPage({
   searchParams,
@@ -24,12 +25,13 @@ export default async function ListPage({
   const params = await searchParams;
   const filters = resolveFilters(params);
   const allRows = await listShengzi();
-  const rows = allRows.filter(
-    (row) =>
-      (filters.grade === "all" || row.grade === filters.grade) &&
-      (filters.state === "all" || row.state === filters.state),
-  );
+  const rows = filterRows(allRows, filters);
   const sections = groupByGrade(rows);
+  const entryRow = (row: { id: string; text: string; grade: string }) => ({
+    id: row.id,
+    text: row.text,
+    grade: row.grade,
+  });
 
   const pillClass = (active: boolean) =>
     active
@@ -68,21 +70,15 @@ export default async function ListPage({
           ))}
         </div>
         <div className="mt-4 space-y-4">
-        {rows.length === 0 ? (
-          <div className="mt-4 rounded-2xl border border-dashed border-[#cbd5e1] bg-white/60 p-6 text-center">
-            <h2 className="text-base font-extrabold text-[#1e293b]">
-              {allRows.length === 0 ? "尚未錄入生字詞" : "沒有符合篩選的生字詞"}
-            </h2>
+        {allRows.length === 0 ? (
+          <div className="rounded-2xl border border-dashed border-[#cbd5e1] bg-white/60 p-6 text-center">
+            <h2 className="text-base font-extrabold text-[#1e293b]">尚未錄入生字詞</h2>
             <p className="mt-1 text-sm text-[#64748b]">
-              {allRows.length === 0
-                ? "從學校的默書範圍開始，把生字詞錄進字庫"
-                : "換一組年級或狀態再試"}
+              從學校的默書範圍開始，把生字詞錄進字庫
             </p>
-            {allRows.length === 0 && (
-              <div className="mt-4 flex justify-center">
-                <AddSingleDialog />
-              </div>
-            )}
+            <div className="mt-4 flex justify-center">
+              <AddSingleDialog />
+            </div>
           </div>
         ) : (
           <div className="space-y-4">
@@ -116,10 +112,8 @@ export default async function ListPage({
                           >
                             {stateLabel(row.state)}
                           </span>
-                          <EditDialog row={{ id: row.id, text: row.text, grade: row.grade }} />
-                          <RemoveButton
-                            row={{ id: row.id, text: row.text, grade: row.grade }}
-                          />
+                          <EditDialog row={entryRow(row)} />
+                          <RemoveButton row={entryRow(row)} />
                         </span>
                       </li>
                     ))}

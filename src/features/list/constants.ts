@@ -16,6 +16,13 @@ export type GradeCode = (typeof GRADES)[number]["code"];
 
 export const GRADE_CODES = GRADES.map((g) => g.code);
 
+/** The child is in 小三 now; the entry dialogs open on their grade (2026-11-26). */
+export const DEFAULT_GRADE: GradeCode = GRADES[2].code;
+
+export function isGradeCode(value: string): value is GradeCode {
+  return GRADE_CODES.includes(value as GradeCode);
+}
+
 export function gradeLabel(code: string): string {
   return GRADES.find((g) => g.code === code)?.label ?? code;
 }

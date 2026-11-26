@@ -3,17 +3,14 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
 
-import { GRADES } from "./constants";
+import { DEFAULT_GRADE, GRADES } from "./constants";
 import { parseTokens } from "./entries";
 import { addShengzi, addShengziBatch, removeShengzi, updateShengzi } from "./actions";
+import type { ShengziRow } from "./view";
 
-export type EntryRow = {
-  id: string;
-  text: string;
-  grade: string;
-};
+/** The row-shaped props client components take (serializable; ShengziRow). */
+type EntryRow = Pick<ShengziRow, "id" | "text" | "grade">;
 
-/** Shared overlay + panel: scrim, role=dialog, Esc-to-dismiss (Accessibility Floor). */
 function useEscapeToDismiss(open: boolean, onDismiss: () => void) {
   useEffect(() => {
     if (!open) return;
@@ -25,6 +22,10 @@ function useEscapeToDismiss(open: boolean, onDismiss: () => void) {
   }, [open, onDismiss]);
 }
 
+/**
+ * Shared overlay + panel (Accessibility Floor): scrim, role=dialog, Tab kept
+ * inside the panel, Esc-to-dismiss via useEscapeToDismiss.
+ */
 function DialogShell({
   label,
   children,
@@ -32,9 +33,34 @@ function DialogShell({
   label: string;
   children: React.ReactNode;
 }) {
+  const panelRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    function onKey(event: KeyboardEvent) {
+      if (event.key !== "Tab" || !panelRef.current) return;
+      const focusables = panelRef.current.querySelectorAll<HTMLElement>(
+        'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled])',
+      );
+      if (focusables.length === 0) return;
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+      const active = document.activeElement;
+      if (event.shiftKey && (active === first || !panelRef.current.contains(active))) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && (active === last || !panelRef.current.contains(active))) {
+        event.preventDefault();
+        first.focus();
+      }
+    }
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, []);
+
   return (
     <div className="fixed inset-0 z-50 bg-slate-900/50">
       <div
+        ref={panelRef}
         role="dialog"
         aria-modal="true"
         aria-label={label}
@@ -120,7 +146,7 @@ export function AddSingleDialog() {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [text, setText] = useState("");
-  const [grade, setGrade] = useState<string>(GRADES[2].code);
+  const [grade, setGrade] = useState<string>(DEFAULT_GRADE);
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -152,7 +178,7 @@ export function AddSingleDialog() {
         type="button"
         onClick={() => {
           setText("");
-          setGrade(GRADES[2].code);
+          setGrade(DEFAULT_GRADE);
           setError(null);
           setOpen(true);
         }}
@@ -198,7 +224,7 @@ export function PasteBatchDialog() {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [raw, setRaw] = useState("");
-  const [grade, setGrade] = useState<string>(GRADES[2].code);
+  const [grade, setGrade] = useState<string>(DEFAULT_GRADE);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<{ added: number; skipped: number } | null>(null);
   const [pending, startTransition] = useTransition();
@@ -219,7 +245,7 @@ export function PasteBatchDialog() {
         router.refresh();
         return;
       }
-      setError("請選擇年級");
+      setError(errorFor("invalid_grade"));
     });
   }
 
@@ -232,7 +258,7 @@ export function PasteBatchDialog() {
         type="button"
         onClick={() => {
           setRaw("");
-          setGrade(GRADES[2].code);
+          setGrade(DEFAULT_GRADE);
           setError(null);
           setResult(null);
           setOpen(true);
@@ -246,7 +272,7 @@ export function PasteBatchDialog() {
         <DialogShell label="批量貼上">
           {result ? (
             <>
-              <p className="text-sm font-bold text-[#1e293b]">
+              <p aria-live="polite" className="text-sm font-bold text-[#1e293b]">
                 新增 {result.added} 個，略過重複 {result.skipped} 個
               </p>
               <div className="mt-4 flex justify-end">
@@ -274,7 +300,7 @@ export function PasteBatchDialog() {
                     onChange={(event) => setRaw(event.target.value)}
                     className="w-full rounded-lg border border-[#e2e8f0] px-3 py-2 text-sm focus:border-[#4f46e5] focus:outline-none"
                   />
-                  <span className="mt-1 block text-xs text-[#64748b]">共 {tokenCount} 個</span>
+                  <span aria-live="polite" className="mt-1 block text-xs text-[#64748b]">共 {tokenCount} 個</span>
                 </label>
                 <GradeSelect value={grade} onChange={setGrade} />
                 <DialogButtons
@@ -359,7 +385,7 @@ export function EditDialog({ row }: { row: EntryRow }) {
             <DialogButtons
               error={error}
               pending={pending}
-              confirmLabel="處理中…"
+              confirmLabel="錄入中…"
               onSubmit={submit}
               onDismiss={dismiss}
             />
