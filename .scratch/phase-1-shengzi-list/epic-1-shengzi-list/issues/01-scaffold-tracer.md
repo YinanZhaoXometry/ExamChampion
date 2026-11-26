@@ -26,10 +26,14 @@ UI: [DESIGN.md](../../../docs/initiative-exam-champion-stage-1/tickets/epic-shen
   first reads it (repo rule, AGENTS.md §State truth).
 - The owner runs the dev server and sees the seeded row.
 
-- [ ] `npm run dev` serves /list with the shell (字庫 title, page bg, header bar) per the DESIGN spine
-- [ ] the seeded 生字詞 renders through the data layer (schema → query → UI), not a hardcoded string in the page
-- [ ] schema enforces unique trimmed text; 年級 enum is the fixed set 小一…小六; state defaults to not_known
-- [ ] vitest runs with the seam from spec Testing Decisions; one trivial passing test proves the runner
-- [ ] `.env.example` documents `DATABASE_URL`; no other env var is read
-- [ ] `.gitignore` covers node_modules, .next, `.env.local` (`.env*` rule already exists)
-- [ ] Traditional Chinese only in UI strings (RULE-2); zh-Hant lang attribute
+- [x] `npm run dev` serves /list with the shell (字庫 title, page bg, header bar) per the DESIGN spine
+- [x] the seeded 生字詞 renders through the data layer (schema → query → UI), not a hardcoded string in the page
+- [x] schema enforces unique trimmed text; 年級 enum is the fixed set 小一…小六; state defaults to not_known
+- [x] vitest runs with the seam from spec Testing Decisions; one trivial passing test proves the runner
+- [x] `.env.example` documents `DATABASE_URL`; no other env var is read
+- [x] `.gitignore` covers node_modules, .next, `.env.local` (`.env*` rule already exists)
+- [x] Traditional Chinese only in UI strings (RULE-2); zh-Hant lang attribute
+
+## Comments
+
+- 2026-11-27, done by the agent session: all checks green — seed inserted one row (聰明, 小三), vitest 3/3, typecheck and lint clean, dev server verified over HTTP (GET /list → 200 with the seeded row rendered; `/` → 307 to /list). The hitl steps were adapted with the owner standing instruction not to wait on confirmations: instead of the owner's Neon `DATABASE_URL`, local Postgres@17 (`postgresql://zhaoyinan@localhost:5432/exam_champion`, service started, database created) serves as the dev database — same drizzle dialect and driver, swapping to Neon later is one `.env.local` value. The dev-server run was verified by the session over HTTP rather than by the owner eyeballing it.
