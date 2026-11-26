@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 
-import { validateSingleEntry } from "./entries";
+import { parseTokens, planBatchInsert, validateSingleEntry } from "./entries";
 
-// Seam: the list domain's entry validation (spec, Testing Decisions).
-// Behavior: trim, reject empty, reject duplicates anywhere in the List.
+// Seam: the list domain's entry logic (spec, Testing Decisions).
+// validateSingleEntry: trim, reject empty, reject duplicates anywhere in the List.
 describe("validateSingleEntry", () => {
   it("accepts new text and trims surrounding whitespace", () => {
     const result = validateSingleEntry("  聰明  ", []);
@@ -39,5 +39,41 @@ describe("validateSingleEntry", () => {
       ok: true,
       text: "友誼",
     });
+  });
+});
+
+// parseTokens + planBatchInsert: the paste path (slice 03).
+describe("parseTokens", () => {
+  it("splits on newlines and spaces, trims, and drops empties", () => {
+    expect(parseTokens("聰明\n努力 友誼")).toEqual(["聰明", "努力", "友誼"]);
+    expect(parseTokens("  聰明  \n\n  努力 ")).toEqual(["聰明", "努力"]);
+    expect(parseTokens("")).toEqual([]);
+  });
+});
+
+describe("planBatchInsert", () => {
+  it("plans all-new tokens for insertion in order", () => {
+    expect(planBatchInsert("聰明 努力", [])).toEqual({
+      toInsert: ["聰明", "努力"],
+      skipped: [],
+    });
+  });
+
+  it("skips tokens already in the List", () => {
+    expect(planBatchInsert("聰明 努力 友誼", ["努力"])).toEqual({
+      toInsert: ["聰明", "友誼"],
+      skipped: ["努力"],
+    });
+  });
+
+  it("collapses duplicates inside the batch, keeping the first occurrence", () => {
+    expect(planBatchInsert("聰明 努力 聰明", [])).toEqual({
+      toInsert: ["聰明", "努力"],
+      skipped: ["聰明"],
+    });
+  });
+
+  it("returns empty plans for an empty block", () => {
+    expect(planBatchInsert("  \n ", [])).toEqual({ toInsert: [], skipped: [] });
   });
 });
