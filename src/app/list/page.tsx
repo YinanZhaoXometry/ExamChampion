@@ -1,16 +1,35 @@
+import Link from "next/link";
+
 import { gradeLabel, stateLabel } from "@/features/list/constants";
 import { AddSingleDialog, PasteBatchDialog } from "@/features/list/components";
+import { FILTER_GROUPS, filterHref, resolveFilters } from "@/features/list/filters";
 import { listShengzi } from "@/features/list/queries";
 import { groupByGrade } from "@/features/list/view";
 
 /**
- * The List (字庫) — slice 04: six grade sections in school order with counts,
- * state badges, and the empty states (EXPERIENCE.md IA and State Patterns).
- * Slice 05 adds the filter row; slice 06 adds the row actions.
+ * The List (字庫) — slice 05: the filter row over URL searchParams (年級 and
+ * 狀態 pills; back/refresh/shared links restore the exact view). Sections and
+ * counts reflect the active filters; row actions arrive in slice 06.
  */
-export default async function ListPage() {
-  const rows = await listShengzi();
+export default async function ListPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const params = await searchParams;
+  const filters = resolveFilters(params);
+  const allRows = await listShengzi();
+  const rows = allRows.filter(
+    (row) =>
+      (filters.grade === "all" || row.grade === filters.grade) &&
+      (filters.state === "all" || row.state === filters.state),
+  );
   const sections = groupByGrade(rows);
+
+  const pillClass = (active: boolean) =>
+    active
+      ? "rounded-full bg-[#4f46e5] px-3 py-1 text-xs font-bold text-white"
+      : "rounded-full border border-[#e2e8f0] bg-white px-3 py-1 text-xs text-[#475569] hover:bg-slate-50";
 
   return (
     <div className="min-h-screen bg-[#f6f7fb]">
@@ -24,15 +43,41 @@ export default async function ListPage() {
         </div>
       </header>
       <main className="mx-auto max-w-4xl px-6 py-6">
-        {rows.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-[#cbd5e1] bg-white/60 p-6 text-center">
-            <h2 className="text-base font-extrabold text-[#1e293b]">尚未錄入生字詞</h2>
-            <p className="mt-1 text-sm text-[#64748b]">
-              從學校的默書範圍開始，把生字詞錄進字庫
-            </p>
-            <div className="mt-4 flex justify-center">
-              <AddSingleDialog />
+        <div className="space-y-2">
+          {FILTER_GROUPS.map((group) => (
+            <div key={group.key} className="flex flex-wrap items-center gap-2">
+              <span className="text-xs font-bold text-[#94a3b8]">{group.label}</span>
+              {group.options.map((option) => {
+                const active = filters[group.key] === option.code;
+                return (
+                  <Link
+                    key={option.code}
+                    href={filterHref(filters, group.key, option.code)}
+                    className={pillClass(active)}
+                  >
+                    {option.label}
+                  </Link>
+                );
+              })}
             </div>
+          ))}
+        </div>
+        <div className="mt-4 space-y-4">
+        {rows.length === 0 ? (
+          <div className="mt-4 rounded-2xl border border-dashed border-[#cbd5e1] bg-white/60 p-6 text-center">
+            <h2 className="text-base font-extrabold text-[#1e293b]">
+              {allRows.length === 0 ? "尚未錄入生字詞" : "沒有符合篩選的生字詞"}
+            </h2>
+            <p className="mt-1 text-sm text-[#64748b]">
+              {allRows.length === 0
+                ? "從學校的默書範圍開始，把生字詞錄進字庫"
+                : "換一組年級或狀態再試"}
+            </p>
+            {allRows.length === 0 && (
+              <div className="mt-4 flex justify-center">
+                <AddSingleDialog />
+              </div>
+            )}
           </div>
         ) : (
           <div className="space-y-4">
@@ -73,6 +118,7 @@ export default async function ListPage() {
             ))}
           </div>
         )}
+        </div>
       </main>
     </div>
   );
