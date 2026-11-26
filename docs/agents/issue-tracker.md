@@ -56,6 +56,16 @@ BMad story tickets, and the other way round. How a `.scratch/` Epic maps to a
 BMad epic is not decided yet; record the decision here when the first
 initiative is planned.
 
+**Mapping (recorded 2026-11-27, first initiative):** one BMad epic maps to
+one `.scratch/` Epic directory. Phase numbering follows the BMad build order:
+`phase-<build-order>-<slug>` wraps the BMad epic of that order, and the
+`.scratch/` Epic restarts at 1 inside it as
+`epic-1-<same-slug>` (first instance:
+`phase-1-shengzi-list/epic-1-shengzi-list` ↔
+`docs/initiative-exam-champion-stage-1/tickets/epic-shengzi-list/`). The
+`.scratch/` spec and issues carry the BMad epic's R-ids and constraint IDs so
+the two sides cite one vocabulary.
+
 ## When a skill says "publish to the issue tracker"
 
 Create the file inside the Epic directory, creating directories as needed:

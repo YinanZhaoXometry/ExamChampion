@@ -25,7 +25,7 @@ exam-champion/
 │   ├── prd-exam-champion/    exists  PRD run for the first stage of Exam Champion, placed the same
 │   │                                  way. prd-exam-champion.md is the document; .memlog.md and
 │   │                                  .template.md are its run state
-│   ├── GLOSSARY.md           lazy    Term authority (/domain-modeling)
+│   ├── GLOSSARY.md           exists  Term authority; created 2026-11-27 with the first resolved terms
 │   ├── adr/                  lazy    Decision records, 0001-<slug>.md (/domain-modeling)
 │   └── initiative-exam-champion-stage-1/  exists  BMad ticket tree for stage 1, active per
 │                                       _bmad/custom/config.user.toml: the initiative file
@@ -35,13 +35,14 @@ exam-champion/
 │                                       2026-11-26), .memlog.md, and in epic 1 the ux-shengzi-list/
 │                                       run (DESIGN.md, EXPERIENCE.md, status final). A later
 │                                       initiative-<slug>/ follows the same shape
-├── .scratch/                 lazy    Local specs, epics, issues. The issue tracker:
-│   │                                committed, never ignored
-│   └── phase-<N>-<slug>/
-│       └── epic-<M>-<slug>/
-│           ├── spec.md               Complete user stories + technical spec
+├── .scratch/                 exists  Local specs, epics, issues. The issue tracker:
+│   │                                 committed, never ignored; mapping to BMad epics
+│   │                                 recorded in docs/agents/issue-tracker.md
+│   └── phase-1-shengzi-list/
+│       └── epic-1-shengzi-list/
+│           ├── spec.md               Phase 1 spec (Status: ready-for-agent)
 │           ├── epic.md               Slice table, parallel groups, status overview
-│           └── issues/NN-<slug>.md   One vertical slice per file, Status: line inline
+│           └── issues/01…07-*.md     Vertical slices, Status: line inline
 ├── .agents/skills/           exists  67 project skills, canonical copies (28 BMad, 39 Matt Pocock)
 ├── .claude/skills/           exists  67 relative symlinks into .agents/skills/ (Claude Code)
 ├── skills-lock.json          exists  Pins each project skill to its source, commit, and hash
