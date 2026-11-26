@@ -1,14 +1,16 @@
-import { GRADES, gradeLabel, stateLabel } from "@/features/list/constants";
+import { gradeLabel, stateLabel } from "@/features/list/constants";
 import { AddSingleDialog, PasteBatchDialog } from "@/features/list/components";
 import { listShengzi } from "@/features/list/queries";
+import { groupByGrade } from "@/features/list/view";
 
 /**
- * The List (字庫) — slices 01–03: the page shell per the DESIGN spine with
- * both entries (單個錄入, 批量貼上), reading real rows through the data
- * layer. Grade grouping, badges and filters arrive in slices 04–05.
+ * The List (字庫) — slice 04: six grade sections in school order with counts,
+ * state badges, and the empty states (EXPERIENCE.md IA and State Patterns).
+ * Slice 05 adds the filter row; slice 06 adds the row actions.
  */
 export default async function ListPage() {
   const rows = await listShengzi();
+  const sections = groupByGrade(rows);
 
   return (
     <div className="min-h-screen bg-[#f6f7fb]">
@@ -22,30 +24,55 @@ export default async function ListPage() {
         </div>
       </header>
       <main className="mx-auto max-w-4xl px-6 py-6">
-        <ul className="space-y-3">
-          {rows.map((row) => (
-            <li
-              key={row.id}
-              className="rounded-2xl border border-[#e2e8f0] bg-white p-4 shadow-sm"
-            >
-              <span className="text-sm font-bold text-[#1e293b]">{row.text}</span>
-              <span className="ml-3 text-xs text-[#64748b]">
-                {gradeLabel(row.grade)}
-              </span>
-              <span className="ml-3 text-xs text-[#64748b]">
-                {stateLabel(row.state)}
-              </span>
-            </li>
-          ))}
-          {rows.length === 0 && (
-            <li className="rounded-2xl border border-dashed border-[#cbd5e1] bg-white/60 p-6 text-center text-sm text-[#64748b]">
-              暫無生字詞
-            </li>
-          )}
-        </ul>
-        <p className="mt-4 text-xs text-[#94a3b8]">
-          年級：{GRADES.map((g) => g.label).join("・")}
-        </p>
+        {rows.length === 0 ? (
+          <div className="rounded-2xl border border-dashed border-[#cbd5e1] bg-white/60 p-6 text-center">
+            <h2 className="text-base font-extrabold text-[#1e293b]">尚未錄入生字詞</h2>
+            <p className="mt-1 text-sm text-[#64748b]">
+              從學校的默書範圍開始，把生字詞錄進字庫
+            </p>
+            <div className="mt-4 flex justify-center">
+              <AddSingleDialog />
+            </div>
+          </div>
+        ) : (
+          <div className="space-y-4">
+            {sections.map((section) => (
+              <section
+                key={section.grade}
+                className="rounded-2xl border border-[#e2e8f0] bg-white p-4 shadow-sm"
+              >
+                <div className="flex items-center justify-between">
+                  <span className="rounded-full bg-[#dbeafe] px-2.5 py-0.5 text-xs font-bold text-[#1e40af]">
+                    {gradeLabel(section.grade)}
+                  </span>
+                  <span className="text-xs font-bold text-[#94a3b8]">
+                    共 {section.count} 個
+                  </span>
+                </div>
+                {section.rows.length === 0 ? (
+                  <p className="mt-3 text-sm text-[#94a3b8]">暫無生字詞</p>
+                ) : (
+                  <ul className="mt-3 divide-y divide-[#f1f5f9]">
+                    {section.rows.map((row) => (
+                      <li key={row.id} className="flex items-center justify-between py-2">
+                        <span className="text-sm font-bold text-[#1e293b]">{row.text}</span>
+                        <span
+                          className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${
+                            row.state === "known"
+                              ? "bg-[#dcfce7] text-[#166534]"
+                              : "bg-[#f1f5f9] text-[#475569]"
+                          }`}
+                        >
+                          {stateLabel(row.state)}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </section>
+            ))}
+          </div>
+        )}
       </main>
     </div>
   );
