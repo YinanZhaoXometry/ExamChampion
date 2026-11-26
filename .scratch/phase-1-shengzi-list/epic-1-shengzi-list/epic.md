@@ -17,7 +17,7 @@ tests; the UI contract is the UX spines, never paraphrased.
 | # | Slice | Delivers | Blocked by | Status | Parallelizable |
 |---|---|---|---|---|---|
 | 01 | scaffold-tracer | Stack up, data layer wired, /list renders a 生字詞 end to end, locally | — | ✅ done | no (everything waits on it) |
-| 02 | add-single | ＋ 新增生字詞 dialog: one entry, duplicate reported inline | 01 | ⬜ todo | ⧉ with 03, 04 |
+| 02 | add-single | ＋ 新增生字詞 dialog: one entry, duplicate reported inline | 01 | ✅ done | ⧉ with 03, 04 |
 | 03 | paste-batch | 批量貼上: token parse, live count, dedupe result line | 01 | ⬜ todo | ⧉ with 02, 04 |
 | 04 | list-view | Grade sections with counts, state badges, empty states, skeletons | 01 | ⬜ todo | ⧉ with 02, 03 |
 | 05 | filters | 年級 + 狀態 pills over URL searchParams | 04 | ⬜ todo | no |

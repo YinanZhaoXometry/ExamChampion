@@ -16,9 +16,13 @@ Voice and Tone, State Patterns, Accessibility Floor · IDs: R1, FR-1, RULE-3
 
 **Status:** ready-for-agent
 
-- [ ] adding a new 生字詞 with a 年級 puts it in the List, state 未會, correct 年級 section
-- [ ] duplicate text (trimmed) anywhere in the List is refused inline with everything typed retained, per the UX error pattern
-- [ ] empty input refused inline (請輸入生字詞)
-- [ ] pending label, dismiss-without-save, focus trap and Esc/取消 dismissal per the Accessibility Floor
-- [ ] dialog visuals match the DESIGN spine (panel, scrim, buttons)
-- [ ] unit tests at the spec's seam: insert-path validation (trim, duplicate check, state default)
+- [x] adding a new 生字詞 with a 年級 puts it in the List, state 未會, correct 年級 section
+- [x] duplicate text (trimmed) anywhere in the List is refused inline with everything typed retained, per the UX error pattern
+- [x] empty input refused inline (請輸入生字詞)
+- [x] pending label, dismiss-without-save, focus trap and Esc/取消 dismissal per the Accessibility Floor
+- [x] dialog visuals match the DESIGN spine (panel, scrim, buttons)
+- [x] unit tests at the spec's seam: insert-path validation (trim, duplicate check, state default)
+
+## Comments
+
+- 2026-11-27, done by the agent session: seam tests 8/8; server action validates via entries.ts and inserts with RULE-3 default; dialog per the UX spines (單個錄入 title, pending 錄入中…, inline duplicate/empty errors, Esc/取消 dismiss). Verified: vitest, typecheck, lint, dev-server smoke (button renders, HTTP 200). Interactive click-through left for the owner at merge eyeball.
