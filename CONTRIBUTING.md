@@ -35,14 +35,20 @@ Per-area vocabulary and decision records:
 
 ## 2. Environment setup
 
-Nothing needs installing to read or edit the planning docs: there is no
-application code yet. These are the tools the workflow itself uses, with the
-versions verified on this machine on 2026-11-24.
+Nothing needs installing to read or edit the planning docs. The app itself
+(Phase 1 onward) needs `/opt/homebrew/bin/npm install` once after cloning or
+merging app code, and a `.env.local` with `DATABASE_URL` (template:
+`.env.example`; AGENTS.md §State truth). These are the versions verified on
+this machine on 2026-11-24:
 
 ```bash
 git --version                    # 2.45.0
 uv --version                     # 0.11.16  (~/.local/bin/uv)
 /opt/homebrew/bin/npx --version  # 11.3.0 (npm; Node 24.1.0)
+
+# App checks (from package.json; agent sessions: absolute npm path):
+npm run test && npm run typecheck && npm run lint
+npm run dev                      # the screen is /list
 
 # Where BMad writes its output:
 uv run _bmad/scripts/resolve_config.py --project-root . --key core.output_folder
@@ -70,7 +76,9 @@ Critical warnings:
 - **In agent sessions, call `/opt/homebrew/bin/{node,npm,npx}` by absolute path.** Bare `node`, `npm`, and `npx` fail with `command not found: _nvm_lazy_load`.
 - **Commit on `main` before the first worktree.** With no commits, `git worktree add … -b` creates an orphan branch.
 - **`_bmad-output/` must not come back.** BMad's default output folder is `{project-root}/_bmad-output`; this repo points it at `{project-root}/docs` in `_bmad/config.toml`.
-- **No env var exists yet.** `.gitignore` already excludes `.env` and `.env.*`, keeping only `.env.example`, so the first secret cannot be committed by accident.
+- **Critical warnings:** env files stay out of git (`! .env.example` is the
+  only exception); the app's env var contract is registered in AGENTS.md
+  §State truth (`DATABASE_URL`, since 2026-11-27).
 
 ## 3. Workflow
 
@@ -146,29 +154,41 @@ git worktree add ../exam-champion-phase-<N>-<lane> -b phase/<N>-<slug>/<lane> ph
 git worktree remove ../exam-champion-phase-<N> && git branch -d phase/<N>-<slug>
 ```
 
-## 4. Current state (2026-11-25)
+## 4. Current state (2026-11-27)
 
-- **Empty project.** No code, stack, commands, tests, env vars, or remote.
+- **Phase 1 built and merged (2026-11-27).** Epic 1 (The List, PRD FR-1 to
+  FR-3) is implemented on `main`: the 字庫 screen at `/list`, seven vertical
+  slices, two-axis code review findings fixed. Dev database: local
+  Postgres@17 (`exam_champion`); the Neon swap and Vercel deployment wait on
+  the owner. Epics 2–3 (sheet-print, marking-loop) are refined; each needs a
+  UX run before its stories.
 - **Planning through refined epics.** Exam Champion (owner, 2026-11-24,
   renamed from `chinese-champion`) is dedicated to learning across all Hong
-  Kong primary school subjects; only 语文 (Chinese Language) is set up so
-  far. The brief (2026-11-25), the stage-1 PRD (2026-11-25), and the
-  initiative with three refined epics plus epic 1's UX spines (2026-11-26)
-  exist under `docs/`. The architecture spine run was declined
-  (2026-11-26); the stack decision lives in epic 1's memlog.
-- **Workflow installed and configured; analyst, pm, po and ux exercised.**
-  Skills, the BMad runtime, the tracker config, and these docs are in place.
-  No Phase has been planned and no worktree has been used.
+  Kong primary school subjects. The brief (2026-11-25), the stage-1 PRD
+  (2026-11-25), and the initiative with three refined epics plus epic 1's UX
+  spines (2026-11-26) exist under `docs/`. The architecture spine run was
+  declined (2026-11-26); the stack decision (math-champion's) is recorded in
+  epic 1's memlog and AGENTS.md.
+- **Workflow exercised end to end.** analyst → pm → po → ux → tdd/implement
+  → code-review all ran for Phase 1. The spec/issues pipeline lives in
+  `.scratch/phase-1-shengzi-list/`; BMad epics stay at the planning altitude
+  (mapping recorded in docs/agents/issue-tracker.md).
 - **First commit landed 2026-11-24.** The workflow setup is committed on
-  `main` (`41651bc`), so a first worktree now has history to branch from.
-- **BMad writes to `docs/`** and no initiative is active.
+  `main` (`41651bc`).
+- **BMad writes to `docs/`;** the active initiative is
+  `initiative-exam-champion-stage-1` (`_bmad/custom/config.user.toml`).
 
 ## 5. Code boundaries
 
-No code yet, so no modules and no boundaries. The rules bind from the first
-line of code. When the first slice lands, add one row per module here
-(Module | Owns | Writes | Governed by) and keep the per-directory owner lines
-in [docs/project-structure.md](docs/project-structure.md) in step with it.
+| Module | Owns | Writes | Governed by |
+| --- | --- | --- | --- |
+| `src/features/list/` | the 生字詞 record: schema, queries, entry validation/parse (pure seam), view/filters, dialogs and pills | the only write path (server actions: add single/batch, update, remove) | PRD FR-1 to FR-3, RULE-1 to RULE-3; UX spines `ux-shengzi-list/`; glossary |
+| `src/app/` | route shells (`/list`, redirect, loading skeleton) and global layout | — | UX spines (DESIGN.md tokens); RULE-2 |
+
+The rules bind from the first line of code (they did: PRD RULE-1 to RULE-3
+are cited in the epic and the spec). Keep the per-directory owner lines in
+[docs/project-structure.md](docs/project-structure.md) in step with this
+table.
 
 ## 6. Gotchas
 
