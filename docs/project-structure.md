@@ -11,7 +11,29 @@ exam-champion/
 ├── AGENTS.md                 exists  Hard constraints and commands. The rulebook agents load
 ├── CONTRIBUTING.md           exists  Reading order, env setup, workflow, gotchas
 ├── README.md                 exists  Intro + pointers only
-├── .gitignore                exists  macOS junk, __pycache__/ and .env*; keeps .env.example
+├── .gitignore                exists  macOS junk, __pycache__/, node_modules, .next, .env*; keeps .env.example
+├── .env.example              exists  Env template: DATABASE_URL only (AGENTS.md §State truth)
+├── drizzle.config.ts         exists  drizzle-kit: schema src/db/schema.ts → src/db/migrations
+├── eslint.config.mjs         exists  eslint with eslint-config-next
+├── next.config.ts            exists  Next.js config (scaffold default)
+├── package.json              exists  Scripts: dev, build, lint, typecheck, test, db:generate,
+│                                     db:migrate, seed:dev
+├── public/                   exists  Next.js static assets (scaffold defaults)
+├── scripts/                  exists  seed-dev.ts: dev seed, one hardcoded 生字詞, idempotent
+├── src/                      exists  The app (Phase 1, epic 1). Layout mirrors math-champion
+│   ├── app/                  exists  Route shells: layout (lang zh-Hant), page (redirect),
+│   │   │                             list/page.tsx (the 字庫 screen), list/loading.tsx
+│   │   └── globals.css               Tailwind import; Arial + system CJK body; light only
+│   ├── db/                   exists  index.ts: the single postgres.js + drizzle client;
+│   │   │                             schema.ts aggregates feature schemas;
+│   │   └── migrations/               drizzle-kit output, committed (0000 table, 0001 enums)
+│   ├── env.ts                exists  The single zod-validated env entry (DATABASE_URL)
+│   └── features/
+│       └── list/             exists  The 字庫 domain: schema (pg enums, unique text),
+│                                   queries, actions (server actions, only write path),
+│                                   entries (pure seam), view (groupByGrade),
+│                                   filters (resolve/filterRows), constants,
+│                                   components (dialogs, pills); *.test.ts beside
 ├── docs/                     exists  All planning. Also BMad's output folder (core.output_folder)
 │   ├── project-structure.md  exists  This map
 │   ├── agents/               exists  Per-repo config the engineering skills read
@@ -46,6 +68,8 @@ exam-champion/
 ├── .agents/skills/           exists  67 project skills, canonical copies (28 BMad, 39 Matt Pocock)
 ├── .claude/skills/           exists  67 relative symlinks into .agents/skills/ (Claude Code)
 ├── skills-lock.json          exists  Pins each project skill to its source, commit, and hash
+├── tsconfig.json             exists  TS strict; "@/*" → src/*
+├── vitest.config.ts          exists  Node environment; include src/**/*.test.ts
 └── _bmad/                    exists  BMad runtime. Tooling, not docs
     ├── config.toml                   Committed. [core] output_folder → {project-root}/docs
     ├── scripts/, core-tools/, method/ Committed. Scripts the BMad skills call, run with uv run

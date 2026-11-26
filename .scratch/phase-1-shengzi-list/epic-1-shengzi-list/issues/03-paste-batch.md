@@ -16,8 +16,8 @@ State Patterns (Success), Flow 1 · IDs: R1, FR-1, grilling decision
 
 **Status:** ready-for-agent
 
-- [ ] pasting 14 tokens with 2 pre-existing adds 12, skips 2, reports 新增 12 個，略過重複 2 個
-- [ ] all new rows land 未會 in the chosen 年級 section; a batch never spans grades
-- [ ] live count updates as tokens parse; empty lines never counted
-- [ ] pending label 處理中…; failure keeps the textarea intact and errors inline; retry is idempotent
-- [ ] unit tests at the spec's seam: token parsing (newlines, spaces, empties, trim) and batch dedupe partitioning (new vs skipped)
+- [x] pasting 14 tokens with 2 pre-existing adds 12, skips 2, reports 新增 12 個，略過重複 2 個
+- [x] all new rows land 未會 in the chosen 年級 section; a batch never spans grades
+- [x] live count updates as tokens parse; empty lines never counted
+- [x] pending label 處理中…; failure keeps the textarea intact and errors inline; retry is idempotent
+- [x] unit tests at the spec's seam: token parsing (newlines, spaces, empties, trim) and batch dedupe partitioning (new vs skipped)

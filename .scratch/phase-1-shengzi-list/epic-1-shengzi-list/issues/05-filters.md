@@ -14,7 +14,7 @@ groundwork (the not-known view is what epic-marking-loop's picker reuses).
 
 **Status:** ready-for-agent
 
-- [ ] tapping 未會 collapses the list to 未會 rows, per-grade counts follow the filter
-- [ ] tapping a 年級 shows only that section; combined 年級+狀態 filters compose
-- [ ] a filter click is visible in the URL; back/refresh/shared link restore the exact view
-- [ ] active pill styling per the DESIGN spine (primary fill); one active pill per group
+- [x] tapping 未會 collapses the list to 未會 rows, per-grade counts follow the filter
+- [x] tapping a 年級 shows only that section; combined 年級+狀態 filters compose
+- [x] a filter click is visible in the URL; back/refresh/shared link restore the exact view
+- [x] active pill styling per the DESIGN spine (primary fill); one active pill per group

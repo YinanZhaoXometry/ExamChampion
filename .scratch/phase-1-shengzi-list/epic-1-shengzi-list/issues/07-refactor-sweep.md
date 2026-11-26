@@ -17,6 +17,6 @@ slices 02–06).
 
 **Status:** ready-for-agent
 
-- [ ] all tests still green after the sweep; no behavior change (Done-when checks of 02–06 still pass)
-- [ ] duplicated logic consolidated; grade set and state labels defined exactly once
-- [ ] module layout matches the spec's Implementation Decisions (feature owns schema, queries, actions)
+- [x] all tests still green after the sweep; no behavior change (Done-when checks of 02–06 still pass)
+- [x] duplicated logic consolidated; grade set and state labels defined exactly once
+- [x] module layout matches the spec's Implementation Decisions (feature owns schema, queries, actions)

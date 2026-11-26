@@ -16,10 +16,18 @@ first stage since 2026-11-25
 requirements are the build contract, and its Open questions name what each
 one blocks. Stage 1 is cut into three refined epics under
 `docs/initiative-exam-champion-stage-1/` (initiative requirements R1-R7 →
-epic Requirements), with epic 1's UX spines beside its ticket; the stack
-decision (math-champion's) lives in epic 1's memlog. No architecture spine
-exists — the run was declined on 2026-11-26 — so don't infer more scope
-from the name. Product vision is BMad's job and lands in `docs/`.
+epic Requirements), with epic 1's UX spines beside its ticket. Phase 1
+(epic 1, The List) is built and merged since 2026-11-27 — the 字庫 screen
+at `/list` implements FR-1 to FR-3. Epics 2–3 (sheet-print, marking-loop)
+are refined and waiting for their UX runs. The architecture spine run
+stays declined (2026-11-26): don't infer more scope from the name. Product
+vision is BMad's job and lands in `docs/`.
+
+Stack, by decision of 2026-11-26 (math-champion's, reuse where it fits):
+Next.js 16 App Router, TypeScript strict, Tailwind 4, drizzle-orm +
+postgres.js on Postgres, vitest. Dev runs against a local Postgres@17
+database `exam_champion`; production points the same value at the owner's
+Neon project.
 
 No application code yet, so there is no stack, package manager, build, test,
 or env var. Repo shape: single repo, single context. No git remote.
@@ -42,7 +50,16 @@ commit that adds or moves a directory.
 
 ## Commands
 
-No application commands exist yet: nothing to install, build, test, or run.
+Application commands (from `package.json`; install first with
+`/opt/homebrew/bin/npm install`):
+
+    npm run dev          # dev server; the screen is /list
+    npm run test         # vitest unit tests (the list domain's pure seam)
+    npm run typecheck    # tsc --noEmit
+    npm run lint         # eslint
+    npm run db:generate  # drizzle-kit: generate migrations from src/db/schema.ts
+    npm run db:migrate   # drizzle-kit: apply migrations (needs .env.local)
+    npm run seed:dev     # dev seed: one hardcoded 生字詞, idempotent
 
     git worktree add ../exam-champion-phase-<N> -b phase/<N>-<slug>    # Phase worktree
     git worktree add ../exam-champion-fix-<slug> -b fix/<slug>         # bugfix worktree
@@ -110,6 +127,10 @@ written, it lands in `docs/` as decisions `AD-n`.
 
 ## State truth
 
-No environment variable is read. `.gitignore` already excludes `.env` and
-`.env.*`, keeping only `.env.example`. Register each variable here (key, owner
-file, meaning) in the commit that first reads it.
+One environment variable is read: `DATABASE_URL` — owner file `src/env.ts`
+(zod-validated, server-only), meaning: the Postgres connection string
+(local Postgres@17 database `exam_champion` for dev; the owner's Neon
+project for production). Registered 2026-11-27 when `src/env.ts` first read
+it; template in `.env.example`. `.gitignore` already excludes `.env` and
+`.env.*`, keeping only `.env.example`. Register each future variable here
+(key, owner file, meaning) in the commit that first reads it.

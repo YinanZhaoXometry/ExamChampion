@@ -16,8 +16,8 @@ IDs: R3, FR-3.
 
 **Status:** ready-for-agent
 
-- [ ] editing a word updates text and/or 年級 in place; the list reflects it after refresh
-- [ ] editing to another row's exact text is refused inline; editing a row leaving its own text unchanged saves fine
-- [ ] 刪除 confirms then hard-deletes; cancel keeps the row
-- [ ] a moved (re-filed) 生字詞 appears in the new 年級 section and nowhere else
-- [ ] unit tests at the spec's seam: edit-path validation (duplicate-excluding-self, grade change) and remove
+- [x] editing a word updates text and/or 年級 in place; the list reflects it after refresh
+- [x] editing to another row's exact text is refused inline; editing a row leaving its own text unchanged saves fine
+- [x] 刪除 confirms then hard-deletes; cancel keeps the row
+- [x] a moved (re-filed) 生字詞 appears in the new 年級 section and nowhere else
+- [x] unit tests at the spec's seam: edit-path validation (duplicate-excluding-self, grade change) and remove

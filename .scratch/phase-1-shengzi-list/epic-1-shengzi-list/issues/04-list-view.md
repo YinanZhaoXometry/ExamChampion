@@ -16,8 +16,8 @@ IDs: R2, FR-2.
 
 **Status:** ready-for-agent
 
-- [ ] sections render 小一→小六 in school order, each with grade chip + 共 N 個
-- [ ] every row shows its state badge; read-only here (only marking changes state, another epic)
-- [ ] empty grade → 暫無生字詞; empty ledger → empty-state card with the add CTA
-- [ ] loading renders skeleton rows in the divider fill and resolves in place
-- [ ] all visuals per the DESIGN spine tokens (cards, chips, badges, ramp)
+- [x] sections render 小一→小六 in school order, each with grade chip + 共 N 個
+- [x] every row shows its state badge; read-only here (only marking changes state, another epic)
+- [x] empty grade → 暫無生字詞; empty ledger → empty-state card with the add CTA
+- [x] loading renders skeleton rows in the divider fill and resolves in place
+- [x] all visuals per the DESIGN spine tokens (cards, chips, badges, ramp)

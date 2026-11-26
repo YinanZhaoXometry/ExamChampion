@@ -18,11 +18,11 @@ tests; the UI contract is the UX spines, never paraphrased.
 |---|---|---|---|---|---|
 | 01 | scaffold-tracer | Stack up, data layer wired, /list renders a 生字詞 end to end, locally | — | ✅ done | no (everything waits on it) |
 | 02 | add-single | ＋ 新增生字詞 dialog: one entry, duplicate reported inline | 01 | ✅ done | ⧉ with 03, 04 |
-| 03 | paste-batch | 批量貼上: token parse, live count, dedupe result line | 01 | ⬜ todo | ⧉ with 02, 04 |
-| 04 | list-view | Grade sections with counts, state badges, empty states, skeletons | 01 | ⬜ todo | ⧉ with 02, 03 |
-| 05 | filters | 年級 + 狀態 pills over URL searchParams | 04 | ⬜ todo | no |
-| 06 | edit-remove | Edit (單個錄入, prefilled) and 刪除 with confirm | 02 | ⬜ todo | no |
-| 07 | refactor-sweep | Cleanup only, from deferred review findings | 02–06 | ⬜ todo | no |
+| 03 | paste-batch | 批量貼上: token parse, live count, dedupe result line | 01 | ✅ done | ⧉ with 02, 04 |
+| 04 | list-view | Grade sections with counts, state badges, empty states, skeletons | 01 | ✅ done | ⧉ with 02, 03 |
+| 05 | filters | 年級 + 狀態 pills over URL searchParams | 04 | ✅ done | no |
+| 06 | edit-remove | Edit (單個錄入, prefilled) and 刪除 with confirm | 02 | ✅ done | no |
+| 07 | refactor-sweep | Cleanup only, from deferred review findings | 02–06 | ✅ done | no |
 
 02, 03 and 04 all extend the page and actions file 01 creates: parallel lanes
 work only with per-lane worktrees and a merge back into the phase branch
@@ -30,9 +30,9 @@ between lanes; sequential is the default.
 
 ## Status overview
 
-Nothing started. Blocker to clear before 01 can finish: the owner creates a
-new Neon project and puts `DATABASE_URL` into `.env.local` (grilling decision,
-2026-11-27). Vercel deployment is deferred until the tracer runs locally.
+All seven slices done (2026-11-27): dev database is a local Postgres@17
+database exam_champion (deviation recorded in issue 01); Neon swap and
+Vercel deployment wait on the owner.
 
 ## Done when (epic level, from the BMad epic)
 
