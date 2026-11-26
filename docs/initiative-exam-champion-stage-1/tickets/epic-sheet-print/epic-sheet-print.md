@@ -7,7 +7,7 @@ sources: []
 companions: []
 after: ["epic-shengzi-list"]
 risk: medium
-refined: false
+refined: true
 ---
 
 # Pick a Batch, print a Sheet
@@ -23,7 +23,26 @@ writing grids and Hanyu Pinyin. The recall kind waits for OQ-1 and OQ-2
 Practice happens on paper: the owner prints a copy Sheet of the not-known
 生字詞, grids and pinyin ready, without retyping anything.
 
-## Done when (as far as known; settled at refinement)
+## Requirements
+
+1. **R1 (parent R4).** The owner can pick any not-known 生字詞 into a Batch,
+   the not-known ones visible while picking; 20 is the owner's example size.
+2. **R2 (parent R5).** The owner can have a Batch compiled into a printable
+   Sheet with writing grids and Hanyu Pinyin for each 生字詞, the pinyin
+   filled in by the app and correctable before printing.
+
+## Constraints
+
+- In this stage, the child never uses the app or looks at a screen for it
+  (RULE-1).
+- All text shown and printed is Traditional Chinese (RULE-2).
+- Copy kind only in this version; the recall kind ships in the version after
+  and is gated by OQ-1 and OQ-2 (owner decision, 2026-11-25).
+- The Sheet prints from the browser; server-side PDF is built only if that
+  proves insufficient (epic decision, 2026-11-26, following the
+  math-champion lesson).
+
+## Done when
 
 - From the deployed site, the owner picks the not-known 生字詞 into a Batch,
   about 20.
@@ -42,3 +61,10 @@ Practice happens on paper: the owner prints a copy Sheet of the not-known
 
 - parent — docs/initiative-exam-champion-stage-1/initiative-exam-champion-stage-1.md,
   Requirements
+
+## Notes
+
+- Open question: OQ-4 — which Hong Kong glyph forms the printed Sheet
+  follows; gates the Sheet layout; answer before stories are built.
+- Unknown: a UX run for the picker and the print view is still needed before
+  stories; it lands beside this ticket like epic 1's.

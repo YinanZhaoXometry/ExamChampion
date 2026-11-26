@@ -7,7 +7,7 @@ sources: []
 companions: []
 after: ["epic-sheet-print"]
 risk: low
-refined: false
+refined: true
 ---
 
 # Mark the Sheet, bring the shaky ones back
@@ -23,10 +23,26 @@ states.
 Marking a Sheet decides what comes back: the shaky 生字詞 return to the pool,
 the solid ones leave it.
 
-## Done when (as far as known; settled at refinement)
+## Requirements
 
-- After a Sheet is done, the owner marks the 生字詞 the child still does not
-  know, and every other 生字詞 on that Sheet becomes known (RULE-3).
+1. **R1 (parent R7).** After a Sheet is done, the owner can mark the 生字詞
+   the child still does not know; every other 生字詞 on that Sheet becomes
+   known.
+
+## Constraints
+
+- In this stage, the child never uses the app or looks at a screen for it
+  (RULE-1).
+- State changes follow RULE-3 exactly: marked becomes not known, unmarked on
+  a marked Sheet becomes known.
+- This epic only reads epic 2's Batch and Sheet records; the pick view stays
+  epic-sheet-print's.
+
+## Done when
+
+- On the deployed site, after a Sheet is done, the owner marks the 生字詞 the
+  child still does not know, and every other 生字詞 on that Sheet becomes
+  known (RULE-3).
 - The List shows the new states without a reload trick.
 - The next Batch pick offers exactly the not-known ones.
 
@@ -42,3 +58,8 @@ the solid ones leave it.
 
 - parent — docs/initiative-exam-champion-stage-1/initiative-exam-champion-stage-1.md,
   Requirements
+
+## Notes
+
+- Unknown: a UX run for the marking screen is still needed before stories;
+  it lands beside this ticket like epic 1's.

@@ -30,7 +30,10 @@ exam-champion/
 │   └── initiative-exam-champion-stage-1/  exists  BMad ticket tree for stage 1, active per
 │                                       _bmad/custom/config.user.toml: the initiative file
 │                                       (requirements R1-R7 lifted from the PRD), its .memlog.md,
-│                                       and tickets/ once epics are cut. A later
+│                                       and tickets/: tickets.toml (three epics in build order)
+│                                       and epic-*/ folders, each with its epic file (refined
+│                                       2026-11-26), .memlog.md, and in epic 1 the ux-shengzi-list/
+│                                       run (DESIGN.md, EXPERIENCE.md, status final). A later
 │                                       initiative-<slug>/ follows the same shape
 ├── .scratch/                 lazy    Local specs, epics, issues. The issue tracker:
 │   │                                committed, never ignored

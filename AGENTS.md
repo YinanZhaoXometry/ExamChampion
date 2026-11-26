@@ -10,13 +10,16 @@ subjects. Only 语文 (Chinese Language) is set up so far.
 
 That was the owner's whole statement of 2026-11-24. The product brief exists
 since 2026-11-25
-(`docs/brief-exam-champion/brief-exam-champion.md`): read it first. The PRD
-for the first stage exists since 2026-11-25
+(`docs/brief-exam-champion/brief-exam-champion.md`) and the PRD for the
+first stage since 2026-11-25
 (`docs/prd-exam-champion/prd-exam-champion.md`, FR-1 to FR-7): its
 requirements are the build contract, and its Open questions name what each
-one blocks. No architecture exists, so nothing below requirements is decided
-and the stack is not chosen: don't infer scope or stack from the name.
-Product vision is BMad's job and lands in `docs/`.
+one blocks. Stage 1 is cut into three refined epics under
+`docs/initiative-exam-champion-stage-1/` (initiative requirements R1-R7 →
+epic Requirements), with epic 1's UX spines beside its ticket; the stack
+decision (math-champion's) lives in epic 1's memlog. No architecture spine
+exists — the run was declined on 2026-11-26 — so don't infer more scope
+from the name. Product vision is BMad's job and lands in `docs/`.
 
 No application code yet, so there is no stack, package manager, build, test,
 or env var. Repo shape: single repo, single context. No git remote.
@@ -100,9 +103,10 @@ Single-context, under `docs/`: `docs/GLOSSARY.md` and `docs/adr/`, created lazil
 
 ## Architecture
 
-None yet. The binding contract will be the architecture spine BMad writes to
-`docs/` (decisions `AD-n`). Until it exists, nothing about the system is
-decided.
+No spine yet (the run was declined on 2026-11-26; it can be revisited). What
+stands in for one: the PRD's Rules, the initiative's Constraints, the three
+refined epics' Requirements, and epic 1's UX spines. If a spine is ever
+written, it lands in `docs/` as decisions `AD-n`.
 
 ## State truth
 

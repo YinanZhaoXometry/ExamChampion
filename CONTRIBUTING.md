@@ -6,12 +6,18 @@ Process path for Exam Champion. Hard constraints and commands live in
 
 ## 1. Planning docs: reading order
 
-The brief and the PRD exist (both 2026-11-25); the other rows do not yet.
-BMad writes planning documents into `docs/`: inside the active initiative's
-folder when one is set, directly in `docs/` otherwise. Read them in this
-order before touching a feature. Today: row 1 is
+The brief, the PRD, and the stage-1 planning tree all exist (2026-11-25/26);
+the architecture row does not, by the owner's call. BMad writes planning
+documents into `docs/`: inside the active initiative's folder when one is
+set, directly in `docs/` otherwise. Read them in this order before touching
+a feature. Today: row 1 is
 `docs/brief-exam-champion/brief-exam-champion.md`, row 2
-`docs/prd-exam-champion/prd-exam-champion.md`.
+`docs/prd-exam-champion/prd-exam-champion.md`, row 3
+`docs/initiative-exam-champion-stage-1/tickets/epic-shengzi-list/ux-shengzi-list/`
+(`DESIGN.md`, then `EXPERIENCE.md`; the other epics get UX runs before their
+stories), row 5 replaces the missing row 4 for now: the refined epics under
+`docs/initiative-exam-champion-stage-1/tickets/` plus the Matt Pocock
+`.scratch/` tree cut from them.
 
 | # | Read | Why | Written by |
 | --- | --- | --- | --- |
@@ -143,18 +149,16 @@ git worktree remove ../exam-champion-phase-<N> && git branch -d phase/<N>-<slug>
 ## 4. Current state (2026-11-25)
 
 - **Empty project.** No code, stack, commands, tests, env vars, or remote.
-- **Product statement, brief and PRD.** Exam Champion (owner, 2026-11-24,
+- **Planning through refined epics.** Exam Champion (owner, 2026-11-24,
   renamed from `chinese-champion`) is dedicated to learning across all Hong
   Kong primary school subjects; only 语文 (Chinese Language) is set up so
-  far. The product brief exists
-  (`docs/brief-exam-champion/brief-exam-champion.md`, 2026-11-25), and the
-  PRD for its first stage
-  (`docs/prd-exam-champion/prd-exam-champion.md`, 2026-11-25). There is no
-  architecture yet.
-- **Workflow installed and configured; brief and PRD exercised.** Skills,
-  the BMad runtime, the tracker config, and these docs are in place.
-  `bmad-agent-analyst` produced the brief and `bmad-agent-pm` the PRD (both
-  2026-11-25). No Phase has been planned and no worktree has been used.
+  far. The brief (2026-11-25), the stage-1 PRD (2026-11-25), and the
+  initiative with three refined epics plus epic 1's UX spines (2026-11-26)
+  exist under `docs/`. The architecture spine run was declined
+  (2026-11-26); the stack decision lives in epic 1's memlog.
+- **Workflow installed and configured; analyst, pm, po and ux exercised.**
+  Skills, the BMad runtime, the tracker config, and these docs are in place.
+  No Phase has been planned and no worktree has been used.
 - **First commit landed 2026-11-24.** The workflow setup is committed on
   `main` (`41651bc`), so a first worktree now has history to branch from.
 - **BMad writes to `docs/`** and no initiative is active.
