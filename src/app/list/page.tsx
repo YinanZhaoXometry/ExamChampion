@@ -1,10 +1,11 @@
 import { GRADES, gradeLabel, stateLabel } from "@/features/list/constants";
+import { AddSingleDialog } from "@/features/list/components";
 import { listShengzi } from "@/features/list/queries";
 
 /**
- * The List (字庫) — scaffold slice (issue 01): the page shell per the DESIGN
- * spine, reading real rows through the data layer. Grade grouping, state
- * badges, filters and dialogs arrive in slices 02–05.
+ * The List (字庫) — slices 01–02: the page shell per the DESIGN spine with
+ * the ＋ 新增生字詞 entry (單個錄入 dialog), reading real rows through the
+ * data layer. Grade grouping, state badges, filters arrive in slices 03–05.
  */
 export default async function ListPage() {
   const rows = await listShengzi();
@@ -14,6 +15,7 @@ export default async function ListPage() {
       <header className="border-b border-[#e2e8f0] bg-white">
         <div className="mx-auto flex max-w-4xl items-center justify-between px-6 py-4">
           <h1 className="text-lg font-extrabold text-[#1e293b]">字庫</h1>
+          <AddSingleDialog />
         </div>
       </header>
       <main className="mx-auto max-w-4xl px-6 py-6">
