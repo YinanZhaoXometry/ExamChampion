@@ -4,12 +4,13 @@ import { db } from "@/db";
 import { printSessionItems, printSessions } from "./schema";
 import { shengzi } from "@/features/list/schema";
 
-/** Sessions for /marking: newest first, with item count and grade chips. */
+/** Sessions for /marking: newest first, with item count, kind and grade chips. */
 export function listSessions() {
   return db
     .select({
       id: printSessions.id,
       status: printSessions.status,
+      kind: printSessions.kind,
       createdAt: printSessions.createdAt,
       markedAt: printSessions.markedAt,
       count: sql<number>`count(${printSessionItems.id})::int`,

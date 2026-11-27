@@ -1,11 +1,13 @@
 import Link from "next/link";
 
 import { gradeLabel } from "@/features/list/constants";
+import { KindChip } from "@/features/sheet/components";
 import { listSessions } from "@/features/sheet/queries";
 
 /**
- * The sessions list (slice 01): every print session with date, count, and
- * status; each card links to the marking view (UX spines IA).
+ * The sessions list (stage-1 slice 01; phase 4 issue 02 adds the kind chip):
+ * every print session with date, kind, count, and status; each card links to
+ * the marking view (UX spines IA).
  */
 export default async function MarkingListPage() {
   const sessions = await listSessions();
@@ -37,8 +39,11 @@ export default async function MarkingListPage() {
                 className="block rounded-2xl border border-[#e2e8f0] bg-white p-4 shadow-sm hover:border-[#4f46e5]"
               >
                 <div className="flex items-center justify-between">
-                  <span className="text-sm font-bold text-[#1e293b]">
-                    {session.createdAt.toLocaleDateString("zh-HK")}
+                  <span className="flex items-center gap-2">
+                    <span className="text-sm font-bold text-[#1e293b]">
+                      {session.createdAt.toLocaleDateString("zh-HK")}
+                    </span>
+                    <KindChip kind={session.kind} />
                   </span>
                   <span
                     className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${

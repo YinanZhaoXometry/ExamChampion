@@ -2,13 +2,15 @@ import Link from "next/link";
 import { eq } from "drizzle-orm";
 
 import { db } from "@/db";
+import { KindChip } from "@/features/sheet/components";
 import { printSessions } from "@/features/sheet/schema";
 import { MarkingView } from "@/features/sheet/marking-view";
 import { getSessionItems } from "@/features/sheet/queries";
 
 /**
- * The marking view (slice 01/02): tap rows the child still got wrong, then
- * 完成批改 applies RULE-3. Already-marked sessions render read-only.
+ * The marking view (stage-1 slices 01/02; phase 4 issue 02 adds the kind
+ * chip): tap rows the child still got wrong, then 完成批改 applies RULE-3.
+ * Already-marked sessions render read-only.
  */
 export default async function MarkingSessionPage({
   params,
@@ -40,7 +42,10 @@ export default async function MarkingSessionPage({
     <div className="min-h-screen bg-[#f6f7fb]">
       <header className="border-b border-[#e2e8f0] bg-white">
         <div className="mx-auto flex max-w-4xl items-center justify-between px-6 py-4">
-          <h1 className="text-lg font-extrabold text-[#1e293b]">批改</h1>
+          <h1 className="flex items-center gap-3 text-lg font-extrabold text-[#1e293b]">
+            批改
+            <KindChip kind={session.kind} />
+          </h1>
           <Link href="/marking" className="text-sm text-[#64748b] hover:text-[#1e293b]">
             返回批改列表
           </Link>

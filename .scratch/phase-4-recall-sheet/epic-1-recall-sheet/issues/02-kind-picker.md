@@ -14,11 +14,14 @@ labels) · UI: [EXPERIENCE.md](../../../../docs/initiative-exam-champion-stage-2
 
 **Status:** ready-for-agent
 
-- [ ] the switch is a real radio group (fieldset with a legend) above the 年級 sections, two options each with its one-line note; 抄寫 is selected on load
-- [ ] 生成練習紙 with 默寫 chosen creates a Sheet that opens as 默寫; with 抄寫, one that opens as 抄寫
-- [ ] a Sheet's kind does not change afterwards: reprinting an old Sheet prints its own kind
-- [ ] the sessions list and the marking view show 抄寫 or 默寫 per Sheet, read from one constant set
-- [ ] switching the kind changes nothing on screen or in the database until 生成練習紙
-- [ ] seam: a kind outside the two is refused and nothing is created
+- [x] the switch is a real radio group (fieldset with a legend) above the 年級 sections, two options each with its one-line note; 抄寫 is selected on load
+- [x] 生成練習紙 with 默寫 chosen creates a Sheet that opens as 默寫; with 抄寫, one that opens as 抄寫
+- [x] a Sheet's kind does not change afterwards: reprinting an old Sheet prints its own kind
+- [x] the sessions list and the marking view show 抄寫 or 默寫 per Sheet, read from one constant set
+- [x] switching the kind changes nothing on screen or in the database until 生成練習紙
+- [x] seam: a kind outside the two is refused and nothing is created
 
 ## Comments
+
+
+- 2026-11-27, done by the agent session. Driven in headless Chrome through the dev server: 抄寫 selected on load; 默寫 chosen changes nothing until 生成練習紙; with 默寫 the Sheet opens as 默寫 (printed hints only, no model), with the default it opens as 抄寫 with its models; the sessions list and the marking view carry the kind chip. Two lessons for whoever drives this app: open the dev server as `http://localhost:<port>` — Next 16 blocks its dev resources from `127.0.0.1` and no page then hydrates — and wait for hydration to settle before the first click, or a click lands as a native toggle and is undone by the first re-render.

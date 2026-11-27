@@ -5,22 +5,29 @@ import { revalidatePath } from "next/cache";
 
 import { db } from "@/db";
 import { printSessionItems, printSessions } from "./schema";
+import { isSheetKind } from "./constants";
 import { pinyinFor, planSession } from "./pinyin";
 import { applyMarking } from "./marking";
 import { shengzi } from "@/features/list/schema";
 
 export type CreateSessionResult =
   | { ok: true; id: string }
-  | { ok: false; reason: "empty" };
+  | { ok: false; reason: "invalid_kind" | "empty" };
 
 /**
- * Server action for 生成練習紙 (slice 02): intersect the picked ids with the
- * still-not-known rows, snapshot them into a session with pinyin-pro-filled
- * pinyin. No 生字詞 state is touched (RULE-3; marking is phase 3).
+ * Server action for 生成練習紙 (stage-1 slice 02; phase 4 issue 02 gives it
+ * the kind): intersect the picked ids with the still-not-known rows, snapshot
+ * them into a session of the chosen kind with pinyin-pro-filled pinyin. A
+ * kind outside the two is refused before anything is read; the kind is then
+ * fixed on the Sheet. No 生字詞 state is touched (RULE-3; marking is phase 3).
  */
 export async function createPrintSession(
-  input: { pickedIds: string[] },
+  input: { pickedIds: string[]; kind: string },
 ): Promise<CreateSessionResult> {
+  if (!isSheetKind(input.kind)) {
+    return { ok: false, reason: "invalid_kind" };
+  }
+  const kind = input.kind;
   const notKnown = await db
     .select({
       id: shengzi.id,
@@ -37,7 +44,7 @@ export async function createPrintSession(
   const id = await db.transaction(async (tx) => {
     const [session] = await tx
       .insert(printSessions)
-      .values({})
+      .values({ kind })
       .returning({ id: printSessions.id });
     await tx.insert(printSessionItems).values(
       items.map((item) => ({

@@ -12,14 +12,14 @@ and
 | # | Slice | Delivers | Blocked by | Status | Parallelizable |
 |---|---|---|---|---|---|
 | 01 | recall-tracer | The Sheet's kind and the 生字詞's hint in the schema; a seeded 默寫 Sheet renders pinyin + printed hint (asked characters as □) + four empty grids and prints with no asked character | — | ✅ done | no |
-| 02 | kind-picker | 練習種類 switch on the picker (抄寫 by default), the kind stored on the Sheet, kind chip on the sessions list and the marking view | 01 | ⬜ todo | no |
+| 02 | kind-picker | 練習種類 switch on the picker (抄寫 by default), the kind stored on the Sheet, kind chip on the sessions list and the marking view | 01 | ✅ done | no |
 | 03 | hint-edit | 提示 field in 單個錄入 (add and edit); hint input on the 默寫 preview saving to the 生字詞; printed-form note; the 20-character cap | 01 | ⬜ todo | no |
 | 04 | prompt-flags | 單字未有提示 and 提示遮掉後沒有字, live while typing, never printed; the owner's on-screen reference label | 03 | ⬜ todo | no |
 | 05 | refactor-sweep | Cleanup only, waits on 01–04 | 01–04 | ⬜ todo | no |
 
 ## Status overview
 
-Issue 01 is done (tracer verified over HTTP and on paper); 02 to 05 are open. Builds on the sheet domain phases 2 and 3 left on `main`.
+Issues 01 and 02 are done (verified over HTTP, on paper and in headless Chrome); 03 to 05 are open. Builds on the sheet domain phases 2 and 3 left on `main`.
 The slices touch the same schema, preview and actions, so they run in order:
 01 is the tracer bullet, 02 and 03 each add one path through it, 04 rides on
 03's input.

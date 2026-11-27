@@ -3,6 +3,19 @@
 import { useState, useTransition } from "react";
 
 import { updateSessionItemPinyin } from "./actions";
+import { kindLabel, type SheetKind } from "./constants";
+
+/**
+ * 種類 chip (phase 4 issue 02; ux-recall-sheet chip-kind): read-only, 抄寫 or
+ * 默寫, on a session row and in the marking view.
+ */
+export function KindChip({ kind }: { kind: SheetKind }) {
+  return (
+    <span className="rounded-full bg-[#eef2ff] px-2 py-0.5 text-xs font-bold text-[#4f46e5]">
+      {kindLabel(kind)}
+    </span>
+  );
+}
 
 /**
  * 田字格 — the practice grid box (DESIGN.md, Sheet block): a square with a
