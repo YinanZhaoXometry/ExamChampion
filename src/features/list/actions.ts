@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { eq } from "drizzle-orm";
 
 import { db } from "@/db";
+import { UNAUTHORIZED, requireUser, type Refused } from "@/features/auth/session";
 import { shengzi } from "@/features/list/schema";
 import { isGradeCode, type GradeCode } from "./constants";
 import {
@@ -16,14 +17,17 @@ import {
 
 export type AddSingleResult =
   | { ok: true }
+  | Refused
   | { ok: false; reason: "empty" | "duplicate" | "invalid_grade" | "hint_too_long" };
 
 export type AddBatchResult =
   | { ok: true; added: number; skipped: number }
+  | Refused
   | { ok: false; reason: "invalid_grade" };
 
 export type EditResult =
   | { ok: true }
+  | Refused
   | { ok: false; reason: "empty" | "duplicate" | "invalid_grade" | "hint_too_long" };
 
 /**
@@ -36,6 +40,7 @@ export type EditResult =
 export async function addShengzi(
   input: { text: string; grade: string; hint: string },
 ): Promise<AddSingleResult> {
+  if (!(await requireUser())) return UNAUTHORIZED;
   if (!isGradeCode(input.grade)) {
     return { ok: false, reason: "invalid_grade" };
   }
@@ -89,6 +94,7 @@ function isUniqueViolation(error: unknown): boolean {
 export async function addShengziBatch(
   input: { raw: string; grade: string },
 ): Promise<AddBatchResult> {
+  if (!(await requireUser())) return UNAUTHORIZED;
   if (!isGradeCode(input.grade)) {
     return { ok: false, reason: "invalid_grade" };
   }
@@ -124,6 +130,7 @@ export async function updateShengzi(input: {
   grade: string;
   hint: string;
 }): Promise<EditResult> {
+  if (!(await requireUser())) return UNAUTHORIZED;
   if (!isGradeCode(input.grade)) {
     return { ok: false, reason: "invalid_grade" };
   }
@@ -155,7 +162,10 @@ export async function updateShengzi(input: {
 }
 
 /** Server action for the row's 刪除 action (slice 06): hard delete, no undo. */
-export async function removeShengzi(id: string): Promise<{ ok: true }> {
+export async function removeShengzi(
+  id: string,
+): Promise<{ ok: true } | Refused> {
+  if (!(await requireUser())) return UNAUTHORIZED;
   await db.delete(shengzi).where(eq(shengzi.id, id));
   revalidatePath("/list");
   return { ok: true };

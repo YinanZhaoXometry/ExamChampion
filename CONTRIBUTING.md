@@ -288,11 +288,25 @@ rule.>
   the input is `print:hidden` and a `print-only` static text carries the
   computed hint (`.print-only` lives in `globals.css`).
 - **The dev overlay shows a red "1 Issue" on `/print` and `/marking`**
-  (2026-11-27): it is the stage-1 `uncached data during prerendering`
-  warning for a direct database read outside `<Suspense>` with
-  `cacheComponents` on — dev only, the pages render on request. `/list` is
-  spared because it awaits `searchParams`. It leaves when a page reads
-  request data, which the sign-in session read of stage 2 does.
+  (2026-11-27): it is the `uncached data during prerendering` warning for a
+  direct database read outside `<Suspense>` with `cacheComponents` on — dev
+  only, the pages render on request. Reading request data does not make it
+  leave (phase 5 tried: the session read did not). A screen that can show
+  nothing before it knows the session declares itself a blocking route,
+  `export const instant = false`, as the warning's own third way says; the
+  five signed-in screens do, and the warning is gone. A bonus: a forged or
+  expired cookie then gets a real 307 to `/login`, where `/list`, which
+  awaits `searchParams` first, answers 200 with the redirect inside the
+  stream.
+- **A server action called from a screen whose session is gone must not be
+  redirected by the proxy** (2026-11-27): the action fetch then receives a
+  page instead of an answer and the browser logs `An unexpected response
+  was received from the server` — the action never ran (nothing was
+  written) and the screen just sits there. The proxy lets requests that
+  carry the `Next-Action` header through; the action answers `unauthorized`
+  itself and the screen goes to /login through `goToSignIn`. The same
+  happens when an action calls `redirect()` itself: the answer is a page
+  the caller cannot read. Actions refuse; pages redirect.
 
 ## 7. AI agent collaboration rules
 

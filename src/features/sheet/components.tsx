@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 
+import { goToSignIn } from "@/features/auth/client";
 import { HINT_TOO_LONG_MESSAGE } from "@/features/list/constants";
 
 import { updateSessionItemPinyin, updateShengziHint } from "./actions";
@@ -232,6 +233,8 @@ function useSavedLine<R>(
         const result = await save(value);
         if (result.ok) {
           setSavedValue(value);
+        } else if (result.reason === "unauthorized") {
+          goToSignIn();
         } else {
           setError(messageFor(result.reason));
         }

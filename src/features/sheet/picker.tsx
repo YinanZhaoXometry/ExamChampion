@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 
+import { goToSignIn } from "@/features/auth/client";
 import { GRADES } from "@/features/list/constants";
 
 import { createPrintSession } from "./actions";
@@ -121,6 +122,7 @@ export function PrintPicker({ rows }: { rows: PickerRow[] }) {
         router.push(`/print/${result.id}`);
         return;
       }
+      if (result.reason === "unauthorized") return goToSignIn();
       setError(
         result.reason === "empty"
           ? "沒有可印的生字詞，請回字庫看看"

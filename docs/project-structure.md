@@ -24,12 +24,16 @@ exam-champion/
 │                                     a recall Sheet with hinted 生字詞 under `-- recall`, idempotent);
 │                                     seed-auth.ts (one throwaway sign-in account, idempotent)
 ├── src/                      exists  The app (Phases 1-5). Layout mirrors math-champion
+│   ├── proxy.ts              exists  Next 16's middleware: a cookie-less visit to /list, /print or /marking
+│   │                             goes to /login?callbackURL=…; server actions pass through
 │   ├── app/                  exists  Route shells: layout (lang zh-Hant), page (redirect),
 │   │   │                             list/ (the 字庫 screen, loading skeleton), print/ (picker)
 │   │   │                             and print/[id] (preview: copy or recall blocks), marking/ (list
 │   │   │                             and view), login/ (the sign-in and sign-up card),
 │   │   │                             api/auth/[...all]/route.ts (the auth library's one HTTP
 │   │   │                             entry; not a page)
+│   │   ├── _components/              The one header of the signed-in screens (AppHeader) and the
+│   │   │                             user corner (UserCorner: email, 登出); not routes
 │   │   └── globals.css               Tailwind import; Arial + system CJK body; light only
 │   ├── db/                   exists  index.ts: the single postgres.js + drizzle client;
 │   │   │                             schema.ts aggregates feature schemas;
@@ -47,8 +51,10 @@ exam-champion/
 │       ├── auth/             exists  The sign-in domain (phase 5): schema (the auth library's user,
 │       │                           session, account, verification), index (the auth instance:
 │       │                           email + password only; name = email; no IP or user agent
-│       │                           stored), session (requireUser: the signed-in user or null),
-│       │                           client (browser auth client), forms (pure seams: the form
+│       │                           stored), session (requireUser: the signed-in user or null;
+│       │                           requirePageUser: or a redirect to /login), client (the browser
+│       │                           auth client; goToSignIn for an action that refused), forms
+│       │                           (pure seams: the form
 │       │                           check, the error wording, the callback path), login-card
 │       └── sheet/            exists  The Sheet domain (phases 2-4): schema (print sessions
 │                                   with kind + items with pinyin snapshot, status enum),

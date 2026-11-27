@@ -1,16 +1,26 @@
 import Link from "next/link";
 import { eq } from "drizzle-orm";
 
+import { requirePageUser } from "@/features/auth/session";
 import { db } from "@/db";
 import { KindChip } from "@/features/sheet/components";
 import { printSessions } from "@/features/sheet/schema";
 import { MarkingView } from "@/features/sheet/marking-view";
 import { getSessionItems } from "@/features/sheet/queries";
 
+import { AppHeader } from "../../_components/app-header";
+
+// A blocking route (Cache Components): nothing can show before the session is
+// known, so the page is rendered whole per request instead of streaming a
+// shell first. Without this Next warns, in dev, about uncached data during
+// prerendering on every request.
+export const instant = false;
+
 /**
  * The marking view (stage-1 slices 01/02; phase 4 issue 02 adds the kind
  * chip): tap rows the child still got wrong, then 完成批改 applies RULE-3.
- * Already-marked sessions render read-only.
+ * Already-marked sessions render read-only. A signed-out visitor is sent to
+ * /login first (phase 5 issue 03, FR-13).
  */
 export default async function MarkingSessionPage({
   params,
@@ -18,6 +28,7 @@ export default async function MarkingSessionPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
+  const user = await requirePageUser(`/marking/${id}`);
   const [session] = await db
     .select()
     .from(printSessions)
@@ -40,17 +51,19 @@ export default async function MarkingSessionPage({
 
   return (
     <div className="min-h-screen bg-[#f6f7fb]">
-      <header className="border-b border-[#e2e8f0] bg-white">
-        <div className="mx-auto flex max-w-4xl items-center justify-between px-6 py-4">
-          <h1 className="flex items-center gap-3 text-lg font-extrabold text-[#1e293b]">
+      <AppHeader
+        title={
+          <>
             批改
             <KindChip kind={session.kind} />
-          </h1>
-          <Link href="/marking" className="text-sm text-[#64748b] hover:text-[#1e293b]">
-            返回批改列表
-          </Link>
-        </div>
-      </header>
+          </>
+        }
+        email={user.email}
+      >
+        <Link href="/marking" className="text-sm text-[#64748b] hover:text-[#1e293b]">
+          返回批改列表
+        </Link>
+      </AppHeader>
       <main className="mx-auto max-w-4xl px-6 py-6">
         <MarkingView
           sessionId={session.id}

@@ -1,4 +1,5 @@
 import { headers } from "next/headers";
+import { redirect } from "next/navigation";
 
 import { auth } from "./index";
 
@@ -6,9 +7,9 @@ export type SignedInUser = { id: string; email: string };
 
 /**
  * The signed-in user of the current request, or null (stage-2 PRD FR-13).
- * Every page and every server action calls this first: a page sends null to
- * /login, an action refuses. This read, not the proxy's glance at the
- * cookie, is the boundary — a forged or expired cookie is null here.
+ * This read, not the proxy's glance at the cookie, is the boundary — a
+ * forged or expired cookie is null here. Pages and actions go through this
+ * one function; nothing reads a session any other way.
  */
 export async function requireUser(): Promise<SignedInUser | null> {
   const session = await auth.api.getSession({ headers: await headers() });
@@ -17,3 +18,28 @@ export async function requireUser(): Promise<SignedInUser | null> {
   }
   return { id: session.user.id, email: session.user.email };
 }
+
+/**
+ * For a page: the signed-in user, or a redirect to /login with the page
+ * asked for as the place to come back to. Call it before anything else.
+ */
+export async function requirePageUser(
+  callbackPath: string,
+): Promise<SignedInUser> {
+  const user = await requireUser();
+  if (!user) {
+    redirect(`/login?callbackURL=${encodeURIComponent(callbackPath)}`);
+  }
+  return user;
+}
+
+/**
+ * What a server action answers when there is no session: it has read and
+ * written nothing. The screen that called it goes to /login and comes back
+ * (`goToSignIn` in the browser client). An action does not redirect by
+ * itself: called from a screen rather than a form, the redirect reaches the
+ * browser as an answer it cannot read.
+ */
+export type Refused = { ok: false; reason: "unauthorized" };
+
+export const UNAUTHORIZED: Refused = { ok: false, reason: "unauthorized" };

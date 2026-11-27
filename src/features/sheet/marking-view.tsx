@@ -4,6 +4,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 
+import { goToSignIn } from "@/features/auth/client";
+
 import { completeMarking } from "./actions";
 
 export type MarkingItem = {
@@ -62,6 +64,7 @@ export function MarkingView({
           sessionId,
           tappedIds: [...tapped],
         });
+        if (!result.ok) return goToSignIn();
         setDone({ notKnown: result.notKnown, known: result.known });
         router.refresh();
       } catch {

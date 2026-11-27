@@ -1,27 +1,35 @@
 import Link from "next/link";
 
+import { requirePageUser } from "@/features/auth/session";
 import { gradeLabel } from "@/features/list/constants";
 import { KindChip } from "@/features/sheet/components";
 import { listSessions } from "@/features/sheet/queries";
 
+import { AppHeader } from "../_components/app-header";
+
+// A blocking route (Cache Components): nothing can show before the session is
+// known, so the page is rendered whole per request instead of streaming a
+// shell first. Without this Next warns, in dev, about uncached data during
+// prerendering on every request.
+export const instant = false;
+
 /**
  * The sessions list (stage-1 slice 01; phase 4 issue 02 adds the kind chip):
  * every print session with date, kind, count, and status; each card links to
- * the marking view (UX spines IA).
+ * the marking view (UX spines IA). A signed-out visitor is sent to /login
+ * first (phase 5 issue 03, FR-13).
  */
 export default async function MarkingListPage() {
+  const user = await requirePageUser("/marking");
   const sessions = await listSessions();
 
   return (
     <div className="min-h-screen bg-[#f6f7fb]">
-      <header className="border-b border-[#e2e8f0] bg-white">
-        <div className="mx-auto flex max-w-4xl items-center justify-between px-6 py-4">
-          <h1 className="text-lg font-extrabold text-[#1e293b]">批改</h1>
-          <Link href="/list" className="text-sm text-[#64748b] hover:text-[#1e293b]">
-            返回字庫
-          </Link>
-        </div>
-      </header>
+      <AppHeader title="批改" email={user.email}>
+        <Link href="/list" className="text-sm text-[#64748b] hover:text-[#1e293b]">
+          返回字庫
+        </Link>
+      </AppHeader>
       <main className="mx-auto max-w-4xl px-6 py-6">
         {sessions.length === 0 ? (
           <div className="rounded-2xl border border-dashed border-[#cbd5e1] bg-white/60 p-6 text-center">

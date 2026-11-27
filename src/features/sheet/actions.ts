@@ -4,6 +4,7 @@ import { eq, inArray } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 
 import { db } from "@/db";
+import { UNAUTHORIZED, requireUser, type Refused } from "@/features/auth/session";
 import { printSessionItems, printSessions } from "./schema";
 import { isSheetKind } from "./constants";
 import { pinyinFor, planSession } from "./pinyin";
@@ -13,18 +14,20 @@ import { validateHint } from "@/features/list/entries";
 
 export type CreateSessionResult =
   | { ok: true; id: string }
+  | Refused
   | { ok: false; reason: "invalid_kind" | "empty" };
 
 /**
  * Server action for 生成練習紙 (stage-1 slice 02; phase 4 issue 02 gives it
  * the kind): intersect the picked ids with the still-not-known rows, snapshot
- * them into a session of the chosen kind with pinyin-pro-filled pinyin. A
- * kind outside the two is refused before anything is read; the kind is then
- * fixed on the Sheet. No 生字詞 state is touched (RULE-3; marking is phase 3).
+ * them into a session of the chosen kind with pinyin-pro-filled pinyin. The
+ * session is read first and a kind outside the two is refused before
+ * anything is read from the database; the kind is then fixed on the Sheet. No 生字詞 state is touched (RULE-3; marking is phase 3).
  */
 export async function createPrintSession(
   input: { pickedIds: string[]; kind: string },
 ): Promise<CreateSessionResult> {
+  if (!(await requireUser())) return UNAUTHORIZED;
   if (!isSheetKind(input.kind)) {
     return { ok: false, reason: "invalid_kind" };
   }
@@ -71,7 +74,8 @@ export async function createPrintSession(
 export async function updateSessionItemPinyin(input: {
   itemId: string;
   pinyin: string;
-}): Promise<{ ok: true }> {
+}): Promise<{ ok: true } | Refused> {
+  if (!(await requireUser())) return UNAUTHORIZED;
   await db
     .update(printSessionItems)
     .set({ pinyin: input.pinyin.trim() })
@@ -82,6 +86,7 @@ export async function updateSessionItemPinyin(input: {
 
 export type UpdateHintResult =
   | { ok: true }
+  | Refused
   | { ok: false; reason: "hint_too_long" | "not_found" };
 
 /**
@@ -94,6 +99,7 @@ export async function updateShengziHint(input: {
   shengziId: string;
   hint: string;
 }): Promise<UpdateHintResult> {
+  if (!(await requireUser())) return UNAUTHORIZED;
   const result = validateHint(input.hint);
   if (!result.ok) {
     return result;
@@ -109,11 +115,13 @@ export async function updateShengziHint(input: {
   return { ok: true };
 }
 
-export type CompleteMarkingResult = {
-  ok: true;
-  notKnown: number;
-  known: number;
-};
+export type CompleteMarkingResult =
+  | {
+      ok: true;
+      notKnown: number;
+      known: number;
+    }
+  | Refused;
 
 /**
  * Server action for ✅ 完成批改 (slice 02): applyMarking partitions the
@@ -124,6 +132,7 @@ export async function completeMarking(input: {
   sessionId: string;
   tappedIds: string[];
 }): Promise<CompleteMarkingResult> {
+  if (!(await requireUser())) return UNAUTHORIZED;
   const items = await db
     .select({ id: printSessionItems.id, text: printSessionItems.text })
     .from(printSessionItems)

@@ -5,6 +5,8 @@ import { useEffect, useRef, useState, useTransition } from "react";
 
 import { DEFAULT_GRADE, GRADES, HINT_TOO_LONG_MESSAGE } from "./constants";
 import { parseTokens } from "./entries";
+import { goToSignIn } from "@/features/auth/client";
+
 import { addShengzi, addShengziBatch, removeShengzi, updateShengzi } from "./actions";
 
 /** What the dialogs take for one 生字詞 (serializable): what the edit dialog prefills. */
@@ -196,6 +198,7 @@ export function AddSingleDialog() {
         router.refresh();
         return;
       }
+      if (result.reason === "unauthorized") return goToSignIn();
       setError(errorFor(result.reason));
     });
   }
@@ -276,6 +279,7 @@ export function PasteBatchDialog() {
         router.refresh();
         return;
       }
+      if (result.reason === "unauthorized") return goToSignIn();
       setError(errorFor("invalid_grade"));
     });
   }
@@ -381,6 +385,7 @@ export function EditDialog({ row }: { row: ShengziFormRow }) {
         router.refresh();
         return;
       }
+      if (result.reason === "unauthorized") return goToSignIn();
       setError(errorFor(result.reason));
     });
   }
@@ -442,7 +447,8 @@ export function RemoveButton({ row }: { row: ShengziFormRow }) {
   function remove() {
     if (!window.confirm("確定刪除？")) return;
     startTransition(async () => {
-      await removeShengzi(row.id);
+      const result = await removeShengzi(row.id);
+      if (!result.ok) return goToSignIn();
       router.refresh();
     });
   }
