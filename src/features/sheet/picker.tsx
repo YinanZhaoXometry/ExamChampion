@@ -16,12 +16,6 @@ export type PickerRow = {
   grade: string;
 };
 
-/** One line under each kind on the switch (ux-recall-sheet, 練習種類). */
-const KIND_NOTES: Record<SheetKind, string> = {
-  copy: "有範字可照著寫",
-  recall: "只有拼音和提示，憑記憶寫",
-};
-
 /**
  * 練習種類 (phase 4 issue 02): a real radio group — fieldset with a legend,
  * each option a radio inside its label. The chosen kind fills the accent; the
@@ -67,7 +61,7 @@ function KindSwitch({
                     "block text-xs " + (selected ? "text-white/80" : "text-[#64748b]")
                   }
                 >
-                  {KIND_NOTES[kind.code]}
+                  {kind.note}
                 </span>
               </span>
             </label>

@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 
+import { HINT_TOO_LONG_MESSAGE } from "@/features/list/constants";
 import { validateHint } from "@/features/list/entries";
 
 import { updateSessionItemPinyin, updateShengziHint } from "./actions";
@@ -11,6 +12,8 @@ import { isBlottedOut, needsHint, printedHint } from "./hint";
 // The two prompt flags' looks (ux-recall-sheet prompt-flag, prompt-flag-blocked).
 const FLAG_NO_HINT = "bg-[#fef3c7] text-[#92400e]";
 const FLAG_BLOTTED = "bg-[#fef2f2] text-[#b91c1c]";
+
+const SAVE_FAILED = "儲存失敗，請再試一次";
 
 /**
  * 種類 chip (phase 4 issue 02; ux-recall-sheet chip-kind): read-only, 抄寫 or
@@ -40,8 +43,26 @@ export function PrintButton() {
   );
 }
 
-const HINT_TOO_LONG = "提示最多 20 個字";
-const HINT_SAVE_FAILED = "儲存失敗，請再試一次";
+/**
+ * A 抄寫 block (ux-sheet-print Sheet block): the pinyin line, then a 田字格
+ * row with the model 生字詞 in box one and three empty boxes to copy into.
+ */
+export function CopyBlock({
+  itemId,
+  text,
+  initialPinyin,
+}: {
+  itemId: string;
+  text: string;
+  initialPinyin: string;
+}) {
+  return (
+    <div>
+      <PinyinInput itemId={itemId} initialPinyin={initialPinyin} />
+      <GridRow model={text} />
+    </div>
+  );
+}
 
 /**
  * A 默寫 block (phase 4 issues 01, 03 and 04; ux-recall-sheet Recall block):
@@ -91,7 +112,7 @@ export function RecallBlock({
     if (hint === savedHint) return;
     const checked = validateHint(hint);
     if (!checked.ok) {
-      setError(HINT_TOO_LONG);
+      setError(HINT_TOO_LONG_MESSAGE);
       return;
     }
     setError(null);
@@ -103,12 +124,12 @@ export function RecallBlock({
         } else {
           setError(
             result.reason === "hint_too_long"
-              ? HINT_TOO_LONG
+              ? HINT_TOO_LONG_MESSAGE
               : "找不到這個生字詞，請回字庫看看",
           );
         }
       } catch {
-        setError(HINT_SAVE_FAILED);
+        setError(SAVE_FAILED);
       }
     });
   }
@@ -151,22 +172,23 @@ export function RecallBlock({
           印出來會是：{printed}
         </p>
       )}
-      {unsaved && (
-        <p className="print-hidden text-center text-[10px] text-[#94a3b8]">
-          {pending ? "儲存中…" : "未儲存——離開欄位即自動儲存"}
-        </p>
-      )}
-      {error && (
-        <p className="print-hidden text-center text-[10px] font-semibold text-[#b91c1c]">
-          {error}
-        </p>
-      )}
-      <div className="mt-1 grid grid-cols-4 gap-1.5">
-        <Tianzige />
-        <Tianzige />
-        <Tianzige />
-        <Tianzige />
-      </div>
+      <SaveStatus unsaved={unsaved} pending={pending} error={error} />
+      <GridRow />
+    </div>
+  );
+}
+
+/**
+ * A 田字格 row (DESIGN.md, Sheet block): four boxes; with a model, the first
+ * holds the 生字詞 to copy and the other three are empty.
+ */
+function GridRow({ model }: { model?: string }) {
+  return (
+    <div className="mt-1 grid grid-cols-4 gap-1.5">
+      <Tianzige char={model} />
+      <Tianzige />
+      <Tianzige />
+      <Tianzige />
     </div>
   );
 }
@@ -191,9 +213,37 @@ export function Tianzige({ char }: { char?: string }) {
 }
 
 /**
- * The pinyin line of a sheet block (slice 04, FR-5): editable on the preview,
- * persisted to the session item on blur (the edit survives re-prints).
- * Prints as plain text via the input's value.
+ * The save state under an editable line of a sheet block: what was typed is
+ * not saved until the field is left; a failed save keeps it and says so.
+ * Screen only.
+ */
+function SaveStatus({
+  unsaved,
+  pending,
+  error,
+}: {
+  unsaved: boolean;
+  pending: boolean;
+  error: string | null;
+}) {
+  return (
+    <>
+      {unsaved && (
+        <span className="print-hidden text-[10px] text-[#94a3b8]">
+          {pending ? "儲存中…" : "未儲存——離開欄位即自動儲存"}
+        </span>
+      )}
+      {error && (
+        <span className="print-hidden block text-[10px] font-semibold text-[#b91c1c]">{error}</span>
+      )}
+    </>
+  );
+}
+
+/**
+ * The pinyin line of a sheet block (stage-1 slice 04, FR-5): editable on the
+ * preview, persisted to the session item on blur (the edit survives
+ * re-prints). Prints as plain text via the input's value.
  */
 export function PinyinInput({ itemId, initialPinyin }: { itemId: string; initialPinyin: string }) {
   const [value, setValue] = useState(initialPinyin);
@@ -208,7 +258,7 @@ export function PinyinInput({ itemId, initialPinyin }: { itemId: string; initial
         await updateSessionItemPinyin({ itemId, pinyin: next });
         setSaved(true);
       } catch {
-        setError("儲存失敗，請再試一次");
+        setError(SAVE_FAILED);
       }
     });
   }
@@ -225,14 +275,7 @@ export function PinyinInput({ itemId, initialPinyin }: { itemId: string; initial
         onBlur={() => save(value)}
         className="w-full border-none bg-transparent text-center text-sm tracking-widest text-[#475569] focus:outline-none print:text-[#1e293b]"
       />
-      {error && (
-        <span className="print-hidden block text-[10px] font-semibold text-[#b91c1c]">{error}</span>
-      )}
-      {!saved && (
-        <span className="print-hidden text-[10px] text-[#94a3b8]">
-          {pending ? "儲存中…" : "未儲存——離開欄位即自動儲存"}
-        </span>
-      )}
+      <SaveStatus unsaved={!saved} pending={pending} error={error} />
     </p>
   );
 }

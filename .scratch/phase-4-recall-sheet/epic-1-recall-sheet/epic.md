@@ -15,11 +15,11 @@ and
 | 02 | kind-picker | 練習種類 switch on the picker (抄寫 by default), the kind stored on the Sheet, kind chip on the sessions list and the marking view | 01 | ✅ done | no |
 | 03 | hint-edit | 提示 field in 單個錄入 (add and edit); hint input on the 默寫 preview saving to the 生字詞; printed-form note; the 20-character cap | 01 | ✅ done | no |
 | 04 | prompt-flags | 單字未有提示 and 提示遮掉後沒有字, live while typing, never printed; the owner's on-screen reference label | 03 | ✅ done | no |
-| 05 | refactor-sweep | Cleanup only, waits on 01–04 | 01–04 | ⬜ todo | no |
+| 05 | refactor-sweep | Cleanup only, waits on 01–04 | 01–04 | ✅ done | no |
 
 ## Status overview
 
-Issues 01 to 04 are done (verified over HTTP, on paper and in headless Chrome); 05, the refactor sweep, is open. Builds on the sheet domain phases 2 and 3 left on `main`.
+All five issues are done (verified over HTTP, on paper and in headless Chrome); the code review runs before the merge to `main`. Builds on the sheet domain phases 2 and 3 left on `main`.
 The slices touch the same schema, preview and actions, so they run in order:
 01 is the tracer bullet, 02 and 03 each add one path through it, 04 rides on
 03's input.

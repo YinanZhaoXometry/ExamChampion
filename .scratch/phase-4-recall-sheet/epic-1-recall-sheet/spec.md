@@ -120,6 +120,16 @@ decision.
   line, hint line, a row of four 田字格 — so the pagination from phase 2 is
   unchanged: ten blocks per A4 page.
 - **Marking.** Untouched. The marking view gains only the kind chip.
+- **The preview page's title is ASCII only** (`Exam Champion`): a browser may
+  print the page title in its header, and a Chinese word there could be a
+  character the Sheet asks the child to write (RULE-4). Learned building
+  issue 01.
+- **列印.** The preview's toolbar has a 列印 button that opens the browser's
+  print dialog — the Print toolbar ux-sheet-print had specified and stage 1
+  had not built. Nothing prints by itself, and no flag disables it. Learned
+  building issue 04.
+- **The hint cap and its message** live once, in the list domain's
+  constants, so one number drives the 單個錄入 dialog and the preview alike.
 - **Seed.** The sheet seed takes an optional argument to make one 默寫 Sheet
   whose two 生字詞 carry a hint each, idempotent, so the tracer can be seen
   running.

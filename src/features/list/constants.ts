@@ -3,6 +3,13 @@
  * consolidates here first if anything else needs them). DB codes are English
  * (math-champion convention); labels are the Traditional Chinese UI strings.
  */
+
+/** A 生字詞's hint is at most this many characters (phase 4; UX default). */
+export const HINT_MAX_LENGTH = 20;
+
+/** What every write path says when a hint runs past the cap. */
+export const HINT_TOO_LONG_MESSAGE = `提示最多 ${HINT_MAX_LENGTH} 個字`;
+
 export const GRADES = [
   { code: "p1", label: "小一" },
   { code: "p2", label: "小二" },

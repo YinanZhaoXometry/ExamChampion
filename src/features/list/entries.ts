@@ -1,4 +1,4 @@
-import type { StateCode } from "./constants";
+import { HINT_MAX_LENGTH, type StateCode } from "./constants";
 
 /**
  * Pure entry logic for the List (the spec's test seam): validation and
@@ -28,16 +28,14 @@ export function validateSingleEntry(
 /** Creation never sets the state: RULE-3 defaults it to not_known. */
 export const INITIAL_STATE: StateCode = "not_known";
 
-/** A hint is at most this many characters (phase 4 issue 03; UX default). */
-export const HINT_MAX_LENGTH = 20;
-
 export type HintResult =
   | { ok: true; hint: string }
   | { ok: false; reason: "hint_too_long" };
 
 /**
  * Hint validation (stage-2 PRD FR-10): a hint is optional — empty clears
- * it — and is trimmed. Its length counts characters, not UTF-16 units.
+ * it — and is trimmed. Its length counts characters, not UTF-16 units; the
+ * cap itself is a constant beside the 年級 set.
  */
 export function validateHint(raw: string): HintResult {
   const hint = raw.trim();

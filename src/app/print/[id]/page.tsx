@@ -2,7 +2,7 @@ import Link from "next/link";
 import { eq } from "drizzle-orm";
 
 import { db } from "@/db";
-import { PinyinInput, PrintButton, RecallBlock, Tianzige } from "@/features/sheet/components";
+import { CopyBlock, PrintButton, RecallBlock } from "@/features/sheet/components";
 import { layoutSheet } from "@/features/sheet/layout";
 import { getSessionItems } from "@/features/sheet/queries";
 import { printSessions } from "@/features/sheet/schema";
@@ -66,9 +66,9 @@ export default async function PrintPreviewPage({
         {pages.map((page) => (
           <section key={page.pageNumber} className="break-after-page last:break-after-auto">
             <div className="grid grid-cols-2 grid-rows-5 gap-4">
-              {page.blocks.map((item) =>
-                recall ? (
-                  <div key={item.id} className="break-inside-avoid">
+              {page.blocks.map((item) => (
+                <div key={item.id} className="break-inside-avoid">
+                  {recall ? (
                     <RecallBlock
                       itemId={item.id}
                       text={item.text}
@@ -77,19 +77,15 @@ export default async function PrintPreviewPage({
                       initialHint={item.hint ?? ""}
                       askedTexts={askedTexts}
                     />
-                  </div>
-                ) : (
-                  <div key={item.id} className="break-inside-avoid">
-                    <PinyinInput itemId={item.id} initialPinyin={item.pinyin} />
-                    <div className="mt-1 grid grid-cols-4 gap-1.5">
-                      <Tianzige char={item.text} />
-                      <Tianzige />
-                      <Tianzige />
-                      <Tianzige />
-                    </div>
-                  </div>
-                ),
-              )}
+                  ) : (
+                    <CopyBlock
+                      itemId={item.id}
+                      text={item.text}
+                      initialPinyin={item.pinyin}
+                    />
+                  )}
+                </div>
+              ))}
             </div>
           </section>
         ))}

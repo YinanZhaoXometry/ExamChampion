@@ -1,11 +1,12 @@
 /**
  * The kind of Sheet (stage-2 PRD FR-8; glossary: kind), the one place the
- * codes and their labels are defined. DB codes are English (math-champion
- * convention); the labels are the Traditional Chinese UI strings.
+ * codes, their labels and the one line under each on the 練習種類 switch are
+ * defined (ux-recall-sheet). DB codes are English (math-champion convention);
+ * the labels are the Traditional Chinese UI strings.
  */
 export const KINDS = [
-  { code: "copy", label: "抄寫" },
-  { code: "recall", label: "默寫" },
+  { code: "copy", label: "抄寫", note: "有範字可照著寫" },
+  { code: "recall", label: "默寫", note: "只有拼音和提示，憑記憶寫" },
 ] as const;
 
 export type SheetKind = (typeof KINDS)[number]["code"];

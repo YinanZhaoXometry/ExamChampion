@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
 
-import { DEFAULT_GRADE, GRADES } from "./constants";
+import { DEFAULT_GRADE, GRADES, HINT_TOO_LONG_MESSAGE } from "./constants";
 import { parseTokens } from "./entries";
 import { addShengzi, addShengziBatch, removeShengzi, updateShengzi } from "./actions";
 
@@ -162,7 +162,7 @@ function errorFor(
     : reason === "invalid_grade"
       ? "請選擇年級"
       : reason === "hint_too_long"
-        ? "提示最多 20 個字"
+        ? HINT_TOO_LONG_MESSAGE
         : EMPTY_ERROR;
 }
 
