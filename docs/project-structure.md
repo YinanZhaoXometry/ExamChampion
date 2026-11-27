@@ -27,8 +27,9 @@ exam-champion/
 │   ├── app/                  exists  Route shells: layout (lang zh-Hant), page (redirect),
 │   │   │                             list/ (the 字庫 screen, loading skeleton), print/ (picker)
 │   │   │                             and print/[id] (preview: copy or recall blocks), marking/ (list
-│   │   │                             and view), api/auth/[...all]/route.ts (the auth library's
-│   │   │                             one HTTP entry; not a page)
+│   │   │                             and view), login/ (the sign-in and sign-up card),
+│   │   │                             api/auth/[...all]/route.ts (the auth library's one HTTP
+│   │   │                             entry; not a page)
 │   │   └── globals.css               Tailwind import; Arial + system CJK body; light only
 │   ├── db/                   exists  index.ts: the single postgres.js + drizzle client;
 │   │   │                             schema.ts aggregates feature schemas;
@@ -47,7 +48,8 @@ exam-champion/
 │       │                           session, account, verification), index (the auth instance:
 │       │                           email + password only; name = email; no IP or user agent
 │       │                           stored), session (requireUser: the signed-in user or null),
-│       │                           client (browser auth client)
+│       │                           client (browser auth client), forms (pure seams: the form
+│       │                           check, the error wording, the callback path), login-card
 │       └── sheet/            exists  The Sheet domain (phases 2-4): schema (print sessions
 │                                   with kind + items with pinyin snapshot, status enum),
 │                                   actions (create session, update item pinyin, update a

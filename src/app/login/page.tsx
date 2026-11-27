@@ -1,0 +1,28 @@
+import type { Metadata } from "next";
+
+import { LoginCard } from "@/features/auth/login-card";
+import { safeCallbackPath, type AuthMode } from "@/features/auth/forms";
+
+export const metadata: Metadata = { title: "登入 | Exam Champion" };
+
+/**
+ * `/login` (phase 5 issue 02; FR-12): the one screen without a session. Its
+ * mode — 登入 or 註冊 — lives in the URL, and so does the page to come back
+ * to; the path is made safe here, before the card ever sees it.
+ */
+export default async function LoginPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const params = await searchParams;
+  const read = (key: string): string | undefined =>
+    typeof params[key] === "string" ? (params[key] as string) : undefined;
+  const mode: AuthMode = read("mode") === "signup" ? "signup" : "signin";
+
+  return (
+    <main className="flex min-h-screen items-center justify-center bg-[#f6f7fb] px-6 py-10">
+      <LoginCard mode={mode} callbackURL={safeCallbackPath(read("callbackURL"))} />
+    </main>
+  );
+}
