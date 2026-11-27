@@ -47,9 +47,10 @@ flags. Phase 5 (sign-in: one user per List) is specified in
 `.scratch/phase-5-users/` and is the next thing to build.
 
 Application code exists since Phase 1 (2026-11-27): see Commands below for
-the stack and scripts, and docs/project-structure.md for the layout. The
-only env var is `DATABASE_URL` (§State truth). Repo shape: single repo,
-single context. No git remote.
+the stack and scripts, and docs/project-structure.md for the layout. The env
+vars are `DATABASE_URL`, `BETTER_AUTH_SECRET` and the optional
+`BETTER_AUTH_URL` (§State truth). Repo shape: single repo, single context.
+No git remote.
 
 ## Repo layout
 
@@ -81,6 +82,7 @@ Application commands (from `package.json`; install first with
     npm run db:migrate   # drizzle-kit: apply migrations (needs .env.local)
     npm run seed:dev     # dev seed: one hardcoded 生字詞, idempotent
     npm run seed:sheet   # dev seed: one copy Sheet with two items; add `-- recall` for a 默寫 Sheet
+    npm run seed:auth   # dev seed: one throwaway sign-in account, idempotent (needs BETTER_AUTH_SECRET)
 
     git worktree add ../exam-champion-phase-<N> -b phase/<N>-<slug>    # Phase worktree
     git worktree add ../exam-champion-fix-<slug> -b fix/<slug>         # bugfix worktree
@@ -148,10 +150,14 @@ written, it lands in `docs/` as decisions `AD-n`.
 
 ## State truth
 
-One environment variable is read: `DATABASE_URL` — owner file `src/env.ts`
-(zod-validated, server-only), meaning: the Postgres connection string
-(local Postgres@17 database `exam_champion` for dev; the owner's Neon
-project for production). Registered 2026-11-27 when `src/env.ts` first read
-it; template in `.env.example`. `.gitignore` already excludes `.env` and
-`.env.*`, keeping only `.env.example`. Register each future variable here
-(key, owner file, meaning) in the commit that first reads it.
+Three environment variables are read, all by the one owner file `src/env.ts`
+(zod-validated, server-only — never import it into a client component);
+template in `.env.example`. `.gitignore` excludes `.env` and `.env.*`,
+keeping only `.env.example`. Register each future variable here (key, owner
+file, meaning) in the commit that first reads it.
+
+| Key | Required | Meaning |
+| --- | --- | --- |
+| `DATABASE_URL` | yes | The Postgres connection string (local Postgres@17 database `exam_champion` for dev; the owner's Neon project for production). Registered 2026-11-27. |
+| `BETTER_AUTH_SECRET` | yes | Signs the sign-in session cookie (better-auth). Any long random string in dev — `openssl rand -base64 32` — and its own value in production. Registered 2026-11-27, phase 5 issue 01. |
+| `BETTER_AUTH_URL` | no | The deployed origin (e.g. `https://…vercel.app`), for production. Unset in dev, where the library takes the origin from each request and warns about it once at start. Registered 2026-11-27, phase 5 issue 01. |

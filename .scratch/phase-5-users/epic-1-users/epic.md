@@ -11,7 +11,7 @@ and
 
 | # | Slice | Delivers | Blocked by | Status | Parallelizable |
 |---|---|---|---|---|---|
-| 01 | auth-tracer | The library's tables and its route; email and password sign-up and sign-in proven over HTTP with a session cookie and a session read; `BETTER_AUTH_SECRET` registered | — | ⬜ todo | no |
+| 01 | auth-tracer | The library's tables and its route; email and password sign-up and sign-in proven over HTTP with a session cookie and a session read; `BETTER_AUTH_SECRET` registered | — | ✅ done | no |
 | 02 | login-page | `/login` card: 登入 and 註冊 in one place, field checks, error wording, landing on the callback path or `/list` | 01 | ⬜ todo | no |
 | 03 | guard-and-corner | Every screen and action reads the session first; the signed-out redirect with a safe callback; the shared header with the email and 登出 | 01 | ⬜ todo | no |
 | 04 | ownership | A user on every 生字詞 and Sheet; every read and write scoped; the text unique within a user; another user's id reads as not found | 03 | ⬜ todo | no |
@@ -20,7 +20,7 @@ and
 
 ## Status overview
 
-Nothing started. Waits for phase 4 to be merged on `main`; it changes the
+Issue 01 is done (verified over HTTP); 02 to 06 are open. Built on `main` after phase 4 merged. The slices run in order: 01 is the tracer bullet (library, tables, route, a session read), 02 and 03 each add one path through it, 04 and 05 carry the data.
 same schema, queries and actions. The slices run in order: 01 is the tracer
 bullet (library, tables, route, a session read), 02 and 03 each add one path
 through it, 04 and 05 carry the data.

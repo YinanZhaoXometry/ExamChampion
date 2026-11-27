@@ -21,23 +21,33 @@ exam-champion/
 ├── public/                   exists  Next.js static assets (scaffold defaults)
 ├── scripts/                  exists  seed-dev.ts (one hardcoded 生字詞), idempotent; seed-sheet.ts
 │                                     (a print session with two items: a copy Sheet by default,
-│                                     a recall Sheet with hinted 生字詞 under `-- recall`, idempotent)
-├── src/                      exists  The app (Phases 1-4). Layout mirrors math-champion
+│                                     a recall Sheet with hinted 生字詞 under `-- recall`, idempotent);
+│                                     seed-auth.ts (one throwaway sign-in account, idempotent)
+├── src/                      exists  The app (Phases 1-5). Layout mirrors math-champion
 │   ├── app/                  exists  Route shells: layout (lang zh-Hant), page (redirect),
 │   │   │                             list/ (the 字庫 screen, loading skeleton), print/ (picker)
-│   │   │                             and print/[id] (preview: copy or recall blocks), marking/
+│   │   │                             and print/[id] (preview: copy or recall blocks), marking/ (list
+│   │   │                             and view), api/auth/[...all]/route.ts (the auth library's
+│   │   │                             one HTTP entry; not a page)
 │   │   └── globals.css               Tailwind import; Arial + system CJK body; light only
 │   ├── db/                   exists  index.ts: the single postgres.js + drizzle client;
 │   │   │                             schema.ts aggregates feature schemas;
 │   │   └── migrations/               drizzle-kit output, committed (0000 table, 0001 enums,
-│   │                                 0002 print sessions, 0003 Sheet kind + 生字詞 hint)
-│   ├── env.ts                exists  The single zod-validated env entry (DATABASE_URL)
+│   │                                 0002 print sessions, 0003 Sheet kind + 生字詞 hint, 0004 the
+│   │                                 auth library's four tables)
+│   ├── env.ts                exists  The single zod-validated env entry (DATABASE_URL,
+│                                   BETTER_AUTH_SECRET, optional BETTER_AUTH_URL)
 │   └── features/
 │       ├── list/             exists  The 字庫 domain: schema (pg enums, unique text, hint),
 │       │                           queries, actions (server actions, only write path to a
 │       │                           生字詞 and its hint outside the Sheet preview), entries (pure seam: 生字詞 + hint
 │       │                           validation), view (groupByGrade), filters, constants
 │       │                           (年級, states, hint cap), components (dialogs, pills)
+│       ├── auth/             exists  The sign-in domain (phase 5): schema (the auth library's user,
+│       │                           session, account, verification), index (the auth instance:
+│       │                           email + password only; name = email; no IP or user agent
+│       │                           stored), session (requireUser: the signed-in user or null),
+│       │                           client (browser auth client)
 │       └── sheet/            exists  The Sheet domain (phases 2-4): schema (print sessions
 │                                   with kind + items with pinyin snapshot, status enum),
 │                                   actions (create session, update item pinyin, update a
