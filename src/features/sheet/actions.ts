@@ -1,11 +1,12 @@
 "use server";
 
-import { eq } from "drizzle-orm";
+import { eq, inArray } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 
 import { db } from "@/db";
 import { printSessionItems, printSessions } from "./schema";
 import { pinyinFor, planSession } from "./pinyin";
+import { applyMarking } from "./marking";
 import { shengzi } from "@/features/list/schema";
 
 export type CreateSessionResult =
@@ -69,4 +70,61 @@ export async function updateSessionItemPinyin(input: {
     .where(eq(printSessionItems.id, input.itemId));
   revalidatePath("/print");
   return { ok: true };
+}
+
+export type CompleteMarkingResult = {
+  ok: true;
+  notKnown: number;
+  known: number;
+};
+
+/**
+ * Server action for ✅ 完成批改 (slice 02): applyMarking partitions the
+ * session's items, the 生字詞 states flip per RULE-3, and the session is
+ * marked with a timestamp. Idempotent — re-running sets the same states.
+ */
+export async function completeMarking(input: {
+  sessionId: string;
+  tappedIds: string[];
+}): Promise<CompleteMarkingResult> {
+  const items = await db
+    .select({ id: printSessionItems.id, text: printSessionItems.text })
+    .from(printSessionItems)
+    .where(eq(printSessionItems.sessionId, input.sessionId));
+  const { notKnown, known } = applyMarking(items, input.tappedIds);
+  // Session-item ids are unrelated to 生字詞 ids; the snapshot matches the
+  // ledger by its unique text (glossary), so partition texts, not ids.
+  const notKnownTexts = items
+    .filter((item) => notKnown.includes(item.id))
+    .map((item) => item.text);
+  const knownTexts = items
+    .filter((item) => known.includes(item.id))
+    .map((item) => item.text);
+
+  await db.transaction(async (tx) => {
+    if (notKnownTexts.length > 0) {
+      await tx
+        .update(shengzi)
+        .set({ state: "not_known", updatedAt: new Date() })
+        .where(inArray(shengzi.text, notKnownTexts));
+    }
+    if (knownTexts.length > 0) {
+      await tx
+        .update(shengzi)
+        .set({ state: "known", updatedAt: new Date() })
+        .where(inArray(shengzi.text, knownTexts));
+    }
+    await tx
+      .update(printSessions)
+      .set({ status: "marked", markedAt: new Date() })
+      .where(eq(printSessions.id, input.sessionId));
+  });
+  revalidatePath("/marking");
+  revalidatePath("/list");
+  revalidatePath("/print");
+  return {
+    ok: true,
+    notKnown: notKnownTexts.length,
+    known: knownTexts.length,
+  };
 }

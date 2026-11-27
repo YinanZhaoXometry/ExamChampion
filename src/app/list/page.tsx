@@ -44,6 +44,7 @@ export default async function ListPage({
         <div className="mx-auto flex max-w-4xl items-center justify-between px-6 py-4">
           <h1 className="text-lg font-extrabold text-[#1e293b]">字庫</h1>
           <div className="flex items-center gap-2">
+            <Link href="/marking" className="text-sm text-[#64748b] hover:text-[#1e293b]">✅ 批改</Link>
             <Link href="/print" className="text-sm text-[#64748b] hover:text-[#1e293b]">🖨️ 列印</Link>
             <PasteBatchDialog />
             <AddSingleDialog />
