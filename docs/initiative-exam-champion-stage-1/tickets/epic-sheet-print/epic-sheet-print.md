@@ -4,7 +4,7 @@ title: "Pick a Batch, print a Sheet"
 parent: initiative-exam-champion-stage-1
 covers: ["R4", "R5"]
 sources: []
-companions: []
+companions: ["docs/initiative-exam-champion-stage-1/tickets/epic-sheet-print/ux-sheet-print/DESIGN.md", "docs/initiative-exam-champion-stage-1/tickets/epic-sheet-print/ux-sheet-print/EXPERIENCE.md"]
 after: ["epic-shengzi-list"]
 risk: medium
 refined: true
@@ -61,10 +61,16 @@ Practice happens on paper: the owner prints a copy Sheet of the not-known
 
 - parent — docs/initiative-exam-champion-stage-1/initiative-exam-champion-stage-1.md,
   Requirements
+- design — docs/initiative-exam-champion-stage-1/tickets/epic-sheet-print/ux-sheet-print/DESIGN.md
+- experience — docs/initiative-exam-champion-stage-1/tickets/epic-sheet-print/ux-sheet-print/EXPERIENCE.md
 
 ## Notes
 
 - Open question: OQ-4 — which Hong Kong glyph forms the printed Sheet
-  follows; gates the Sheet layout; answer before stories are built.
+  follows; gates the Sheet layout; answer before stories are built. The UX
+  run's stopgap: system Kai for the model character (OQ-4 stays open; swap
+  to 自由香港楷書 if EDB forms are demanded).
 - Unknown: a UX run for the picker and the print view is still needed before
-  stories; it lands beside this ticket like epic 1's.
+  stories; it lands beside this ticket like epic 1's. (Resolved 2026-11-27:
+  ux-sheet-print/ written and adopted; the OQ-4 stopgap above covers the
+  glyph half.)

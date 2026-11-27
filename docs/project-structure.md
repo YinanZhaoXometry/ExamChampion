@@ -54,17 +54,24 @@ exam-champion/
 │                                       (requirements R1-R7 lifted from the PRD), its .memlog.md,
 │                                       and tickets/: tickets.toml (three epics in build order)
 │                                       and epic-*/ folders, each with its epic file (refined
-│                                       2026-11-26), .memlog.md, and in epic 1 the ux-shengzi-list/
-│                                       run (DESIGN.md, EXPERIENCE.md, status final). A later
+│                                       2026-11-26/27), .memlog.md, and its ux-<slug>/ run
+│                                       (shengzi-list, sheet-print, marking-loop; DESIGN +
+│                                       EXPERIENCE, status final). A later
 │                                       initiative-<slug>/ follows the same shape
 ├── .scratch/                 exists  Local specs, epics, issues. The issue tracker:
 │   │                                 committed, never ignored; mapping to BMad epics
 │   │                                 recorded in docs/agents/issue-tracker.md
-│   └── phase-1-shengzi-list/
-│       └── epic-1-shengzi-list/
-│           ├── spec.md               Phase 1 spec (Status: ready-for-agent)
-│           ├── epic.md               Slice table, parallel groups, status overview
-│           └── issues/01…07-*.md     Vertical slices, Status: line inline
+│   ├── phase-1-shengzi-list/  done    Phase 1 (epic 1, The List): spec, epic, issues 01…07, all closed
+│   ├── phase-2-sheet-print/
+│   │   └── epic-1-sheet-print/
+│   │       ├── spec.md               Phase 2 spec (Status: ready-for-agent)
+│   │       ├── epic.md               Slice table (5 slices: tracer, picker, layout, pinyin, sweep)
+│   │       └── issues/01…05-*.md     Vertical slices, Status: line inline
+│   └── phase-3-marking-loop/
+│       └── epic-1-marking-loop/
+│           ├── spec.md               Phase 3 spec (Status: ready-for-agent)
+│           ├── epic.md               Slice table (3 slices: tracer, complete-marking, sweep)
+│           └── issues/01…03-*.md     Vertical slices, Status: line inline
 ├── .agents/skills/           exists  67 project skills, canonical copies (28 BMad, 39 Matt Pocock)
 ├── .claude/skills/           exists  67 relative symlinks into .agents/skills/ (Claude Code)
 ├── skills-lock.json          exists  Pins each project skill to its source, commit, and hash

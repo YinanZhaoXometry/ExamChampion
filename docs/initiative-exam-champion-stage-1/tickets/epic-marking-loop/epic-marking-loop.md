@@ -4,7 +4,7 @@ title: "Mark the Sheet, bring the shaky ones back"
 parent: initiative-exam-champion-stage-1
 covers: ["R7"]
 sources: []
-companions: []
+companions: ["docs/initiative-exam-champion-stage-1/tickets/epic-marking-loop/ux-marking-loop/DESIGN.md", "docs/initiative-exam-champion-stage-1/tickets/epic-marking-loop/ux-marking-loop/EXPERIENCE.md"]
 after: ["epic-sheet-print"]
 risk: low
 refined: true
@@ -58,8 +58,10 @@ the solid ones leave it.
 
 - parent — docs/initiative-exam-champion-stage-1/initiative-exam-champion-stage-1.md,
   Requirements
+- design — docs/initiative-exam-champion-stage-1/tickets/epic-marking-loop/ux-marking-loop/DESIGN.md
+- experience — docs/initiative-exam-champion-stage-1/tickets/epic-marking-loop/ux-marking-loop/EXPERIENCE.md
 
 ## Notes
 
-- Unknown: a UX run for the marking screen is still needed before stories;
-  it lands beside this ticket like epic 1's.
+- Unknown: a UX run for the marking screen is still needed before stories.
+  (Resolved 2026-11-27: ux-marking-loop/ written and adopted.)
