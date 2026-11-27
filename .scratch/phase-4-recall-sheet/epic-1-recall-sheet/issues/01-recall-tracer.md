@@ -17,12 +17,15 @@ Spec: [spec.md](../spec.md) · UI:
 
 **Status:** ready-for-agent
 
-- [ ] one migration adds the Sheet's kind (default 抄寫) and the 生字詞's hint (empty by default); a Sheet made before opens and prints as 抄寫
-- [ ] the sheet seed can make one 默寫 Sheet whose two 生字詞 carry a hint each, idempotent
-- [ ] /print/[id] renders each item of a 默寫 Sheet as a block: pinyin line, printed hint, four empty 田字格, no model
-- [ ] in the printed hint every character that any 生字詞 on the Sheet contains shows as □ (學校 → □校); other characters, punctuation and spaces stay
-- [ ] printing from the browser yields A4 with pinyin, printed hints and grids only: the hint input, the asked characters and every screen note stay off the paper
-- [ ] vitest seam: printedHint (hides across items; walks by character, not UTF-16 unit; an empty hint stays empty)
-- [ ] a 抄寫 Sheet previews and prints exactly as before (the phase-2 Done-when still holds)
+- [x] one migration adds the Sheet's kind (default 抄寫) and the 生字詞's hint (empty by default); a Sheet made before opens and prints as 抄寫
+- [x] the sheet seed can make one 默寫 Sheet whose two 生字詞 carry a hint each, idempotent
+- [x] /print/[id] renders each item of a 默寫 Sheet as a block: pinyin line, printed hint, four empty 田字格, no model
+- [x] in the printed hint every character that any 生字詞 on the Sheet contains shows as □ (學校 → □校); other characters, punctuation and spaces stay
+- [x] printing from the browser yields A4 with pinyin, printed hints and grids only: the hint input, the asked characters and every screen note stay off the paper
+- [x] vitest seam: printedHint (hides across items; walks by character, not UTF-16 unit; an empty hint stays empty)
+- [x] a 抄寫 Sheet previews and prints exactly as before (the phase-2 Done-when still holds)
 
 ## Comments
+
+
+- 2026-11-27, done by the agent session in the phase-4 worktree. Migration `0003_recall_sheet` (enum `sheet_kind`, `print_sessions.kind` default copy, `shengzi.hint` default empty) applied to the local dev database; the one Sheet made before it reads as 抄寫. Verified over HTTP and on paper: headless Chrome printed the seeded 默寫 Sheet to PDF and its text is `xué / □校`, `yì / 友□` and nothing else — no asked character. Two things the build taught: the preview page's title is now ASCII only (`Exam Champion`), because a browser prints the title in its header and the old one held 小學; and `layoutSheet` is generic so a block's hint pages with it. The hint input itself arrives with issue 03; it must stay off the paper, since a browser prints an input's raw value (RULE-4).

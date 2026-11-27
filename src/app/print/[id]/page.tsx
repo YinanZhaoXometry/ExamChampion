@@ -1,20 +1,29 @@
-import connection from "next";
 import Link from "next/link";
-import { asc, eq, sql } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 
 import { db } from "@/db";
 import { PinyinInput, Tianzige } from "@/features/sheet/components";
+import { printedHint } from "@/features/sheet/hint";
 import { layoutSheet } from "@/features/sheet/layout";
-import { printSessionItems, printSessions } from "@/features/sheet/schema";
+import { getSessionItems } from "@/features/sheet/queries";
+import { printSessions } from "@/features/sheet/schema";
 
 /**
- * The print preview (issues 01/03/04): the session's items paginated by
- * `layoutSheet` — one A4 page section per page, ten blocks in a 2×5 grid —
- * with the model 生字詞 in box one of each 田字格 row and a correctable
- * pinyin input per block (FR-5). Print CSS lives in globals.css.
+ * The print preview (stage-1 issues 01/03/04; phase 4 issue 01): the
+ * session's items paginated by `layoutSheet` — one A4 page section per page,
+ * ten blocks in a 2×5 grid — with a correctable pinyin input per block. A
+ * copy Sheet puts the model 生字詞 in box one of each 田字格 row. A recall
+ * Sheet prints the 生字詞's hint, every character the Sheet asks for as □
+ * (RULE-4), and four empty boxes: never the 生字詞 itself. Print CSS lives in
+ * globals.css.
  */
 const UUID_RE =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+// ASCII only: a browser may print the page title in its header, and a
+// Chinese word here could be a character the Sheet asks the child to write
+// (RULE-4).
+export const metadata = { title: "Exam Champion" };
 
 export default async function PrintPreviewPage({
   params,
@@ -34,12 +43,10 @@ export default async function PrintPreviewPage({
     return <NotFound />;
   }
 
-  const items = await db
-    .select()
-    .from(printSessionItems)
-    .where(eq(printSessionItems.sessionId, id))
-    .orderBy(sql`${printSessionItems.itemIndex}::int`);
+  const items = await getSessionItems(id);
   const pages = layoutSheet(items);
+  const recall = session.kind === "recall";
+  const askedTexts = items.map((item) => item.text);
 
   return (
     <div className="min-h-screen bg-[#f6f7fb]">
@@ -58,8 +65,16 @@ export default async function PrintPreviewPage({
               {page.blocks.map((item) => (
                 <div key={item.id} className="break-inside-avoid">
                   <PinyinInput itemId={item.id} initialPinyin={item.pinyin} />
+                  {recall && (
+                    <p
+                      data-testid={`printed-hint-${item.id}`}
+                      className="text-center text-sm font-semibold text-[#1e293b]"
+                    >
+                      {printedHint(item.hint ?? "", askedTexts)}
+                    </p>
+                  )}
                   <div className="mt-1 grid grid-cols-4 gap-1.5">
-                    <Tianzige char={item.text} />
+                    {recall ? <Tianzige /> : <Tianzige char={item.text} />}
                     <Tianzige />
                     <Tianzige />
                     <Tianzige />
