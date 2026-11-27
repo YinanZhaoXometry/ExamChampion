@@ -1,9 +1,7 @@
 import Link from "next/link";
-import { eq } from "drizzle-orm";
 
 import { requirePageUser } from "@/features/auth/session";
-import { db } from "@/db";
-import { shengzi } from "@/features/list/schema";
+import { listNotKnownShengzi } from "@/features/list/queries";
 import { PrintPicker } from "@/features/sheet/picker";
 
 import { AppHeader } from "../_components/app-header";
@@ -15,17 +13,14 @@ import { AppHeader } from "../_components/app-header";
 export const instant = false;
 
 /**
- * The print picker (stage-1 slice 02; phase 4 issue 02 adds 練習種類): only
- * 未會 生字詞, grouped by 年級. Selection is client-side until 生成練習紙
- * persists the session (UX spines IA). A signed-out visitor is sent to
- * /login first (phase 5 issue 03, FR-13).
+ * The print picker (stage-1 slice 02; phase 4 issue 02 adds 練習種類): the
+ * signed-in user's 未會 生字詞, grouped by 年級. Selection is client-side
+ * until 生成練習紙 persists the session (UX spines IA). A signed-out
+ * visitor is sent to /login first (phase 5 issue 03, FR-13).
  */
 export default async function PrintPickerPage() {
   const user = await requirePageUser("/print");
-  const rows = await db
-    .select({ id: shengzi.id, text: shengzi.text, grade: shengzi.grade })
-    .from(shengzi)
-    .where(eq(shengzi.state, "not_known"));
+  const rows = await listNotKnownShengzi(user.id);
 
   return (
     <div className="min-h-screen bg-[#f6f7fb]">

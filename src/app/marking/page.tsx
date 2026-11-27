@@ -21,7 +21,7 @@ export const instant = false;
  */
 export default async function MarkingListPage() {
   const user = await requirePageUser("/marking");
-  const sessions = await listSessions();
+  const sessions = await listSessions(user.id);
 
   return (
     <div className="min-h-screen bg-[#f6f7fb]">

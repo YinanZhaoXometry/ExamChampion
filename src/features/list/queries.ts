@@ -1,13 +1,27 @@
-import { asc } from "drizzle-orm";
+import { and, asc, eq } from "drizzle-orm";
 
 import { db } from "@/db";
 import { shengzi } from "./schema";
 
 /**
- * Reads for the List screen. Order: school grade order, then oldest first —
- * stable enough for the scaffold slice; grouping by 年級 happens in the view
- * (slice 04).
+ * Reads for the List screen, each inside one user's List (stage-2 PRD
+ * FR-14): a row without a user — one made before users existed and not yet
+ * claimed — is nobody's and is returned to nobody. Order for the List:
+ * school grade order, then oldest first; grouping by 年級 happens in the
+ * view.
  */
-export function listShengzi() {
-  return db.select().from(shengzi).orderBy(asc(shengzi.grade), asc(shengzi.createdAt));
+export function listShengzi(userId: string) {
+  return db
+    .select()
+    .from(shengzi)
+    .where(eq(shengzi.userId, userId))
+    .orderBy(asc(shengzi.grade), asc(shengzi.createdAt));
+}
+
+/** The 生字詞 the picker offers: this user's rows that are still 未會. */
+export function listNotKnownShengzi(userId: string) {
+  return db
+    .select({ id: shengzi.id, text: shengzi.text, grade: shengzi.grade })
+    .from(shengzi)
+    .where(and(eq(shengzi.userId, userId), eq(shengzi.state, "not_known")));
 }

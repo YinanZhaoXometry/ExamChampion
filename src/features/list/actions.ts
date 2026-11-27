@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { eq } from "drizzle-orm";
 
 import { db } from "@/db";
+import { ownedRow } from "@/db/owned";
 import { UNAUTHORIZED, requireUser, type Refused } from "@/features/auth/session";
 import { shengzi } from "@/features/list/schema";
 import { isGradeCode, type GradeCode } from "./constants";
@@ -14,6 +15,9 @@ import {
   validateHint,
   validateSingleEntry,
 } from "./entries";
+
+/** The id named is not a 生字詞 of the signed-in user: nothing was changed. */
+export type NotFound = { ok: false; reason: "not_found" };
 
 export type AddSingleResult =
   | { ok: true }
@@ -28,7 +32,14 @@ export type AddBatchResult =
 export type EditResult =
   | { ok: true }
   | Refused
+  | NotFound
   | { ok: false; reason: "empty" | "duplicate" | "invalid_grade" | "hint_too_long" };
+
+/*
+ * Every action here is the signed-in user's own (stage-2 PRD FR-14, RULE-5):
+ * each reads the session first, then reads and writes this user's 生字詞 and
+ * nobody else's. A duplicate is a duplicate within this user's List.
+ */
 
 /**
  * Server action for ＋ 新增生字詞 (stage-1 slice 02; phase 4 issue 03 adds
@@ -40,7 +51,8 @@ export type EditResult =
 export async function addShengzi(
   input: { text: string; grade: string; hint: string },
 ): Promise<AddSingleResult> {
-  if (!(await requireUser())) return UNAUTHORIZED;
+  const user = await requireUser();
+  if (!user) return UNAUTHORIZED;
   if (!isGradeCode(input.grade)) {
     return { ok: false, reason: "invalid_grade" };
   }
@@ -50,7 +62,10 @@ export async function addShengzi(
   if (!hint.ok) {
     return hint;
   }
-  const existing = await db.select({ text: shengzi.text }).from(shengzi);
+  const existing = await db
+    .select({ text: shengzi.text })
+    .from(shengzi)
+    .where(eq(shengzi.userId, user.id));
   const result = validateSingleEntry(
     input.text,
     existing.map((row) => row.text),
@@ -61,6 +76,7 @@ export async function addShengzi(
 
   try {
     await db.insert(shengzi).values({
+      userId: user.id,
       text: result.text,
       grade,
       state: INITIAL_STATE,
@@ -68,7 +84,8 @@ export async function addShengzi(
     });
   } catch (error) {
     // A concurrent insert may win the race past the read above; the unique
-    // index is the final arbiter, and the user sees the duplicate message.
+    // index on the user and the text is the final arbiter, and the user
+    // sees the duplicate message.
     if (isUniqueViolation(error)) {
       return { ok: false, reason: "duplicate" };
     }
@@ -94,13 +111,17 @@ function isUniqueViolation(error: unknown): boolean {
 export async function addShengziBatch(
   input: { raw: string; grade: string },
 ): Promise<AddBatchResult> {
-  if (!(await requireUser())) return UNAUTHORIZED;
+  const user = await requireUser();
+  if (!user) return UNAUTHORIZED;
   if (!isGradeCode(input.grade)) {
     return { ok: false, reason: "invalid_grade" };
   }
   const grade: GradeCode = input.grade;
 
-  const existing = await db.select({ text: shengzi.text }).from(shengzi);
+  const existing = await db
+    .select({ text: shengzi.text })
+    .from(shengzi)
+    .where(eq(shengzi.userId, user.id));
   const plan = planBatchInsert(
     input.raw,
     existing.map((row) => row.text),
@@ -108,6 +129,7 @@ export async function addShengziBatch(
   if (plan.toInsert.length > 0) {
     await db.insert(shengzi).values(
       plan.toInsert.map((text) => ({
+        userId: user.id,
         text,
         grade,
         state: INITIAL_STATE,
@@ -122,7 +144,7 @@ export async function addShengziBatch(
  * Server action for the row's 編輯 action (stage-1 slice 06; phase 4 issue 03
  * adds the hint): validateEditEntry excludes the row's own text from the
  * duplicate check; a grade change is how a 生字詞 moves between years — never
- * a re-entry. A blank 提示 clears the hint.
+ * a re-entry. A blank 提示 clears the hint. Another user's id is not found.
  */
 export async function updateShengzi(input: {
   id: string;
@@ -130,7 +152,8 @@ export async function updateShengzi(input: {
   grade: string;
   hint: string;
 }): Promise<EditResult> {
-  if (!(await requireUser())) return UNAUTHORIZED;
+  const user = await requireUser();
+  if (!user) return UNAUTHORIZED;
   if (!isGradeCode(input.grade)) {
     return { ok: false, reason: "invalid_grade" };
   }
@@ -142,13 +165,14 @@ export async function updateShengzi(input: {
   }
   const rows = await db
     .select({ id: shengzi.id, text: shengzi.text })
-    .from(shengzi);
+    .from(shengzi)
+    .where(eq(shengzi.userId, user.id));
   const result = validateEditEntry(input.id, input.text, rows);
   if (!result.ok) {
     return result;
   }
 
-  await db
+  const updated = await db
     .update(shengzi)
     .set({
       text: result.text,
@@ -156,17 +180,31 @@ export async function updateShengzi(input: {
       hint: hint.hint,
       updatedAt: new Date(),
     })
-    .where(eq(shengzi.id, input.id));
+    .where(ownedRow(shengzi, input.id, user.id))
+    .returning({ id: shengzi.id });
+  if (updated.length === 0) {
+    return { ok: false, reason: "not_found" };
+  }
   revalidatePath("/list");
   return { ok: true };
 }
 
-/** Server action for the row's 刪除 action (slice 06): hard delete, no undo. */
+/**
+ * Server action for the row's 刪除 action (slice 06): hard delete, no undo.
+ * Another user's id is not found and deletes nothing.
+ */
 export async function removeShengzi(
   id: string,
-): Promise<{ ok: true } | Refused> {
-  if (!(await requireUser())) return UNAUTHORIZED;
-  await db.delete(shengzi).where(eq(shengzi.id, id));
+): Promise<{ ok: true } | Refused | NotFound> {
+  const user = await requireUser();
+  if (!user) return UNAUTHORIZED;
+  const removed = await db
+    .delete(shengzi)
+    .where(ownedRow(shengzi, id, user.id))
+    .returning({ id: shengzi.id });
+  if (removed.length === 0) {
+    return { ok: false, reason: "not_found" };
+  }
   revalidatePath("/list");
   return { ok: true };
 }

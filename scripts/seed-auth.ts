@@ -4,13 +4,14 @@ import { db } from "@/db";
 import { auth } from "@/features/auth";
 import { user } from "@/features/auth/schema";
 
+import { DEV_EMAIL } from "./dev-user";
+
 /**
  * Dev seed for the auth tracer (phase 5 issue 01): one throwaway account,
  * made through the library's own sign-up, so a session can be seen working.
  * It carries no 生字詞 and is nobody's real account. Idempotent: an existing
  * account is left alone. Run: npm run seed:auth
  */
-const DEV_EMAIL = "dev@exam-champion.local";
 const DEV_PASSWORD = "dev-account-not-a-real-one";
 
 async function main() {

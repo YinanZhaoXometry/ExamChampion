@@ -1,12 +1,9 @@
 import Link from "next/link";
-import { eq } from "drizzle-orm";
 
 import { requirePageUser } from "@/features/auth/session";
-import { db } from "@/db";
 import { CopyBlock, PrintButton, RecallBlock } from "@/features/sheet/components";
 import { layoutSheet } from "@/features/sheet/layout";
-import { getSessionItems } from "@/features/sheet/queries";
-import { printSessions } from "@/features/sheet/schema";
+import { getSession, getSessionItems } from "@/features/sheet/queries";
 
 import { UserCorner } from "../../_components/user-corner";
 
@@ -18,7 +15,8 @@ import { UserCorner } from "../../_components/user-corner";
  * Sheet is a `RecallBlock` per 生字詞: the hint, every character the Sheet
  * asks for as □ (RULE-4), and four empty boxes — never the 生字詞 itself.
  * Print CSS lives in globals.css. A signed-out visitor is sent to /login
- * first (phase 5 issue 03, FR-13).
+ * first (phase 5 issue 03, FR-13), and only the signed-in user's own Sheet
+ * is found (phase 5 issue 04, FR-14).
  */
 const UUID_RE =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -45,15 +43,13 @@ export default async function PrintPreviewPage({
     return <NotFound />;
   }
 
-  const [session] = await db
-    .select()
-    .from(printSessions)
-    .where(eq(printSessions.id, id));
+  // Another user's Sheet reads as not found; nobody is told whose it is.
+  const [session] = await getSession(id, user.id);
   if (!session) {
     return <NotFound />;
   }
 
-  const items = await getSessionItems(id);
+  const items = await getSessionItems(id, user.id);
   const pages = layoutSheet(items);
   const recall = session.kind === "recall";
   const askedTexts = items.map((item) => item.text);

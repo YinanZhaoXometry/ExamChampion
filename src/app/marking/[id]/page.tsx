@@ -1,12 +1,9 @@
 import Link from "next/link";
-import { eq } from "drizzle-orm";
 
 import { requirePageUser } from "@/features/auth/session";
-import { db } from "@/db";
 import { KindChip } from "@/features/sheet/components";
-import { printSessions } from "@/features/sheet/schema";
 import { MarkingView } from "@/features/sheet/marking-view";
-import { getSessionItems } from "@/features/sheet/queries";
+import { getSession, getSessionItems } from "@/features/sheet/queries";
 
 import { AppHeader } from "../../_components/app-header";
 
@@ -20,7 +17,8 @@ export const instant = false;
  * The marking view (stage-1 slices 01/02; phase 4 issue 02 adds the kind
  * chip): tap rows the child still got wrong, then 完成批改 applies RULE-3.
  * Already-marked sessions render read-only. A signed-out visitor is sent to
- * /login first (phase 5 issue 03, FR-13).
+ * /login first (phase 5 issue 03, FR-13), and only the signed-in user's own
+ * Sheet is found (phase 5 issue 04, FR-14).
  */
 export default async function MarkingSessionPage({
   params,
@@ -29,11 +27,13 @@ export default async function MarkingSessionPage({
 }) {
   const { id } = await params;
   const user = await requirePageUser(`/marking/${id}`);
-  const [session] = await db
-    .select()
-    .from(printSessions)
-    .where(eq(printSessions.id, id));
-  const items = await getSessionItems(id);
+  // Another user's Sheet reads as not found; nobody is told whose it is.
+  const [session] = await getSession(id, user.id);
+  if (!session) {
+    return <NotFound />;
+  }
+
+  const items = await getSessionItems(id, user.id);
   const markedAt = session.markedAt
     ? session.markedAt.toLocaleString("zh-HK")
     : null;
@@ -77,6 +77,17 @@ export default async function MarkingSessionPage({
           }))}
         />
       </main>
+    </div>
+  );
+}
+
+function NotFound() {
+  return (
+    <div className="min-h-screen bg-[#f6f7fb] p-6">
+      <p className="text-sm text-[#64748b]">找不到這份練習記錄</p>
+      <Link href="/marking" className="text-sm text-[#4f46e5]">
+        返回批改
+      </Link>
     </div>
   );
 }

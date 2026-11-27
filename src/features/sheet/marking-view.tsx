@@ -64,7 +64,11 @@ export function MarkingView({
           sessionId,
           tappedIds: [...tapped],
         });
-        if (!result.ok) return goToSignIn();
+        if (!result.ok) {
+          if (result.reason === "unauthorized") goToSignIn();
+          else setError("找不到這份練習記錄，請回批改列表");
+          return;
+        }
         setDone({ notKnown: result.notKnown, known: result.known });
         router.refresh();
       } catch {

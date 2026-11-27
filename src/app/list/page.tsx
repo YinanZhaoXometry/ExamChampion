@@ -35,7 +35,7 @@ export default async function ListPage({
   const user = await requirePageUser("/list");
   const params = await searchParams;
   const filters = resolveFilters(params);
-  const allRows = await listShengzi();
+  const allRows = await listShengzi(user.id);
   const rows = filterRows(allRows, filters);
   const sections = groupByGrade(rows);
   const formRow = (row: ShengziFormRow): ShengziFormRow => ({
