@@ -1,0 +1,21 @@
+# 05: Refactor sweep — cleanup only
+
+**What to build:** the closing cleanup pass for the phase. One block shell
+shared by the two kinds instead of two page layouts; the kind labels, the
+flag strings and the hint cap each defined once; dead imports and duplicated
+markup gone from the preview, the picker and the marking view. Scope pushed
+out of another slice becomes a new issue. No new behavior.
+
+Spec: [spec.md](../spec.md) · IDs: — (build-quality pass; behavior frozen to
+01–04).
+
+**Blocked by:** 01-recall-tracer, 02-kind-picker, 03-hint-edit, 04-prompt-flags.
+
+**Status:** ready-for-agent
+
+- [ ] all tests still green and typecheck and lint clean; no behavior change (the Done-when checks of 01–04 still hold)
+- [ ] the 抄寫 and 默寫 previews render through one block shell, differing only in what each block shows
+- [ ] the kind labels, the flag strings and the hint cap are each defined exactly once
+- [ ] no unused import or dead branch remains in the files this phase touched
+
+## Comments
