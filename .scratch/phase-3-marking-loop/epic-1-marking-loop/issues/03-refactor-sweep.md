@@ -12,6 +12,10 @@ Spec: [spec.md](../spec.md) · IDs: — (build-quality pass; behavior frozen to
 
 **Status:** ready-for-agent
 
-- [ ] all tests still green; no behavior change (Done-when checks of 01–02 still pass)
-- [ ] marking modules match the spec's Implementation Decisions layout
-- [ ] no duplicated constants or markup across the marking views
+- [x] all tests still green; no behavior change (Done-when checks of 01–02 still pass)
+- [x] marking modules match the spec's Implementation Decisions layout
+- [x] no duplicated constants or markup across the marking views
+
+## Comments
+
+- 2026-11-27, done by the agent session; pre-merge review caught the critical id-mismatch (session-item ids are not 生字詞 ids) — fixed to match by unique text; real state badges on marked sessions; grade chips on the list; idempotent marking.

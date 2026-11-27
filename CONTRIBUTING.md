@@ -156,23 +156,23 @@ git worktree remove ../exam-champion-phase-<N> && git branch -d phase/<N>-<slug>
 
 ## 4. Current state (2026-11-27)
 
-- **Phase 1 built and merged (2026-11-27).** Epic 1 (The List, PRD FR-1 to
-  FR-3) is implemented on `main`: the 字庫 screen at `/list`, seven vertical
-  slices, two-axis code review findings fixed. Dev database: local
-  Postgres@17 (`exam_champion`); the Neon swap and Vercel deployment wait on
-  the owner. Epics 2–3 (sheet-print, marking-loop) are refined; each needs a
-  UX run before its stories.
+- **Stage 1 built end to end (2026-11-27).** All three epics are merged on
+  `main`: 字庫 (`/list`, phase 1), 列印 (`/print`, phase 2), 批改
+  (`/marking`, phase 3) — PRD FR-1 to FR-7. Dev database: local Postgres@17
+  (`exam_champion`); the Neon swap and Vercel deployment wait on the owner.
+  Open: OQ-4 (glyph forms, affects the printed sheet's font choice) and the
+  recall Sheet (OQ-1/OQ-2, version after).
 - **Planning through refined epics.** Exam Champion (owner, 2026-11-24,
   renamed from `chinese-champion`) is dedicated to learning across all Hong
   Kong primary school subjects. The brief (2026-11-25), the stage-1 PRD
-  (2026-11-25), and the initiative with three refined epics plus epic 1's UX
-  spines (2026-11-26) exist under `docs/`. The architecture spine run was
-  declined (2026-11-26); the stack decision (math-champion's) is recorded in
-  epic 1's memlog and AGENTS.md.
-- **Workflow exercised end to end.** analyst → pm → po → ux → tdd/implement
-  → code-review all ran for Phase 1. The spec/issues pipeline lives in
-  `.scratch/phase-1-shengzi-list/`; BMad epics stay at the planning altitude
-  (mapping recorded in docs/agents/issue-tracker.md).
+  (2026-11-25), and the initiative with three refined epics plus the three
+  UX runs (2026-11-26/27) exist under `docs/`. The architecture spine run
+  was declined (2026-11-26); the stack decision (math-champion's) is
+  recorded in epic 1's memlog and AGENTS.md.
+- **Workflow exercised end to end, three times.** analyst → pm → po → ux →
+  tdd/implement → code-review ran for phases 1, 2 and 3. The spec/issues
+  pipeline lives in `.scratch/phase-{1,2,3}-*/`; BMad epics stay at the
+  planning altitude (mapping recorded in docs/agents/issue-tracker.md).
 - **First commit landed 2026-11-24.** The workflow setup is committed on
   `main` (`41651bc`).
 - **BMad writes to `docs/`;** the active initiative is

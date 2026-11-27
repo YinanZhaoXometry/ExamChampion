@@ -15,8 +15,12 @@ UI: UX spines Component Patterns (marking bar, confirm), State Patterns, Flow
 
 **Status:** ready-for-agent
 
-- [ ] 完成批改 with 3 of 18 tapped: those 3 生字詞 become not_known, the other 15 known, session marked with marked_at
-- [ ] re-opening a marked session is read-only (no toggles, 已批改於 date)
-- [ ] confirm is mandatory; cancel returns to marking with taps intact
-- [ ] the List reflects the new states (shared table); the phase-2 picker then offers exactly the not-known ones
-- [ ] retry after a failure is safe (states are set, not incremented)
+- [x] 完成批改 with 3 of 18 tapped: those 3 生字詞 become not_known, the other 15 known, session marked with marked_at
+- [x] re-opening a marked session is read-only (no toggles, 已批改於 date)
+- [x] confirm is mandatory; cancel returns to marking with taps intact
+- [x] the List reflects the new states (shared table); the phase-2 picker then offers exactly the not-known ones
+- [x] retry after a failure is safe (states are set, not incremented)
+
+## Comments
+
+- 2026-11-27, done by the agent session; pre-merge review caught the critical id-mismatch (session-item ids are not 生字詞 ids) — fixed to match by unique text; real state badges on marked sessions; grade chips on the list; idempotent marking.

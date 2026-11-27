@@ -11,9 +11,9 @@ and
 
 | # | Slice | Delivers | Blocked by | Status | Parallelizable |
 |---|---|---|---|---|---|
-| 01 | marking-tracer | Sessions list, marking view rendering the sheet's items, tap-to-mark client state, applyMarking pure seam | — | ⬜ todo | no |
-| 02 | complete-marking | 完成批改 confirm → RULE-3 applied (tapped → not_known, rest → known), session 已批改, read-only after | 01 | ⬜ todo | no |
-| 03 | refactor-sweep | Cleanup only, waits on 01–02 | 01–02 | ⬜ todo | no |
+| 01 | marking-tracer | Sessions list, marking view rendering the sheet's items, tap-to-mark client state, applyMarking pure seam | — | ✅ done | no |
+| 02 | complete-marking | 完成批改 confirm → RULE-3 applied (tapped → not_known, rest → known), session 已批改, read-only after | 01 | ✅ done | no |
+| 03 | refactor-sweep | Cleanup only, waits on 01–02 | 01–02 | ✅ done | no |
 
 ## Status overview
 

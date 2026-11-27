@@ -35,11 +35,13 @@ exam-champion/
 │                                   entries (pure seam), view (groupByGrade),
 │                                   filters (resolve/filterRows), constants,
 │                                   components (dialogs, pills); *.test.ts beside
-│       └── sheet/            exists  The print domain (epic 2): schema (print sessions +
-│                                   items with pinyin snapshot), actions (create session,
-│                                   update item pinyin), pinyin (pinyin-pro wrapper,
-│                                   planSession), layout (layoutSheet pagination),
-                                   picker + preview components; *.test.ts beside
+│       └── sheet/            exists  The print + marking domain (epics 2-3): schema (print
+│                                   sessions + items with pinyin snapshot, status enum),
+│                                   actions (create session, update item pinyin,
+│                                   completeMarking per RULE-3), pinyin (pinyin-pro
+│                                   wrapper, planSession), layout (layoutSheet
+│                                   pagination), marking (applyMarking), queries,
+│                                   picker/preview/marking components; *.test.ts beside
 ├── docs/                     exists  All planning. Also BMad's output folder (core.output_folder)
 │   ├── project-structure.md  exists  This map
 │   ├── agents/               exists  Per-repo config the engineering skills read

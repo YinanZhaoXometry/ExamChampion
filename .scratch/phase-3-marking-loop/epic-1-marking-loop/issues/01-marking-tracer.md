@@ -16,8 +16,12 @@ Spec: [spec.md](../spec.md) · UI:
 
 **Status:** ready-for-agent
 
-- [ ] /marking lists sessions with date, grade chip, count, status badge; empty state points to the picker
-- [ ] /marking/[id] renders the session's items as tap rows; tap toggles the danger state
-- [ ] applyMarking: tapped → not_known set, others → known set; idempotent; unknown tapped ids ignored; empty taps → all known
-- [ ] sticky marking bar counts via aria-live
-- [ ] unit tests at the seam: applyMarking partition + idempotence + empty taps
+- [x] /marking lists sessions with date, grade chip, count, status badge; empty state points to the picker
+- [x] /marking/[id] renders the session's items as tap rows; tap toggles the danger state
+- [x] applyMarking: tapped → not_known set, others → known set; idempotent; unknown tapped ids ignored; empty taps → all known
+- [x] sticky marking bar counts via aria-live
+- [x] unit tests at the seam: applyMarking partition + idempotence + empty taps
+
+## Comments
+
+- 2026-11-27, done by the agent session; pre-merge review caught the critical id-mismatch (session-item ids are not 生字詞 ids) — fixed to match by unique text; real state badges on marked sessions; grade chips on the list; idempotent marking.

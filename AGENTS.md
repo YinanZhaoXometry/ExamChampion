@@ -16,12 +16,12 @@ first stage since 2026-11-25
 requirements are the build contract, and its Open questions name what each
 one blocks. Stage 1 is cut into three refined epics under
 `docs/initiative-exam-champion-stage-1/` (initiative requirements R1-R7 →
-epic Requirements), with epic 1's UX spines beside its ticket. Phase 1
-(epic 1, The List) is built and merged since 2026-11-27 — the 字庫 screen
-at `/list` implements FR-1 to FR-3. Epics 2–3 (sheet-print, marking-loop)
-are refined and waiting for their UX runs. The architecture spine run
-stays declined (2026-11-26): don't infer more scope from the name. Product
-vision is BMad's job and lands in `docs/`.
+epic Requirements), each with its UX spines beside its ticket, and all
+three are built and merged as of 2026-11-27: the loop 字庫 (`/list`) →
+列印 (`/print`) → 批改 (`/marking`) implements FR-1 to FR-7. Epics 2–3
+(sheet-print, marking-loop) shipped in phases 2–3. The architecture spine
+run stays declined (2026-11-26): don't infer more scope from the name.
+Product vision is BMad's job and lands in `docs/`.
 
 Stack, by decision of 2026-11-26 (math-champion's, reuse where it fits):
 Next.js 16 App Router, TypeScript strict, Tailwind 4, drizzle-orm +
@@ -29,8 +29,10 @@ postgres.js on Postgres, vitest. Dev runs against a local Postgres@17
 database `exam_champion`; production points the same value at the owner's
 Neon project.
 
-No application code yet, so there is no stack, package manager, build, test,
-or env var. Repo shape: single repo, single context. No git remote.
+Application code exists since Phase 1 (2026-11-27): see Commands below for
+the stack and scripts, and docs/project-structure.md for the layout. The
+only env var is `DATABASE_URL` (§State truth). Repo shape: single repo,
+single context. No git remote.
 
 ## Repo layout
 
