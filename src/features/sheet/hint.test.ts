@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { printedHint } from "./hint";
+import { isBlottedOut, needsHint, printedHint } from "./hint";
 
 // Seam: the printed form of a hint (phase 4, spec Implementation Decisions;
 // RULE-4 by construction). A recall Sheet asks the child to write each 生字詞
@@ -34,5 +34,45 @@ describe("printedHint", () => {
     expect(printedHint("", ["學"])).toBe("");
     expect(printedHint("學校", [])).toBe("學校");
     expect(printedHint("學校", [""])).toBe("學校");
+  });
+});
+
+// Seam: the two flags of a 默寫 block (phase 4 issue 04, FR-11; RULE-4).
+describe("needsHint", () => {
+  it("flags a single character that has no hint", () => {
+    expect(needsHint("學", "")).toBe(true);
+    expect(needsHint("學", "   ")).toBe(true);
+  });
+
+  it("never flags a word, with or without a hint", () => {
+    expect(needsHint("朋友", "")).toBe(false);
+    expect(needsHint("朋友", "好友")).toBe(false);
+  });
+
+  it("does not flag a single character that has a hint", () => {
+    expect(needsHint("學", "學校")).toBe(false);
+  });
+
+  it("counts a character outside the Basic Multilingual Plane as one", () => {
+    expect(needsHint("𠮷", "")).toBe(true);
+    expect(needsHint("𠮷家", "")).toBe(false);
+  });
+});
+
+describe("isBlottedOut", () => {
+  it("is true when nothing but blanks and whitespace remain of a hint", () => {
+    expect(isBlottedOut("□□")).toBe(true);
+    expect(isBlottedOut("□ □")).toBe(true);
+  });
+
+  it("is false while any visible character remains", () => {
+    expect(isBlottedOut("□校")).toBe(false);
+    expect(isBlottedOut("朋□")).toBe(false);
+    expect(isBlottedOut("□。")).toBe(false);
+  });
+
+  it("is false for no hint at all: nothing was hidden", () => {
+    expect(isBlottedOut("")).toBe(false);
+    expect(isBlottedOut("  ")).toBe(false);
   });
 });

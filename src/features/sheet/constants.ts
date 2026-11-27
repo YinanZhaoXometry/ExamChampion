@@ -22,3 +22,9 @@ export function isSheetKind(value: unknown): value is SheetKind {
 export function kindLabel(kind: SheetKind): string {
   return KINDS.find((k) => k.code === kind)?.label ?? kind;
 }
+
+/** The two prompt flags of a 默寫 block (phase 4 issue 04; ux-recall-sheet). */
+export const PROMPT_FLAGS = {
+  noHint: "單字未有提示",
+  blotted: "提示遮掉後沒有字",
+} as const;

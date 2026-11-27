@@ -2,7 +2,7 @@ import Link from "next/link";
 import { eq } from "drizzle-orm";
 
 import { db } from "@/db";
-import { PinyinInput, RecallBlock, Tianzige } from "@/features/sheet/components";
+import { PinyinInput, PrintButton, RecallBlock, Tianzige } from "@/features/sheet/components";
 import { layoutSheet } from "@/features/sheet/layout";
 import { getSessionItems } from "@/features/sheet/queries";
 import { printSessions } from "@/features/sheet/schema";
@@ -49,13 +49,18 @@ export default async function PrintPreviewPage({
 
   return (
     <div className="min-h-screen bg-[#f6f7fb]">
-      <div className="print-hidden mx-auto max-w-4xl px-6 py-4">
-        <Link href="/list" className="text-sm text-[#64748b] hover:text-[#1e293b]">
-          返回字庫
-        </Link>
-        <p className="mt-1 text-xs text-[#94a3b8]">
-          用瀏覽器的列印功能（⌘P）列印這張練習紙；A4、直向。拼音可直接改，離開欄位即保存。
-        </p>
+      <div className="print-hidden mx-auto flex max-w-4xl items-end justify-between gap-6 px-6 py-4">
+        <div>
+          <Link href="/list" className="text-sm text-[#64748b] hover:text-[#1e293b]">
+            返回字庫
+          </Link>
+          <p className="mt-1 text-xs text-[#94a3b8]">
+            {recall
+              ? "用瀏覽器的列印功能列印這張默寫練習紙；A4、直向。拼音和提示可直接改，離開欄位即保存。"
+              : "用瀏覽器的列印功能（⌘P）列印這張練習紙；A4、直向。拼音可直接改，離開欄位即保存。"}
+          </p>
+        </div>
+        <PrintButton />
       </div>
       <div className="print-sheet mx-auto max-w-3xl bg-white p-6">
         {pages.map((page) => (
@@ -66,6 +71,7 @@ export default async function PrintPreviewPage({
                   <div key={item.id} className="break-inside-avoid">
                     <RecallBlock
                       itemId={item.id}
+                      text={item.text}
                       initialPinyin={item.pinyin}
                       shengziId={item.shengziId}
                       initialHint={item.hint ?? ""}

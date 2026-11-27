@@ -16,12 +16,15 @@ preview, the owner's reference label) · UI:
 
 **Status:** ready-for-agent
 
-- [ ] a one-character 生字詞 with no hint shows 單字未有提示; a word never does
-- [ ] the flag goes while the owner types a hint into it, before the field is left
-- [ ] a hint that prints as nothing but □ shows 提示遮掉後沒有字 (e.g. 友誼 typed for 誼 on a Sheet that also asks for 友 → □□); rewriting it so that visible characters remain clears the flag
-- [ ] 列印 stays available while flags are on the page, and the paper carries neither flag nor the reference label
-- [ ] the reference label shows the 生字詞 in faint text, on screen only
-- [ ] seams: needsHint (one character and an empty hint), isBlottedOut (nothing but □ and whitespace left)
-- [ ] flags are text, not color alone, and read out in the block's reading order
+- [x] a one-character 生字詞 with no hint shows 單字未有提示; a word never does
+- [x] the flag goes while the owner types a hint into it, before the field is left
+- [x] a hint that prints as nothing but □ shows 提示遮掉後沒有字 (e.g. 友誼 typed for 誼 on a Sheet that also asks for 友 → □□); rewriting it so that visible characters remain clears the flag
+- [x] 列印 stays available while flags are on the page, and the paper carries neither flag nor the reference label
+- [x] the reference label shows the 生字詞 in faint text, on screen only
+- [x] seams: needsHint (one character and an empty hint), isBlottedOut (nothing but □ and whitespace left)
+- [x] flags are text, not color alone, and read out in the block's reading order
 
 ## Comments
+
+
+- 2026-11-27, done by the agent session. Driven in headless Chrome on the seeded 默寫 Sheet: clearing 學's hint shows 單字未有提示 while the typing is still in the field; a hint of 學誼 prints □□ and shows 提示遮掉後沒有字; rewriting it to 情誼深厚 prints 情□深厚 and the flag goes. The 生字詞 sits in faint text at the block's right corner, screen only; both flags sit at the left corner of the pinyin line so they never move the block. The paper (headless Chrome → PDF) reads `xué / 情□深厚`, `yì / 友□` and nothing else. The preview also gained the 列印 button its UX spine (ux-sheet-print, Print toolbar) had specified and stage 1 never built: flags do not disable it. The red badge the dev overlay shows on /print/* is stage 1's uncached-data-during-prerender warning for the direct database read, not a new error.

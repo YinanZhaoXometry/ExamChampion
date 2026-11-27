@@ -5,8 +5,12 @@ import { useState, useTransition } from "react";
 import { validateHint } from "@/features/list/entries";
 
 import { updateSessionItemPinyin, updateShengziHint } from "./actions";
-import { kindLabel, type SheetKind } from "./constants";
-import { printedHint } from "./hint";
+import { PROMPT_FLAGS, kindLabel, type SheetKind } from "./constants";
+import { isBlottedOut, needsHint, printedHint } from "./hint";
+
+// The two prompt flags' looks (ux-recall-sheet prompt-flag, prompt-flag-blocked).
+const FLAG_NO_HINT = "bg-[#fef3c7] text-[#92400e]";
+const FLAG_BLOTTED = "bg-[#fef2f2] text-[#b91c1c]";
 
 /**
  * 種類 chip (phase 4 issue 02; ux-recall-sheet chip-kind): read-only, 抄寫 or
@@ -20,25 +24,49 @@ export function KindChip({ kind }: { kind: SheetKind }) {
   );
 }
 
+/**
+ * 列印 (ux-sheet-print Print toolbar): opens the browser's own print dialog.
+ * Nothing prints by itself — the owner presses it, flags or no flags.
+ */
+export function PrintButton() {
+  return (
+    <button
+      type="button"
+      onClick={() => window.print()}
+      className="shrink-0 rounded-xl bg-[#4f46e5] px-4 py-2 text-sm font-bold text-white hover:bg-[#4338ca]"
+    >
+      列印
+    </button>
+  );
+}
+
 const HINT_TOO_LONG = "提示最多 20 個字";
 const HINT_SAVE_FAILED = "儲存失敗，請再試一次";
 
 /**
- * A 默寫 block (phase 4 issues 01 and 03; ux-recall-sheet Recall block): the
- * pinyin input, which prints its value as on a copy Sheet; the hint input,
- * screen only — a browser prints an input's raw value, which would put the
- * asked characters on paper (RULE-4); the printed-form note when the two
+ * A 默寫 block (phase 4 issues 01, 03 and 04; ux-recall-sheet Recall block):
+ * the pinyin input, which prints its value as on a copy Sheet; the hint
+ * input, screen only — a browser prints an input's raw value, which would put
+ * the asked characters on paper (RULE-4); the printed-form note when the two
  * differ; and on paper the computed hint. Then four empty 田字格. The hint is
  * saved to the 生字詞 on blur, so every later Sheet carries it (FR-10).
+ *
+ * Two flags and one label sit in the corners of the pinyin line, screen only,
+ * so they never move the block: 單字未有提示 on a single character with no
+ * hint (FR-11), 提示遮掉後沒有字 when the printed hint is all □ (RULE-4), and
+ * the 生字詞 itself in faint text so the user knows which prompt is which.
+ * Neither flag blocks printing.
  */
 export function RecallBlock({
   itemId,
+  text,
   initialPinyin,
   shengziId,
   initialHint,
   askedTexts,
 }: {
   itemId: string;
+  text: string;
   initialPinyin: string;
   /** Null when the 生字詞 is gone: nothing to save a hint to. */
   shengziId: string | null;
@@ -53,6 +81,11 @@ export function RecallBlock({
 
   const printed = printedHint(hint, askedTexts);
   const unsaved = hint !== savedHint;
+  const flag = needsHint(text, hint)
+    ? { text: PROMPT_FLAGS.noHint, className: FLAG_NO_HINT }
+    : hint.trim() !== "" && isBlottedOut(printed)
+      ? { text: PROMPT_FLAGS.blotted, className: FLAG_BLOTTED }
+      : null;
 
   function save() {
     if (hint === savedHint) return;
@@ -81,7 +114,18 @@ export function RecallBlock({
   }
 
   return (
-    <div>
+    <div className="relative">
+      {flag && (
+        <span
+          data-testid={`prompt-flag-${itemId}`}
+          className={"print-hidden absolute left-0 top-0 rounded-full px-2 py-0.5 text-[10px] font-bold " + flag.className}
+        >
+          {flag.text}
+        </span>
+      )}
+      <span className="print-hidden absolute right-0 top-0 text-xs text-[#94a3b8]">
+        {text}
+      </span>
       <PinyinInput itemId={itemId} initialPinyin={initialPinyin} />
       {shengziId !== null ? (
         <input
