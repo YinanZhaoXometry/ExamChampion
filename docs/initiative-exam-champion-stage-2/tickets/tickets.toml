@@ -1,0 +1,18 @@
+# Exam Champion stage 2 — the initiative's agreed children, in build order.
+# Drafted 2026-11-27 by SPEC (autonomous run) from the stage-2 PRD's FR-8 to
+# FR-15, lifted into the initiative's R1 to R8.
+
+[[epic]]
+id = 1
+slug = "epic-recall-sheet"
+title = "Write from memory: the recall Sheet"
+description = "A user picks a Batch, chooses the recall kind, and prints a Sheet that gives each 生字詞's pinyin and hint but never its characters, the single characters without a hint pointed out before printing. Every record and screen it adds gets its user in epic-users. Checks run on the deployed site once it is deployed, on the local build until then."
+covers = ["R1", "R2", "R3", "R4"]
+
+[[epic]]
+id = 2
+slug = "epic-users"
+title = "Sign in: every user a List of their own"
+description = "Any parent signs up with an email and a password and keeps a List of their own. Nobody reaches a screen or an action without signing in; signed in, a user reaches only their own 生字詞, hints and Sheets. The owner's stage-1 List stays the owner's. Checks run on the deployed site once it is deployed, on the local build until then."
+covers = ["R5", "R6", "R7", "R8"]
+after = [{ epic = 1, needs = "the hint on the 生字詞 and the kind on the Sheet, so that giving every record and screen its user covers them too" }]

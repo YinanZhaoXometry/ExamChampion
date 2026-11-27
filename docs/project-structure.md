@@ -62,29 +62,31 @@ exam-champion/
 │   │                                  review-rubric.md are its run state
 │   ├── GLOSSARY.md           exists  Term authority; created 2026-11-27 with the first resolved terms
 │   ├── adr/                  lazy    Decision records, 0001-<slug>.md (/domain-modeling)
-│   └── initiative-exam-champion-stage-1/  exists  BMad ticket tree for stage 1, active per
-│                                       _bmad/custom/config.user.toml: the initiative file
-│                                       (requirements R1-R7 lifted from the PRD), its .memlog.md,
-│                                       and tickets/: tickets.toml (three epics in build order)
-│                                       and epic-*/ folders, each with its epic file (refined
-│                                       2026-11-26/27), .memlog.md, and its ux-<slug>/ run
-│                                       (shengzi-list, sheet-print, marking-loop; DESIGN +
-│                                       EXPERIENCE, status final). A later
-│                                       initiative-<slug>/ follows the same shape
+│   ├── initiative-exam-champion-stage-1/  exists  BMad ticket tree for stage 1 (closed: its three
+│   │                                  epics built and merged 2026-11-27): the initiative file
+│   │                                  (requirements R1-R7 lifted from the PRD), its .memlog.md,
+│   │                                  and tickets/: tickets.toml (three epics in build order)
+│   │                                  and epic-*/ folders, each with its epic file (refined),
+│   │                                  .memlog.md, and its ux-<slug>/ run (shengzi-list,
+│   │                                  sheet-print, marking-loop; DESIGN + EXPERIENCE, final)
+│   └── initiative-exam-champion-stage-2/  exists  BMad ticket tree for stage 2, active per
+│                                       _bmad/custom/config.user.toml since 2026-11-27: the
+│                                       initiative file (R1-R8 lifted from the stage-2 PRD), its
+│                                       .memlog.md, and tickets/: tickets.toml (two epics in
+│                                       build order) and epic-recall-sheet/, epic-users/, each
+│                                       with its epic file (refined; the coach's defaults in
+│                                       Notes), .memlog.md, and its ux-<slug>/ run (recall-sheet,
+│                                       users; DESIGN + EXPERIENCE, final)
 ├── .scratch/                 exists  Local specs, epics, issues. The issue tracker:
 │   │                                 committed, never ignored; mapping to BMad epics
 │   │                                 recorded in docs/agents/issue-tracker.md
-│   ├── phase-1-shengzi-list/  done    Phase 1 (epic 1, The List): spec, epic, issues 01…07, all closed
-│   ├── phase-2-sheet-print/
-│   │   └── epic-1-sheet-print/
-│   │       ├── spec.md               Phase 2 spec (Status: ready-for-agent)
-│   │       ├── epic.md               Slice table (5 slices: tracer, picker, layout, pinyin, sweep)
-│   │       └── issues/01…05-*.md     Vertical slices, Status: line inline
-│   └── phase-3-marking-loop/
-│       └── epic-1-marking-loop/
-│           ├── spec.md               Phase 3 spec (Status: ready-for-agent)
-│           ├── epic.md               Slice table (3 slices: tracer, complete-marking, sweep)
-│           └── issues/01…03-*.md     Vertical slices, Status: line inline
+│   ├── phase-1-shengzi-list/ done    Phase 1 (stage 1, epic 1, The List): spec, epic, issues 01…07
+│   ├── phase-2-sheet-print/ done    Phase 2 (stage 1, epic 2, the copy Sheet): spec, epic, issues 01…05
+│   ├── phase-3-marking-loop/ done   Phase 3 (stage 1, epic 3, marking): spec, epic, issues 01…03
+│   └── phase-4-recall-sheet/ open   Phase 4 (stage 2, epic 1, the recall Sheet): spec, epic.md (5
+│       │                            slices: tracer, kind-picker, hint-edit, prompt-flags, sweep),
+│       └── epic-1-recall-sheet/     issues/01…05-*.md; each phase folder holds epic-<M>-<slug>/
+│                                    with spec.md, epic.md and issues/
 ├── .agents/skills/           exists  67 project skills, canonical copies (28 BMad, 39 Matt Pocock)
 ├── .claude/skills/           exists  67 relative symlinks into .agents/skills/ (Claude Code)
 ├── skills-lock.json          exists  Pins each project skill to its source, commit, and hash

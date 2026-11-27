@@ -156,6 +156,15 @@ git worktree remove ../exam-champion-phase-<N> && git branch -d phase/<N>-<slug>
 
 ## 4. Current state (2026-11-27)
 
+- **Stage 2 opened (2026-11-27).** The owner ordered it in one line — the
+  recall kind of Sheet and multi-user login — and answered none of the
+  follow-up questions, so the stage-2 PRD
+  (`docs/prd-exam-champion-stage-2/`) and the tree under
+  `docs/initiative-exam-champion-stage-2/` stand on coach defaults, each
+  tagged in the PRD and recorded in the initiative's Notes. Two epics in
+  build order: epic-recall-sheet (phase 4) then epic-users (phase 5); each
+  has its UX run beside it. The stage-1 initiative is closed; the active
+  initiative is now stage 2.
 - **Stage 1 built end to end (2026-11-27).** All three epics are merged on
   `main`: 字庫 (`/list`, phase 1), 列印 (`/print`, phase 2), 批改
   (`/marking`, phase 3) — PRD FR-1 to FR-7. Dev database: local Postgres@17

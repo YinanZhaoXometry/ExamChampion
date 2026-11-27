@@ -19,8 +19,8 @@ each one.
             └── 02-<slug>.md
 ```
 
-`.scratch/` does not exist yet. It is created when the first Epic of the first
-Phase is planned.
+`.scratch/` holds the stage-1 phases (1–3) and is where every later phase
+lands too. It is created when the first Epic of the first Phase is planned.
 
 ## Conventions
 
@@ -65,6 +65,16 @@ one `.scratch/` Epic directory. Phase numbering follows the BMad build order:
 `docs/initiative-exam-champion-stage-1/tickets/epic-shengzi-list/`). The
 `.scratch/` spec and issues carry the BMad epic's R-ids and constraint IDs so
 the two sides cite one vocabulary.
+
+**Across initiatives (recorded 2026-11-27, stage 2):** Phase numbers keep
+counting; they never restart per initiative, so a `phase-<N>` directory means
+one thing for the repo's life. Stage 1 used phases 1–3; stage 2's epics are
+phase 4 (`phase-4-recall-sheet/epic-1-recall-sheet` ↔
+`docs/initiative-exam-champion-stage-2/tickets/epic-recall-sheet/`) and
+phase 5 (`phase-5-users/epic-1-users` ↔
+`docs/initiative-exam-champion-stage-2/tickets/epic-users/`), in the BMad
+build order. The epic's own Requirements restart at R1 inside each epic, so a
+spec cites the parent id too (`R2 (parent R6)`).
 
 ## When a skill says "publish to the issue tracker"
 

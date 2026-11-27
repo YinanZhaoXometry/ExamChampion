@@ -105,3 +105,7 @@ at school on 生字詞 marked known on a Sheet fall to none (PRD SM-1).
   before accounts are designed in the later version.
 - Decision: the recall kind of Sheet ships in the version after the first
   (owner accepted the recommendation, 2026-11-25).
+- 2026-11-27: R6 (FR-6), the recall kind of Sheet, is realized by the
+  stage-2 initiative (`docs/initiative-exam-champion-stage-2/`, its R1 in
+  epic-recall-sheet), on coach defaults tagged in its PRD. OQ-1, OQ-2 and
+  OQ-7 are taken up there; OQ-1 stays the owner's.

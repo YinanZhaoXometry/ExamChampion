@@ -29,6 +29,18 @@ postgres.js on Postgres, vitest. Dev runs against a local Postgres@17
 database `exam_champion`; production points the same value at the owner's
 Neon project.
 
+Stage 2 (「第二版」) was opened on 2026-11-27 on the owner's one-line order
+("继续做第二版"): the recall kind of Sheet (凭记忆写; stage-1 PRD FR-6) and
+multi-user login (stage-1 OQ-7). Its PRD is
+`docs/prd-exam-champion-stage-2/prd-exam-champion-stage-2.md` (FR-8 to
+FR-15, RULE-4 to RULE-6, OQ-8 to OQ-10: ids continue stage 1's, so one id
+means one thing across both) and its initiative is
+`docs/initiative-exam-champion-stage-2/` (epic-recall-sheet = phase 4,
+epic-users = phase 5; Phase numbers keep counting across initiatives). The
+owner answered none of the questions put on 2026-11-27, so every design call
+in the stage-2 PRD is a coach default tagged `[ASSUMPTION: ...]` until the
+owner's read: build from a tagged line, never cite it as the owner's decision.
+
 Application code exists since Phase 1 (2026-11-27): see Commands below for
 the stack and scripts, and docs/project-structure.md for the layout. The
 only env var is `DATABASE_URL` (§State truth). Repo shape: single repo,
@@ -45,7 +57,7 @@ commit that adds or moves a directory.
     README.md              ← intro + pointers only
     docs/                  ← all planning; also BMad's output folder
       agents/              ← per-repo config the engineering skills read
-    .scratch/              ← local spec/epic/issue tracking (not created yet)
+    .scratch/              ← the issue tracker: specs, epics, issues, committed
     .agents/skills/        ← 67 project skills, canonical copies (28 BMad + 39 Matt Pocock)
     .claude/skills/        ← relative symlinks into .agents/skills/
     _bmad/                 ← BMad runtime: config + scripts. Tooling, not docs

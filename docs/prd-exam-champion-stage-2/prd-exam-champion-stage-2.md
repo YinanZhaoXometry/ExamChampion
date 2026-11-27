@@ -199,10 +199,10 @@ confirmed them.]
 
 ## Data and compliance
 
-The app stores, for each user, an email address and a password hash, besides
-the List and the Sheets. It stores nothing about a child beyond the List, as
-before (accepted by the owner, 2026-11-25). [ASSUMPTION: nothing else is
-stored or sent: no mail, no usage data.]
+The app stores, for each user, an email address, a password hash and a
+sign-in session, besides the List and the Sheets. It stores nothing about a
+child beyond the List, as before (accepted by the owner, 2026-11-25).
+[ASSUMPTION: nothing else is stored or sent: no mail, no usage data.]
 
 ## Decisions
 
