@@ -14,9 +14,13 @@ Patterns, Flow 1 · IDs: R4, FR-4.
 
 **Status:** ready-for-agent
 
-- [ ] picker lists only not-known rows, grouped 小一→小六; empty grade renders 已全部掌握
-- [ ] selection count updates live (aria-live); 生成 disabled at 0, reads 生成中… while saving
-- [ ] 生成 creates one session + items (pinyin filled by pinyin-pro, tone marks) and navigates to /print/[id]
-- [ ] whole-list empty state with link back
-- [ ] unit tests at the seam: the pinyin wrapper (fixed word → expected pinyin with tone marks)
-- [ ] RULE-1/RULE-3: nothing child-facing on screen; no state writes
+- [x] picker lists only not-known rows, grouped 小一→小六; empty grade renders 已全部掌握
+- [x] selection count updates live (aria-live); 生成 disabled at 0, reads 生成中… while saving
+- [x] 生成 creates one session + items (pinyin filled by pinyin-pro, tone marks) and navigates to /print/[id]
+- [x] whole-list empty state with link back
+- [x] unit tests at the seam: the pinyin wrapper (fixed word → expected pinyin with tone marks)
+- [x] RULE-1/RULE-3: nothing child-facing on screen; no state writes
+
+## Comments
+
+- 2026-11-27, done by the agent session; two-axis review findings fixed before merge (layoutSheet and PinyinInput wired into the preview, ordered items, transactional create, kai sizing via container queries, picker empty states and chips; spec amended: grade lives on items).

@@ -14,7 +14,11 @@ IDs: R5.
 
 **Status:** ready-for-agent
 
-- [ ] layoutSheet: 10 blocks per page, order preserved, overflow pages in order
-- [ ] preview renders one A4 page section per layout page; 20 items → exactly 2 pages
-- [ ] print CSS: toolbars hidden on paper, grids and text survive, no stray colors
-- [ ] unit tests at the seam: pagination order (10/10 for 20 items, 10/3 for 13), stability for empty input
+- [x] layoutSheet: 10 blocks per page, order preserved, overflow pages in order
+- [x] preview renders one A4 page section per layout page; 20 items → exactly 2 pages
+- [x] print CSS: toolbars hidden on paper, grids and text survive, no stray colors
+- [x] unit tests at the seam: pagination order (10/10 for 20 items, 10/3 for 13), stability for empty input
+
+## Comments
+
+- 2026-11-27, done by the agent session; two-axis review findings fixed before merge (layoutSheet and PinyinInput wired into the preview, ordered items, transactional create, kai sizing via container queries, picker empty states and chips; spec amended: grade lives on items).

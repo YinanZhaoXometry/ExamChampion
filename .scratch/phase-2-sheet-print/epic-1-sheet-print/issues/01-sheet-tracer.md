@@ -16,9 +16,13 @@ Spec: [spec.md](../spec.md) · UI:
 
 **Status:** ready-for-agent
 
-- [ ] seed creates one session with two items (text + placeholder pinyin)
-- [ ] /print/[id] renders each item as a block: pinyin line + 田字格 row (model in box one via system Kai)
-- [ ] printing from the browser yields A4 with the toolbars hidden and the grids intact
-- [ ] 田字格 is pure CSS (solid outer border, dashed cross), no images
-- [ ] vitest seam: one trivial test proves the runner for the sheet domain
-- [ ] no write path changes 生字詞 states (RULE-3)
+- [x] seed creates one session with two items (text + placeholder pinyin)
+- [x] /print/[id] renders each item as a block: pinyin line + 田字格 row (model in box one via system Kai)
+- [x] printing from the browser yields A4 with the toolbars hidden and the grids intact
+- [x] 田字格 is pure CSS (solid outer border, dashed cross), no images
+- [x] vitest seam: one trivial test proves the runner for the sheet domain
+- [x] no write path changes 生字詞 states (RULE-3)
+
+## Comments
+
+- 2026-11-27, done by the agent session; two-axis review findings fixed before merge (layoutSheet and PinyinInput wired into the preview, ordered items, transactional create, kai sizing via container queries, picker empty states and chips; spec amended: grade lives on items).

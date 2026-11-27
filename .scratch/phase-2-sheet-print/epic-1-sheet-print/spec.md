@@ -41,7 +41,12 @@ be printed again.
 
 ## Implementation Decisions
 
-- **Schema** — `print_sessions` (id, grade enum, status `printed`/`marked` default `printed`, created_at) and `print_session_items` (id, session_id references sessions with ON DELETE CASCADE, item_index, text, pinyin not null default ''). The session snapshots what was printed; deleting a session deletes its items. 生字詞 states are untouched by this phase (RULE-3; marking is phase 3).
+- **Schema** — `print_sessions` (id, status `printed`/`marked` default
+  `printed`, created_at, marked_at) and `print_session_items` (id,
+  session_id references sessions with ON DELETE CASCADE, item_index, text,
+  pinyin not null default '', grade enum). The grade lives on the item: the
+  UX flow allows a batch to mix grades, so each item keeps its own 年級
+  (amended 2026-11-27 after the review found the divergence). The session snapshots what was printed; deleting a session deletes its items. 生字詞 states are untouched by this phase (RULE-3; marking is phase 3).
 - **Pinyin** — `pinyin-pro` (MIT) fills pinyin for each item at session creation; each item's pinyin is editable on the preview via a server action (one field per blur), persisted on the session item.
 - **Sheet layout** — a pure `layoutSheet(items)` in the sheet domain: ten blocks per page (2 columns × 5 rows), overflow pages in order; the preview renders the pages; print CSS (`@page` A4, 14mm margins, `print:hidden` toolbars, block page-breaks) follows math-champion's approach.
 - **田字格** — pure CSS: square box, solid outer border, dashed cross; no images, no canvas.

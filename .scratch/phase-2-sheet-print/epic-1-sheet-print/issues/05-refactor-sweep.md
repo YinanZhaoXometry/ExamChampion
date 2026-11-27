@@ -13,6 +13,10 @@ Spec: [spec.md](../spec.md) · IDs: — (build-quality pass; behavior frozen to
 
 **Status:** ready-for-agent
 
-- [ ] all tests still green; no behavior change (Done-when checks of 02–04 still pass)
-- [ ] print domain modules match the spec's Implementation Decisions layout
-- [ ] page geometry constants defined exactly once
+- [x] all tests still green; no behavior change (Done-when checks of 02–04 still pass)
+- [x] print domain modules match the spec's Implementation Decisions layout
+- [x] page geometry constants defined exactly once
+
+## Comments
+
+- 2026-11-27, done by the agent session; two-axis review findings fixed before merge (layoutSheet and PinyinInput wired into the preview, ordered items, transactional create, kai sizing via container queries, picker empty states and chips; spec amended: grade lives on items).

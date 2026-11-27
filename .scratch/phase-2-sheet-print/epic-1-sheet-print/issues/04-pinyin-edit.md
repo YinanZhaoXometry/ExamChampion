@@ -14,7 +14,11 @@ UX spines Component Patterns (Sheet block), State Patterns (pinyin corrected)
 
 **Status:** ready-for-agent
 
-- [ ] editing a block's pinyin and leaving the field persists it; the printed sheet uses the edited value
-- [ ] re-printing the same session later shows the corrected pinyin (session snapshot semantics)
-- [ ] failure keeps the edit in the input with an inline danger line; no toast
-- [ ] unit tests at the seam: the update action's input validation (empty pinyin allowed? — spec: pinyin not null default ''; empty string allowed, it just prints blank)
+- [x] editing a block's pinyin and leaving the field persists it; the printed sheet uses the edited value
+- [x] re-printing the same session later shows the corrected pinyin (session snapshot semantics)
+- [x] failure keeps the edit in the input with an inline danger line; no toast
+- [x] unit tests at the seam: the update action's input validation (empty pinyin allowed? — spec: pinyin not null default ''; empty string allowed, it just prints blank)
+
+## Comments
+
+- 2026-11-27, done by the agent session; two-axis review findings fixed before merge (layoutSheet and PinyinInput wired into the preview, ordered items, transactional create, kai sizing via container queries, picker empty states and chips; spec amended: grade lives on items).

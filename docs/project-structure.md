@@ -19,7 +19,8 @@ exam-champion/
 ├── package.json              exists  Scripts: dev, build, lint, typecheck, test, db:generate,
 │                                     db:migrate, seed:dev
 ├── public/                   exists  Next.js static assets (scaffold defaults)
-├── scripts/                  exists  seed-dev.ts: dev seed, one hardcoded 生字詞, idempotent
+├── scripts/                  exists  seed-dev.ts (one hardcoded 生字詞) and seed-sheet.ts
+│                                     (a print session with two items), both idempotent
 ├── src/                      exists  The app (Phase 1, epic 1). Layout mirrors math-champion
 │   ├── app/                  exists  Route shells: layout (lang zh-Hant), page (redirect),
 │   │   │                             list/page.tsx (the 字庫 screen), list/loading.tsx
@@ -34,6 +35,11 @@ exam-champion/
 │                                   entries (pure seam), view (groupByGrade),
 │                                   filters (resolve/filterRows), constants,
 │                                   components (dialogs, pills); *.test.ts beside
+│       └── sheet/            exists  The print domain (epic 2): schema (print sessions +
+│                                   items with pinyin snapshot), actions (create session,
+│                                   update item pinyin), pinyin (pinyin-pro wrapper,
+│                                   planSession), layout (layoutSheet pagination),
+                                   picker + preview components; *.test.ts beside
 ├── docs/                     exists  All planning. Also BMad's output folder (core.output_folder)
 │   ├── project-structure.md  exists  This map
 │   ├── agents/               exists  Per-repo config the engineering skills read
