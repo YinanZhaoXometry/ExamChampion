@@ -2,9 +2,9 @@
 
 > **Drift rule:** update this map in the same commit that adds or moves a directory.
 
-Legend: **exists** = on disk (2026-11-25) · **lazy** = created the first time
+Legend: **exists** = on disk (2026-11-27) · **lazy** = created the first time
 it is needed, by the tool named. Single repo, single context; no monorepo
-split. No application code yet.
+split.
 
 ```text
 exam-champion/
@@ -55,6 +55,11 @@ exam-champion/
 │   ├── prd-exam-champion/    exists  PRD run for the first stage of Exam Champion, placed the same
 │   │                                  way. prd-exam-champion.md is the document; .memlog.md and
 │   │                                  .template.md are its run state
+│   ├── prd-exam-champion-stage-2/  exists  PRD run for the second stage (the recall kind of Sheet
+│   │                                  and users), placed the same way. prd-exam-champion-stage-2.md
+│   │                                  is the document (status final; the coach's defaults tagged in
+│   │                                  the body until the owner's read); .memlog.md, .template.md and
+│   │                                  review-rubric.md are its run state
 │   ├── GLOSSARY.md           exists  Term authority; created 2026-11-27 with the first resolved terms
 │   ├── adr/                  lazy    Decision records, 0001-<slug>.md (/domain-modeling)
 │   └── initiative-exam-champion-stage-1/  exists  BMad ticket tree for stage 1, active per
@@ -97,10 +102,9 @@ With no initiative active, BMad writes its `<type>-<slug>/` folders straight
 into `docs/`. Some of its skills also use folders at the `docs/` root when
 they run: `raw/`, `notes/`, `backlog/`, `party-mode/`.
 
-Not present yet: application directories such as `src/`, `scripts/`,
-`migrations/`, `.github/`, and `.env.example`, and any load-bearing ignored
-directory such as `.local/`. Add each one here, with its owns and rules line,
-in the commit that creates it.
+Not present yet: `.github/`, and any load-bearing ignored directory such as
+`.local/`. Add each one here, with its owns and rules line, in the commit that
+creates it.
 
 Ignored but load-bearing: `.env` and `.env.*` (only `.env.example` is kept),
 `_bmad/render/`, and `_bmad/custom/*.user.toml`.

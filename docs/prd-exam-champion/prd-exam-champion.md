@@ -9,7 +9,7 @@ guidance: guidance-planning
 rubric: rubric-planning
 status: final
 created: "2026-11-25"
-updated: "2026-11-25"
+updated: "2026-11-27"
 ---
 
 # Exam Champion, first stage: remembering 生字詞
@@ -124,7 +124,8 @@ Realized by FR-1, FR-4, FR-5, FR-6 and FR-7.
 
 In the first version: FR-1 to FR-5 and FR-7 — the copy kind of Sheet only.
 The recall kind of Sheet (FR-6) ships in the version after (owner,
-2026-11-25). No date is set.
+2026-11-25). No date is set. The version after is specified on 2026-11-27 in
+`docs/prd-exam-champion-stage-2/prd-exam-champion-stage-2.md`.
 
 ## Success metrics
 
@@ -154,10 +155,13 @@ All are the owner's to answer.
 1. OQ-1. Can this child read pinyin well enough for a recall Sheet? It
    depends on whether the school teaches Chinese in Putonghua or in Cantonese,
    which the owner has not said. Needed before the recall Sheet is built;
-   blocks FR-6. Deferred by the owner on 2026-11-25.
+   blocks FR-6. Deferred by the owner on 2026-11-25. Still the owner's on
+   2026-11-27: the stage-2 PRD (its FR-9, Open questions) passes this gate
+   on a tagged default.
 2. OQ-2. On a recall Sheet, what tells the child which character to write
    when one pinyin matches many? Needed before the recall Sheet is built;
-   blocks FR-6.
+   blocks FR-6. Taken up on 2026-11-27 by the stage-2 PRD (its FR-9, FR-10),
+   on a tagged default.
 3. OQ-3. After how many school checks with marks lost on known 生字詞 does the
    owner stop? Needed before the first Sheet is used; blocks SM-1.
 4. OQ-4. Which Hong Kong glyph forms must the printed Sheet and the entered
@@ -173,4 +177,5 @@ All are the owner's to answer.
    only their own List? The owner stated the direction on 2026-11-25:
    "后面应该要支持多用户登录". Needed before accounts are designed in that
    later version; the first version stays single-user and blocks nothing in
-   it.
+   it. Taken up on 2026-11-27 by the stage-2 PRD (its FR-12 to FR-15), on
+   tagged defaults.
