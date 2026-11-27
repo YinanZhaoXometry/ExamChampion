@@ -10,3 +10,31 @@ body {
   color: #475569;
   font-family: Arial, "PingFang TC", "Microsoft JhengHei", sans-serif;
 }
+
+/* The model 生字詞 on the practice sheet: system Kai (DESIGN.md sheet-model).
+ * No CJK webfont is bundled. */
+.kai-char {
+  font-family: "Kaiti TC", "BiauKai", "DFKai-SB", serif;
+}
+
+/* Print (ux-sheet-print EXPERIENCE.md): @page A4, toolbars hidden, the sheet
+ * is the only thing on paper. */
+@page {
+  size: A4 portrait;
+  margin: 14mm;
+}
+
+@media print {
+  body {
+    background: #ffffff;
+  }
+
+  .print-hidden {
+    display: none;
+  }
+
+  .print-sheet {
+    max-width: none;
+    padding: 0;
+  }
+}

@@ -11,11 +11,13 @@
     "test": "vitest run",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
-    "seed:dev": "tsx --env-file=.env.local scripts/seed-dev.ts"
+    "seed:dev": "tsx --env-file=.env.local scripts/seed-dev.ts",
+    "seed:sheet": "tsx --env-file=.env.local scripts/seed-sheet.ts"
   },
   "dependencies": {
     "drizzle-orm": "^0.45.4",
     "next": "16.4.6",
+    "pinyin-pro": "^3.29.5",
     "postgres": "^4.1.1",
     "react": "19.3.0",
     "react-dom": "19.3.0",
