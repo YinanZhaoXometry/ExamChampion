@@ -28,7 +28,8 @@ export type EditResult =
 
 /**
  * Server action for ＋ 新增生字詞 (stage-1 slice 02; phase 4 issue 03 adds
- * the hint): the only write path for a single entry. Validation is the pure
+ * the hint): the only write path for one 生字詞 outside the Sheet preview.
+ * Validation is the pure
  * seam (entries.ts); the insert sets no state explicitly — RULE-3 defaults
  * it to not_known. The hint is optional and saved with the 生字詞.
  */

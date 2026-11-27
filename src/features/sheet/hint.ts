@@ -3,14 +3,24 @@
  * by construction). A recall Sheet asks the child to write each 生字詞 on
  * it, so every character those 生字詞 contain prints as □ inside a hint.
  * Walked by character, not UTF-16 unit, so a character outside the Basic
- * Multilingual Plane counts as one.
+ * Multilingual Plane counts as one; a character is matched with its
+ * compatibility forms, since a reader takes 裏 and U+F9E7 for the same
+ * character.
  */
 export const BLANK = "□";
 
+/** The character as a reader takes it: compatibility forms folded to one. */
+function asRead(char: string): string {
+  return char.normalize("NFKC");
+}
+
 export function printedHint(hint: string, askedTexts: string[]): string {
-  const asked = new Set(askedTexts.flatMap((text) => Array.from(text)));
+  const asked = new Set(askedTexts.flatMap((text) => Array.from(asRead(text))));
   return Array.from(hint)
-    .map((char) => (asked.has(char) ? BLANK : char))
+    .map((char) => {
+      const read = asRead(char);
+      return Array.from(read).length === 1 && asked.has(read) ? BLANK : char;
+    })
     .join("");
 }
 
@@ -25,9 +35,20 @@ export function needsHint(text: string, hint: string): boolean {
 /**
  * The 提示遮掉後沒有字 flag (RULE-4): every character of the hint was one the
  * Sheet asks for, so nothing is left for the child to read. No hint at all
- * is not blotted out — nothing was hidden.
+ * is not hidden — nothing was hidden.
  */
-export function isBlottedOut(printed: string): boolean {
+export function isFullyHidden(printed: string): boolean {
   if (printed.trim() === "") return false;
   return Array.from(printed).every((char) => char === BLANK || /\s/.test(char));
+}
+
+/**
+ * The 未有拼音 flag (RULE-4): pinyin-pro has no reading for some characters
+ * and passes them through; once those are hidden, the pinyin line shows
+ * nothing or a blank where a reading should be. The prompt then needs a
+ * hint.
+ */
+export function isNotAReading(printedPinyin: string): boolean {
+  const value = printedPinyin.trim();
+  return value === "" || Array.from(value).includes(BLANK);
 }

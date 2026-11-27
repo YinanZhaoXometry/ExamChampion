@@ -6,6 +6,7 @@ import {
   EditDialog,
   PasteBatchDialog,
   RemoveButton,
+  type ShengziFormRow,
 } from "@/features/list/components";
 import { FILTER_GROUPS, filterHref, filterRows, resolveFilters } from "@/features/list/filters";
 import { listShengzi } from "@/features/list/queries";
@@ -27,12 +28,7 @@ export default async function ListPage({
   const allRows = await listShengzi();
   const rows = filterRows(allRows, filters);
   const sections = groupByGrade(rows);
-  const entryRow = (row: {
-    id: string;
-    text: string;
-    grade: string;
-    hint: string;
-  }) => ({
+  const formRow = (row: ShengziFormRow): ShengziFormRow => ({
     id: row.id,
     text: row.text,
     grade: row.grade,
@@ -120,8 +116,8 @@ export default async function ListPage({
                           >
                             {stateLabel(row.state)}
                           </span>
-                          <EditDialog row={entryRow(row)} />
-                          <RemoveButton row={entryRow(row)} />
+                          <EditDialog row={formRow(row)} />
+                          <RemoveButton row={formRow(row)} />
                         </span>
                       </li>
                     ))}

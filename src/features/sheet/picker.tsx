@@ -8,7 +8,7 @@ import { useState, useTransition } from "react";
 import { GRADES } from "@/features/list/constants";
 
 import { createPrintSession } from "./actions";
-import { DEFAULT_KIND, KINDS, kindLabel, type SheetKind } from "./constants";
+import { DEFAULT_KIND, KINDS, type SheetKind } from "./constants";
 
 export type PickerRow = {
   id: string;
@@ -55,7 +55,7 @@ function KindSwitch({
                 className="mt-1 accent-[#4f46e5]"
               />
               <span>
-                <span className="block text-sm font-bold">{kindLabel(kind.code)}</span>
+                <span className="block text-sm font-bold">{kind.label}</span>
                 <span
                   className={
                     "block text-xs " + (selected ? "text-white/80" : "text-[#64748b]")

@@ -47,4 +47,12 @@ describe("pinyinFor", () => {
   it("returns an empty string for empty input", () => {
     expect(pinyinFor("")).toBe("");
   });
+
+  it("drops the 生字詞's own characters: what pinyin-pro has no reading for comes back unchanged", () => {
+    // Left in, a rare character or a letter would be its own "pinyin" and so
+    // print an asked character on a recall Sheet (RULE-4).
+    expect(pinyinFor("𨋢")).toBe("");
+    expect(pinyinFor("A字")).toBe("zì");
+    expect(pinyinFor("２字")).toBe("zì");
+  });
 });

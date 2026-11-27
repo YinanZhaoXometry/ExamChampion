@@ -35,15 +35,15 @@ exam-champion/
 │   └── features/
 │       ├── list/             exists  The 字庫 domain: schema (pg enums, unique text, hint),
 │       │                           queries, actions (server actions, only write path to a
-│       │                           生字詞 and its hint), entries (pure seam: entry + hint
+│       │                           生字詞 and its hint outside the Sheet preview), entries (pure seam: 生字詞 + hint
 │       │                           validation), view (groupByGrade), filters, constants
 │       │                           (年級, states, hint cap), components (dialogs, pills)
 │       └── sheet/            exists  The Sheet domain (phases 2-4): schema (print sessions
 │                                   with kind + items with pinyin snapshot, status enum),
 │                                   actions (create session, update item pinyin, update a
 │                                   生字詞's hint, completeMarking per RULE-3), hint
-│                                   (printedHint, needsHint, isBlottedOut; pure seams),
-│                                   pinyin (pinyin-pro wrapper, planSession), layout
+│                                   (printedHint, needsHint, isFullyHidden, isNotAReading; pure seams),
+│                                   pinyin (pinyin-pro wrapper that drops a character it cannot read, planSession), layout
 │                                   (layoutSheet), marking (applyMarking), constants (kinds,
 │                                   flags), queries, picker/preview/marking components;
 │                                   *.test.ts beside

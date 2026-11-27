@@ -191,8 +191,8 @@ git worktree remove ../exam-champion-phase-<N> && git branch -d phase/<N>-<slug>
 
 | Module | Owns | Writes | Governed by |
 | --- | --- | --- | --- |
-| `src/features/list/` | the 生字詞 record: schema, queries, entry and hint validation/parse (pure seam), view/filters, dialogs and pills | the only write path to a 生字詞's text, 年級 and hint (server actions: add single/batch, update, remove) | PRD FR-1 to FR-3, RULE-1 to RULE-3; stage-2 PRD FR-10; UX spines `ux-shengzi-list/`, `ux-recall-sheet/`; glossary |
-| `src/features/sheet/` | the Sheet: print-session schema (kind, status), the printed hint (`printedHint`, flags; pure seams), session planning, layout, pinyin, marking seam (`applyMarking`), picker, preview blocks and marking view | print sessions and items (create, pinyin, kind); the 生字詞's hint (from the preview) and its state (marking, RULE-3) | PRD FR-4 to FR-7; stage-2 PRD FR-8 to FR-11, RULE-4; UX spines `ux-sheet-print/`, `ux-marking-loop/`, `ux-recall-sheet/` |
+| `src/features/list/` | the 生字詞 record: schema, queries, entry and hint validation/parse (pure seam), view/filters, dialogs and pills | the only write path to a 生字詞's text, 年級 and hint outside the Sheet preview (server actions: add single/batch, update, remove) | PRD FR-1 to FR-3, RULE-1 to RULE-3; stage-2 PRD FR-10; UX spines `ux-shengzi-list/`, `ux-recall-sheet/`; glossary |
+| `src/features/sheet/` | the Sheet: print-session schema (kind, status), the printed hint (`printedHint`, flags; pure seams), session planning, layout, pinyin, marking seam (`applyMarking`), picker, preview blocks and marking view | print sessions and items (create, pinyin, kind); a 生字詞's hint from the preview only; its state (marking, RULE-3) | PRD FR-4 to FR-7; stage-2 PRD FR-8 to FR-11, RULE-4; UX spines `ux-sheet-print/`, `ux-marking-loop/`, `ux-recall-sheet/` |
 | `src/app/` | route shells (`/list`, `/print`, `/print/[id]`, `/marking`, `/marking/[id]`, redirect, loading skeleton) and global layout | — | UX spines (DESIGN.md tokens); RULE-2 |
 
 The rules bind from the first line of code (they did: PRD RULE-1 to RULE-3

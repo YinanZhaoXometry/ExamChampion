@@ -106,7 +106,6 @@ export async function updateShengziHint(input: {
   if (updated.length === 0) {
     return { ok: false, reason: "not_found" };
   }
-  revalidatePath("/list");
   return { ok: true };
 }
 

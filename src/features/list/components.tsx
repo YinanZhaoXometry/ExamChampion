@@ -7,8 +7,8 @@ import { DEFAULT_GRADE, GRADES, HINT_TOO_LONG_MESSAGE } from "./constants";
 import { parseTokens } from "./entries";
 import { addShengzi, addShengziBatch, removeShengzi, updateShengzi } from "./actions";
 
-/** The row-shaped props client components take (serializable): what the edit dialog prefills. */
-type EntryRow = { id: string; text: string; grade: string; hint: string };
+/** What the dialogs take for one 生字詞 (serializable): what the edit dialog prefills. */
+export type ShengziFormRow = { id: string; text: string; grade: string; hint: string };
 
 /**
  * 提示 (phase 4 issue 03; stage-2 PRD FR-10): optional — a blank saves no
@@ -167,7 +167,7 @@ function errorFor(
 }
 
 /**
- * ＋ 新增生字詞 — the 單個錄入 dialog for creating one entry (stage-1 slice
+ * ＋ 新增生字詞 — the 單個錄入 dialog for adding one 生字詞 (stage-1 slice
  * 02; phase 4 issue 03 adds 提示).
  */
 export function AddSingleDialog() {
@@ -355,7 +355,7 @@ export function PasteBatchDialog() {
  * dialog, prefilled; updateShengzi excludes the row's own text from the
  * duplicate check.
  */
-export function EditDialog({ row }: { row: EntryRow }) {
+export function EditDialog({ row }: { row: ShengziFormRow }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [text, setText] = useState(row.text);
@@ -435,7 +435,7 @@ export function EditDialog({ row }: { row: EntryRow }) {
  * Row-level 刪除 (slice 06): the only destructive act, always through the
  * confirm; hard delete, no undo — re-adding is the recovery path.
  */
-export function RemoveButton({ row }: { row: EntryRow }) {
+export function RemoveButton({ row }: { row: ShengziFormRow }) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
 

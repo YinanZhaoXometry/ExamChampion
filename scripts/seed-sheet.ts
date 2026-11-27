@@ -15,6 +15,8 @@ import { printSessionItems, printSessions } from "@/features/sheet/schema";
  * it is left as it is. 學 hints 學校 and 誼 hints 友誼, so the printed hints
  * read □校 and 友□.
  */
+const RECALL_GRADE = "p3" as const;
+
 const RECALL_ITEMS = [
   { text: "學", hint: "學校" },
   { text: "誼", hint: "友誼" },
@@ -47,7 +49,7 @@ async function seedRecall() {
 
   await db
     .insert(shengzi)
-    .values(RECALL_ITEMS.map((item) => ({ ...item, grade: "p3" as const })))
+    .values(RECALL_ITEMS.map((item) => ({ ...item, grade: RECALL_GRADE })))
     .onConflictDoUpdate({
       target: shengzi.text,
       set: { hint: sql`excluded.hint`, updatedAt: new Date() },
@@ -63,7 +65,7 @@ async function seedRecall() {
       itemIndex: String(index + 1),
       text: item.text,
       pinyin: pinyinFor(item.text),
-      grade: "p3" as const,
+      grade: RECALL_GRADE,
     })),
   );
 

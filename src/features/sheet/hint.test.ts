@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { isBlottedOut, needsHint, printedHint } from "./hint";
+import { isFullyHidden, isNotAReading, needsHint, printedHint } from "./hint";
 
 // Seam: the printed form of a hint (phase 4, spec Implementation Decisions;
 // RULE-4 by construction). A recall Sheet asks the child to write each 生字詞
@@ -35,6 +35,13 @@ describe("printedHint", () => {
     expect(printedHint("學校", [])).toBe("學校");
     expect(printedHint("學校", [""])).toBe("學校");
   });
+
+  it("hides a compatibility look-alike of an asked character", () => {
+    // U+F9E7 is the compatibility form of 裏 (U+88CF): the same character to
+    // a reader, so it must not slip past the hiding (review finding).
+    expect(printedHint("\uF9E7", ["裏"])).toBe("□");
+    expect(printedHint("\uF9E7", ["學"])).toBe("\uF9E7");
+  });
 });
 
 // Seam: the two flags of a 默寫 block (phase 4 issue 04, FR-11; RULE-4).
@@ -59,20 +66,37 @@ describe("needsHint", () => {
   });
 });
 
-describe("isBlottedOut", () => {
+describe("isFullyHidden", () => {
   it("is true when nothing but blanks and whitespace remain of a hint", () => {
-    expect(isBlottedOut("□□")).toBe(true);
-    expect(isBlottedOut("□ □")).toBe(true);
+    expect(isFullyHidden("□□")).toBe(true);
+    expect(isFullyHidden("□ □")).toBe(true);
   });
 
   it("is false while any visible character remains", () => {
-    expect(isBlottedOut("□校")).toBe(false);
-    expect(isBlottedOut("朋□")).toBe(false);
-    expect(isBlottedOut("□。")).toBe(false);
+    expect(isFullyHidden("□校")).toBe(false);
+    expect(isFullyHidden("朋□")).toBe(false);
+    expect(isFullyHidden("□。")).toBe(false);
   });
 
   it("is false for no hint at all: nothing was hidden", () => {
-    expect(isBlottedOut("")).toBe(false);
-    expect(isBlottedOut("  ")).toBe(false);
+    expect(isFullyHidden("")).toBe(false);
+    expect(isFullyHidden("  ")).toBe(false);
+  });
+});
+
+// Seam: the 未有拼音 flag (RULE-4). pinyin-pro has no reading for some
+// characters and passes them through; once those are hidden, the pinyin line
+// shows nothing or a blank, and the prompt needs a hint.
+describe("isNotAReading", () => {
+  it("is true for nothing and for a blank where a reading should be", () => {
+    expect(isNotAReading("")).toBe(true);
+    expect(isNotAReading("  ")).toBe(true);
+    expect(isNotAReading("□")).toBe(true);
+    expect(isNotAReading("xué □")).toBe(true);
+  });
+
+  it("is false for a reading", () => {
+    expect(isNotAReading("xué")).toBe(false);
+    expect(isNotAReading("cōng míng")).toBe(false);
   });
 });

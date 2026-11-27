@@ -28,3 +28,5 @@ preview, the owner's reference label) · UI:
 
 
 - 2026-11-27, done by the agent session. Driven in headless Chrome on the seeded 默寫 Sheet: clearing 學's hint shows 單字未有提示 while the typing is still in the field; a hint of 學誼 prints □□ and shows 提示遮掉後沒有字; rewriting it to 情誼深厚 prints 情□深厚 and the flag goes. The 生字詞 sits in faint text at the block's right corner, screen only; both flags sit at the left corner of the pinyin line so they never move the block. The paper (headless Chrome → PDF) reads `xué / 情□深厚`, `yì / 友□` and nothing else. The preview also gained the 列印 button its UX spine (ux-sheet-print, Print toolbar) had specified and stage 1 never built: flags do not disable it. The red badge the dev overlay shows on /print/* is stage 1's uncached-data-during-prerender warning for the direct database read, not a new error.
+
+- 2026-11-27, code review: a third flag, 未有拼音，請加提示, on a 默寫 block whose pinyin line would show nothing or a blank (pinyin-pro could not read the 生字詞). The flags now follow the hint input in the reading order, as the UX spine says. The predicate first called `isBlottedOut` is `isFullyHidden`: one verb, hidden, as the glossary has it.

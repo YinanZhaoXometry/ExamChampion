@@ -1,8 +1,9 @@
 /**
  * The kind of Sheet (stage-2 PRD FR-8; glossary: kind), the one place the
  * codes, their labels and the one line under each on the 練習種類 switch are
- * defined (ux-recall-sheet). DB codes are English (math-champion convention);
- * the labels are the Traditional Chinese UI strings.
+ * defined (ux-recall-sheet), beside the prompt flags of a 默寫 block. DB
+ * codes are English (math-champion convention); the labels are the
+ * Traditional Chinese UI strings.
  */
 export const KINDS = [
   { code: "copy", label: "抄寫", note: "有範字可照著寫" },
@@ -24,8 +25,9 @@ export function kindLabel(kind: SheetKind): string {
   return KINDS.find((k) => k.code === kind)?.label ?? kind;
 }
 
-/** The two prompt flags of a 默寫 block (phase 4 issue 04; ux-recall-sheet). */
+/** The three prompt flags of a 默寫 block (phase 4 issues 04 and 05; ux-recall-sheet). */
 export const PROMPT_FLAGS = {
+  noReading: "未有拼音，請加提示",
   noHint: "單字未有提示",
-  blotted: "提示遮掉後沒有字",
+  allHidden: "提示遮掉後沒有字",
 } as const;
