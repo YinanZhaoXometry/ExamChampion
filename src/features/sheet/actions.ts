@@ -1,11 +1,12 @@
 "use server";
 
+import { eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 
 import { db } from "@/db";
-import { shengzi } from "@/features/list/schema";
 import { printSessionItems, printSessions } from "./schema";
 import { pinyinFor, planSession } from "./pinyin";
+import { shengzi } from "@/features/list/schema";
 
 export type CreateSessionResult =
   | { ok: true; id: string }
@@ -47,4 +48,22 @@ export async function createPrintSession(
   );
   revalidatePath("/print");
   return { ok: true, id: session.id };
+}
+
+/**
+ * Server action for correcting a block's pinyin on the preview (slice 04,
+ * FR-5): the edit persists to the session item, so the printed sheet — and
+ * any later re-print — uses the corrected value. Empty string is allowed: it
+ * just prints blank.
+ */
+export async function updateSessionItemPinyin(input: {
+  itemId: string;
+  pinyin: string;
+}): Promise<{ ok: true }> {
+  await db
+    .update(printSessionItems)
+    .set({ pinyin: input.pinyin.trim() })
+    .where(eq(printSessionItems.id, input.itemId));
+  revalidatePath("/print");
+  return { ok: true };
 }
