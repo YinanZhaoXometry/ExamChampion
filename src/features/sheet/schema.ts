@@ -20,9 +20,17 @@ export const sessionStatusEnum = pgEnum("session_status", [
   "marked",
 ]);
 
+/**
+ * The kind of Sheet (stage-2 PRD FR-8; glossary: kind): copy shows each 生字詞
+ * to copy, recall asks the child to write it from memory. One Sheet has one
+ * kind, fixed when it is created. Sheets made before phase 4 are copy.
+ */
+export const sheetKindEnum = pgEnum("sheet_kind", ["copy", "recall"]);
+
 export const printSessions = pgTable("print_sessions", {
   id: uuid("id").primaryKey().defaultRandom(),
   status: sessionStatusEnum("status").notNull().default("printed"),
+  kind: sheetKindEnum("kind").notNull().default("copy"),
   createdAt: timestamp("created_at", { withTimezone: true })
     .notNull()
     .defaultNow(),

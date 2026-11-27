@@ -140,7 +140,7 @@ Screen roles match `ux-sheet-print`. Three sheet roles:
 
 ## Layout & Spacing
 
-Screen: one column capped at `{spacing.content-max}`, as before. Print: `@page` A4, 14mm margins, ten blocks per page in two columns × five rows. A recall block is the height of a copy block: pinyin line, hint line (when there is one), then a row of four 田字格.
+Screen: one column capped at `{spacing.content-max}`, as before. Print: `@page` A4, 14mm margins, ten blocks per page in two columns × five rows. A recall block is a copy block's pinyin line and 田字格 row with one hint line between; the hint line is reserved even when the hint is empty, so every recall block on a Sheet has one height and ten still fit a page (amended 2026-11-27 while building: the first wording had the two heights equal).
 
 ## Elevation & Depth
 
@@ -153,9 +153,9 @@ Unchanged: cards `{rounded.2xl}`, buttons `{rounded.xl}`, chips `{rounded.full}`
 ## Components
 
 - **Kind switch** — a card (`{components.kind-switch}`) titled 練習種類 with two options side by side; the chosen one fills `{colors.primary}` with white text (`{components.kind-option-selected}`), the other is plain text (`{components.kind-option}`). One line of explanation under each option in `{colors.muted}`.
-- **Recall block** — pinyin line (editable input), hint line (`{typography.sheet-hint}`): an input on screen, empty when the 生字詞 has no hint, and on paper a static text in the printed form — the input itself never prints, because a browser prints an input's raw value. Then four empty 田字格. No model character anywhere.
+- **Recall block** — pinyin line and hint line (`{typography.sheet-hint}` for the hint): inputs on screen, the hint one empty when the 生字詞 has no hint; on paper static text in the printed form, for the pinyin as for the saved hint. Neither input ever prints, because a browser prints an input's raw value. Then four empty 田字格. No model character anywhere.
 - **Reference label** — the 生字詞 in `{colors.faint}` at the block's corner, `print:hidden`: for the user only, so they know which character a prompt is for.
-- **Prompt flag** — a small pill on the preview, `print:hidden`: `{components.prompt-flag}` for 單字未有提示, `{components.prompt-flag-blocked}` for 提示遮掉後沒有字.
+- **Prompt flag** — a small pill on the preview, `print:hidden`: `{components.prompt-flag}` for 單字未有提示 and 未有拼音，請加提示, `{components.prompt-flag-blocked}` for 提示遮掉後沒有字.
 - **Printed-form line** — under the hint input, `print:hidden`, `{colors.muted}` micro text: 印出來會是：□校.
 - **Kind chip** — `{components.chip-kind}`, 抄寫 or 默寫, on a session row and in the marking view's header.
 - **提示 field** — the third field of the 單個錄入 dialog, under 年級: a text input, optional, placeholder 例如：學校.

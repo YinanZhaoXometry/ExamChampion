@@ -19,29 +19,34 @@ exam-champion/
 ├── package.json              exists  Scripts: dev, build, lint, typecheck, test, db:generate,
 │                                     db:migrate, seed:dev
 ├── public/                   exists  Next.js static assets (scaffold defaults)
-├── scripts/                  exists  seed-dev.ts (one hardcoded 生字詞) and seed-sheet.ts
-│                                     (a print session with two items), both idempotent
-├── src/                      exists  The app (Phase 1, epic 1). Layout mirrors math-champion
+├── scripts/                  exists  seed-dev.ts (one hardcoded 生字詞), idempotent; seed-sheet.ts
+│                                     (a print session with two items: a copy Sheet by default,
+│                                     a recall Sheet with hinted 生字詞 under `-- recall`, idempotent)
+├── src/                      exists  The app (Phases 1-4). Layout mirrors math-champion
 │   ├── app/                  exists  Route shells: layout (lang zh-Hant), page (redirect),
-│   │   │                             list/page.tsx (the 字庫 screen), list/loading.tsx
+│   │   │                             list/ (the 字庫 screen, loading skeleton), print/ (picker)
+│   │   │                             and print/[id] (preview: copy or recall blocks), marking/
 │   │   └── globals.css               Tailwind import; Arial + system CJK body; light only
 │   ├── db/                   exists  index.ts: the single postgres.js + drizzle client;
 │   │   │                             schema.ts aggregates feature schemas;
-│   │   └── migrations/               drizzle-kit output, committed (0000 table, 0001 enums)
+│   │   └── migrations/               drizzle-kit output, committed (0000 table, 0001 enums,
+│   │                                 0002 print sessions, 0003 Sheet kind + 生字詞 hint)
 │   ├── env.ts                exists  The single zod-validated env entry (DATABASE_URL)
 │   └── features/
-│       └── list/             exists  The 字庫 domain: schema (pg enums, unique text),
-│                                   queries, actions (server actions, only write path),
-│                                   entries (pure seam), view (groupByGrade),
-│                                   filters (resolve/filterRows), constants,
-│                                   components (dialogs, pills); *.test.ts beside
-│       └── sheet/            exists  The print + marking domain (epics 2-3): schema (print
-│                                   sessions + items with pinyin snapshot, status enum),
-│                                   actions (create session, update item pinyin,
-│                                   completeMarking per RULE-3), pinyin (pinyin-pro
-│                                   wrapper, planSession), layout (layoutSheet
-│                                   pagination), marking (applyMarking), queries,
-│                                   picker/preview/marking components; *.test.ts beside
+│       ├── list/             exists  The 字庫 domain: schema (pg enums, unique text, hint),
+│       │                           queries, actions (server actions, only write path to a
+│       │                           生字詞 and its hint outside the Sheet preview), entries (pure seam: 生字詞 + hint
+│       │                           validation), view (groupByGrade), filters, constants
+│       │                           (年級, states, hint cap), components (dialogs, pills)
+│       └── sheet/            exists  The Sheet domain (phases 2-4): schema (print sessions
+│                                   with kind + items with pinyin snapshot, status enum),
+│                                   actions (create session, update item pinyin, update a
+│                                   生字詞's hint, completeMarking per RULE-3), hint
+│                                   (printedHint, needsHint, isFullyHidden, isNotAReading; pure seams),
+│                                   pinyin (pinyin-pro wrapper that drops a character it cannot read, planSession), layout
+│                                   (layoutSheet), marking (applyMarking), constants (kinds,
+│                                   flags), queries, picker/preview/marking components;
+│                                   *.test.ts beside
 ├── docs/                     exists  All planning. Also BMad's output folder (core.output_folder)
 │   ├── project-structure.md  exists  This map
 │   ├── agents/               exists  Per-repo config the engineering skills read

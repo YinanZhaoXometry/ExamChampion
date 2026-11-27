@@ -3,13 +3,36 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
 
-import { DEFAULT_GRADE, GRADES } from "./constants";
+import { DEFAULT_GRADE, GRADES, HINT_TOO_LONG_MESSAGE } from "./constants";
 import { parseTokens } from "./entries";
 import { addShengzi, addShengziBatch, removeShengzi, updateShengzi } from "./actions";
-import type { ShengziRow } from "./view";
 
-/** The row-shaped props client components take (serializable; ShengziRow). */
-type EntryRow = Pick<ShengziRow, "id" | "text" | "grade">;
+/** What the dialogs take for one 生字詞 (serializable): what the edit dialog prefills. */
+export type ShengziFormRow = { id: string; text: string; grade: string; hint: string };
+
+/**
+ * 提示 (phase 4 issue 03; stage-2 PRD FR-10): optional — a blank saves no
+ * hint, which clears one that was there. The server trims and caps it.
+ */
+function HintField({
+  value,
+  onChange,
+}: {
+  value: string;
+  onChange: (hint: string) => void;
+}) {
+  return (
+    <label className="block">
+      <span className="mb-1 block text-xs font-bold text-[#475569]">提示</span>
+      <input
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+        placeholder="例如：學校"
+        className="w-full rounded-lg border border-[#e2e8f0] px-3 py-2 text-sm focus:border-[#4f46e5] focus:outline-none"
+      />
+    </label>
+  );
+}
 
 function useEscapeToDismiss(open: boolean, onDismiss: () => void) {
   useEffect(() => {
@@ -131,22 +154,28 @@ function DialogButtons({
 const DUPLICATE_ERROR = "這個生字詞已經在字庫裡";
 const EMPTY_ERROR = "請輸入生字詞";
 
-function errorFor(reason: "empty" | "duplicate" | "invalid_grade"): string {
+function errorFor(
+  reason: "empty" | "duplicate" | "invalid_grade" | "hint_too_long",
+): string {
   return reason === "duplicate"
     ? DUPLICATE_ERROR
     : reason === "invalid_grade"
       ? "請選擇年級"
-      : EMPTY_ERROR;
+      : reason === "hint_too_long"
+        ? HINT_TOO_LONG_MESSAGE
+        : EMPTY_ERROR;
 }
 
 /**
- * ＋ 新增生字詞 — the 單個錄入 dialog for creating one entry (slice 02).
+ * ＋ 新增生字詞 — the 單個錄入 dialog for adding one 生字詞 (stage-1 slice
+ * 02; phase 4 issue 03 adds 提示).
  */
 export function AddSingleDialog() {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [text, setText] = useState("");
   const [grade, setGrade] = useState<string>(DEFAULT_GRADE);
+  const [hint, setHint] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -160,7 +189,7 @@ export function AddSingleDialog() {
   function submit() {
     setError(null);
     startTransition(async () => {
-      const result = await addShengzi({ text, grade });
+      const result = await addShengzi({ text, grade, hint });
       if (result.ok) {
         setOpen(false);
         triggerRef.current?.focus();
@@ -179,6 +208,7 @@ export function AddSingleDialog() {
         onClick={() => {
           setText("");
           setGrade(DEFAULT_GRADE);
+          setHint("");
           setError(null);
           setOpen(true);
         }}
@@ -201,6 +231,7 @@ export function AddSingleDialog() {
               />
             </label>
             <GradeSelect value={grade} onChange={setGrade} />
+            <HintField value={hint} onChange={setHint} />
             <DialogButtons
               error={error}
               pending={pending}
@@ -320,14 +351,16 @@ export function PasteBatchDialog() {
 }
 
 /**
- * Row-level 編輯 (slice 06): the 單個錄入 dialog, prefilled; updateShengzi
- * excludes the row's own text from the duplicate check.
+ * Row-level 編輯 (stage-1 slice 06; phase 4 issue 03 adds 提示): the 單個錄入
+ * dialog, prefilled; updateShengzi excludes the row's own text from the
+ * duplicate check.
  */
-export function EditDialog({ row }: { row: EntryRow }) {
+export function EditDialog({ row }: { row: ShengziFormRow }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [text, setText] = useState(row.text);
   const [grade, setGrade] = useState<string>(row.grade);
+  const [hint, setHint] = useState(row.hint);
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -341,7 +374,7 @@ export function EditDialog({ row }: { row: EntryRow }) {
   function submit() {
     setError(null);
     startTransition(async () => {
-      const result = await updateShengzi({ id: row.id, text, grade });
+      const result = await updateShengzi({ id: row.id, text, grade, hint });
       if (result.ok) {
         setOpen(false);
         triggerRef.current?.focus();
@@ -360,6 +393,7 @@ export function EditDialog({ row }: { row: EntryRow }) {
         onClick={() => {
           setText(row.text);
           setGrade(row.grade);
+          setHint(row.hint);
           setError(null);
           setOpen(true);
         }}
@@ -382,6 +416,7 @@ export function EditDialog({ row }: { row: EntryRow }) {
               />
             </label>
             <GradeSelect value={grade} onChange={setGrade} />
+            <HintField value={hint} onChange={setHint} />
             <DialogButtons
               error={error}
               pending={pending}
@@ -400,7 +435,7 @@ export function EditDialog({ row }: { row: EntryRow }) {
  * Row-level 刪除 (slice 06): the only destructive act, always through the
  * confirm; hard delete, no undo — re-adding is the recovery path.
  */
-export function RemoveButton({ row }: { row: EntryRow }) {
+export function RemoveButton({ row }: { row: ShengziFormRow }) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
 

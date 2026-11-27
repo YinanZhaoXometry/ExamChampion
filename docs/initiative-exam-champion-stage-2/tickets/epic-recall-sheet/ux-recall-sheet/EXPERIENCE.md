@@ -47,8 +47,8 @@ Behavioral. Visual specs in `DESIGN.md`, section Components.
 | Component | Use | Behavioral rules |
 |---|---|---|
 | 練習種類 switch | Picker | Two radio options in one group; 抄寫 selected on load. Switching changes nothing until 生成練習紙, which stores the kind with the Sheet. |
-| Recall block | Preview | Pinyin input on top (editable, saved to the Sheet item on blur — as on a copy Sheet). Hint input under it: shows the 生字詞's stored hint; on blur the hint is saved to the 生字詞, so every later Sheet carries it. Under the hint, a screen-only line 印出來會是：… when the printed form differs from the typed text. Then four empty 田字格. On paper the hint is a static text in its printed form: the input itself never prints, because a browser prints an input's raw value. The block's corner shows the 生字詞 itself in faint text, on screen only, so the user knows which character a prompt is for. |
-| Prompt flag | Preview, `print:hidden` | 單字未有提示 on a block whose 生字詞 is one character and has no hint. 提示遮掉後沒有字 when the printed form is nothing but □. Both clear as soon as the hint is saved in a form that fixes them. |
+| Recall block | Preview | Pinyin input on top (editable, saved to the Sheet item on blur — as on a copy Sheet). Hint input under it: shows the 生字詞's stored hint; on blur the hint is saved to the 生字詞, so every later Sheet carries it. Under the hint, a screen-only line 印出來會是：… when the printed form differs from the typed text. Then four empty 田字格. On paper the pinyin and the saved hint are static text in their printed form: neither input prints, because a browser prints an input's raw value, and while a save is pending or was refused the paper still shows the saved hint. The block's corner shows the 生字詞 itself in faint text, on screen only, so the user knows which character a prompt is for. |
+| Prompt flag | Preview, `print:hidden` | 單字未有提示 on a block whose 生字詞 is one character and has no hint. 提示遮掉後沒有字 when the printed hint is nothing but □. 未有拼音，請加提示 when the pinyin line would show nothing or a blank — pinyin-pro has no reading for the character and passes it through. Each clears as soon as what it flags is fixed. All sit in a corner of the pinyin line, so they never move the block; in the reading order they follow the hint input. |
 | 提示 field | 單個錄入 dialog | Optional; empty means no hint; up to 20 characters. 儲存 saves it with the 生字詞's text and 年級. |
 | Kind chip | Sessions list; marking view | Read-only: 抄寫 or 默寫. Marking itself is unchanged. |
 
@@ -60,6 +60,7 @@ Behavioral. Visual specs in `DESIGN.md`, section Components.
 | Single character, no hint | Recall block | Amber flag 單字未有提示. Printing is not blocked: a word's pinyin is usually enough, and the user decides. |
 | Hint prints with blanks | Recall block | Line 印出來會是：□校 under the input. |
 | Hint prints nothing but blanks | Recall block | Red flag 提示遮掉後沒有字; the user rewrites the hint. |
+| Pinyin is not a reading | Recall block | Amber flag 未有拼音，請加提示: pinyin-pro could not read the 生字詞, so the pinyin line is empty or holds a blank. The user adds a hint, or types a reading. |
 | Hint unsaved | Hint input | Faint 未儲存——離開欄位即自動儲存, as the pinyin input. |
 | Hint save failed | Hint input | Inline 儲存失敗，請再試一次 in `{colors.danger}`; the typed text stays. |
 

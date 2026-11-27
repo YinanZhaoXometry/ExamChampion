@@ -17,13 +17,16 @@ hint, the List dialog, preview data) · UI:
 
 **Status:** ready-for-agent
 
-- [ ] 單個錄入 saves the 提示 with a new 生字詞 and with an edited one; leaving it blank clears the hint
-- [ ] the 默寫 preview's pinyin is correctable and persists, as on a 抄寫 Sheet
-- [ ] typing 學校 into the 學 block and leaving the field saves it: the List's edit dialog then shows 學校, and the note reads 印出來會是：□校
-- [ ] the printed page shows □校 and never 學校: the input itself is not what prints
-- [ ] a hint of 21 characters is refused with 提示最多 20 個字 in both places; leading and trailing spaces are trimmed before the count
-- [ ] a failed save keeps the typed text and shows the error inline under the field
-- [ ] an item whose 生字詞 was deleted shows no hint input and does not break the page
-- [ ] seam: the hint cap (trim; 20 passes; 21 refused)
+- [x] 單個錄入 saves the 提示 with a new 生字詞 and with an edited one; leaving it blank clears the hint
+- [x] the 默寫 preview's pinyin is correctable and persists, as on a 抄寫 Sheet
+- [x] typing 學校 into the 學 block and leaving the field saves it: the List's edit dialog then shows 學校, and the note reads 印出來會是：□校
+- [x] the printed page shows □校 and never 學校: the input itself is not what prints
+- [x] a hint of 21 characters is refused with 提示最多 20 個字 in both places; leading and trailing spaces are trimmed before the count
+- [x] a failed save keeps the typed text and shows the error inline under the field
+- [x] an item whose 生字詞 was deleted shows no hint input and does not break the page
+- [x] seam: the hint cap (trim; 20 passes; 21 refused)
 
 ## Comments
+
+
+- 2026-11-27, done by the agent session. Driven in headless Chrome: the preview's hint inputs carry the 生字詞's hints (友誼, 學校, blank) with the notes 印出來會是：友□ / □校; typing 聰明人 shows □□人 while typing and saves on blur; 21 characters are refused with 提示最多 20 個字 and the text stays; a blank clears the hint. The List's 單個錄入 dialog has 提示 as its third field in both forms: it prefills 學校, saves 上學, adds 朋友 with a trimmed 好朋友, and refuses a 21-character hint. A recall Sheet whose 生字詞 was deleted renders with one hint input fewer and no error. On paper (headless Chrome → PDF) only the computed hints appear: the hint input is print-hidden and a `print-only` static text carries them, because a browser prints an input's raw value. The hint line is reserved on paper (`min-h-5`) so a block without a hint keeps the height of one with it.

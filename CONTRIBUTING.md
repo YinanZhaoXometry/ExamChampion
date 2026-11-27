@@ -191,11 +191,15 @@ git worktree remove ../exam-champion-phase-<N> && git branch -d phase/<N>-<slug>
 
 | Module | Owns | Writes | Governed by |
 | --- | --- | --- | --- |
-| `src/features/list/` | the 生字詞 record: schema, queries, entry validation/parse (pure seam), view/filters, dialogs and pills | the only write path (server actions: add single/batch, update, remove) | PRD FR-1 to FR-3, RULE-1 to RULE-3; UX spines `ux-shengzi-list/`; glossary |
-| `src/app/` | route shells (`/list`, redirect, loading skeleton) and global layout | — | UX spines (DESIGN.md tokens); RULE-2 |
+| `src/features/list/` | the 生字詞 record: schema, queries, entry and hint validation/parse (pure seam), view/filters, dialogs and pills | the only write path to a 生字詞's text, 年級 and hint outside the Sheet preview (server actions: add single/batch, update, remove) | PRD FR-1 to FR-3, RULE-1 to RULE-3; stage-2 PRD FR-10; UX spines `ux-shengzi-list/`, `ux-recall-sheet/`; glossary |
+| `src/features/sheet/` | the Sheet: print-session schema (kind, status), the printed hint (`printedHint`, flags; pure seams), session planning, layout, pinyin, marking seam (`applyMarking`), picker, preview blocks and marking view | print sessions and items (create, pinyin, kind); a 生字詞's hint from the preview only; its state (marking, RULE-3) | PRD FR-4 to FR-7; stage-2 PRD FR-8 to FR-11, RULE-4; UX spines `ux-sheet-print/`, `ux-marking-loop/`, `ux-recall-sheet/` |
+| `src/app/` | route shells (`/list`, `/print`, `/print/[id]`, `/marking`, `/marking/[id]`, redirect, loading skeleton) and global layout | — | UX spines (DESIGN.md tokens); RULE-2 |
 
 The rules bind from the first line of code (they did: PRD RULE-1 to RULE-3
-are cited in the epic and the spec). Keep the per-directory owner lines in
+are cited in the epic and the spec). The list domain owns the 生字詞 and its
+hint; the sheet domain reads the List and writes a hint only through its own
+server action, which runs the list's `validateHint`. Keep the per-directory
+owner lines in
 [docs/project-structure.md](docs/project-structure.md) in step with this
 table.
 
@@ -250,6 +254,36 @@ rule.>
   zsh, which does not split an unquoted `$VAR` into words, so the whole
   string becomes one command name. Put the command in a function,
   `m() { uv run … "$@"; }`, or write it out each time.
+- **A shell helper keeps only the first word of a free-text argument**
+  (2026-11-27): `a() { tool --workspace "$1" --type "$2" --text "$3"; }`,
+  called as `a ws --type event --text 'many words'`, writes only `many` —
+  `$3` is the first word of the quoted string and the rest is lost. Take the
+  workspace, then pass the flags through whole:
+  `a() { ws="$1"; shift; tool --workspace "$ws" "$@"; }`.
+- **Pages never hydrate when the dev server is opened as `127.0.0.1`**
+  (2026-11-27): Next 16 blocks its dev resources (`/_next/hmr`, the dev
+  font) for every host outside `allowedDevOrigins`, which names the
+  `localhost` forms only. The server logs `Blocked cross-origin request to
+  Next.js dev resource /_next/hmr from "127.0.0.1"`, the HMR socket never
+  connects, React never hydrates, and every button stays dead while the HTML
+  looks fine. Open `http://localhost:<port>`; use `127.0.0.1` only for `curl`.
+- **A script's first click is silently undone** (2026-11-27): React attaches
+  to a page in stages, so a click that lands right after the first element
+  carries its fiber keys (`__reactFiber…`) reaches no handler — a radio
+  toggles natively and the first re-render puts it back. When driving the
+  app with a script, wait for the fiber keys and then about a second before
+  the first click.
+- **The printed page shows an input's raw value** (2026-11-27): a browser
+  prints a form control as typed, whatever the page computes beside it. On
+  a recall Sheet the hint input holds 學校 and the paper must show □校, so
+  the input is `print:hidden` and a `print-only` static text carries the
+  computed hint (`.print-only` lives in `globals.css`).
+- **The dev overlay shows a red "1 Issue" on `/print` and `/marking`**
+  (2026-11-27): it is the stage-1 `uncached data during prerendering`
+  warning for a direct database read outside `<Suspense>` with
+  `cacheComponents` on — dev only, the pages render on request. `/list` is
+  spared because it awaits `searchParams`. It leaves when a page reads
+  request data, which the sign-in session read of stage 2 does.
 
 ## 7. AI agent collaboration rules
 

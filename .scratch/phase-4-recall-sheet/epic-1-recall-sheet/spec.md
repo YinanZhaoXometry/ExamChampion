@@ -80,18 +80,30 @@ decision.
   sheet domain takes a hint and every 生字詞 text on the Sheet and returns the
   hint with each character that occurs in any of those texts replaced by □.
   It walks characters, not UTF-16 units, so a character outside the Basic
-  Multilingual Plane counts as one. Punctuation and spaces are kept.
+  Multilingual Plane counts as one. Punctuation and spaces are kept. A
+  character is matched with its compatibility forms, since a reader takes
+  裏 and its compatibility look-alike for one character (review finding).
 - **Print renders the computed text, never the input.** A browser prints an
   input's raw value. On a 默寫 block the hint input is therefore hidden from
   print and the printed hint is a static element, shown only in print; the
   pinyin input keeps printing its value as on a 抄寫 Sheet. Everything else
   that belongs to the screen only — flags, the printed-form note, the owner's
   reference label — is hidden from print.
-- **Block flags.** Two pure predicates in the sheet domain: a 生字詞 needs a
+- **The pinyin line prints in its computed form too** (review finding).
+  pinyin-pro passes what it has no reading for through unchanged — a rare
+  character, a letter, a digit — so a 生字詞's own character could reach a
+  recall Sheet as its "pinyin". Two guards: the pinyin wrapper drops every
+  character of the 生字詞 itself from the reading (no reading at all gives
+  an empty pinyin), and a 默寫 block prints its pinyin through the same
+  hiding as the hint, the input staying screen only — so even a character
+  typed into the pinyin field prints as □. A pinyin line with nothing or a
+  blank to show carries a third flag, 未有拼音，請加提示.
+- **Block flags.** Three pure predicates in the sheet domain: a 生字詞 needs a
   hint when it is one character and its hint is empty; a printed hint is
-  blotted out when nothing but □ and whitespace remains of it. The preview
-  shows 單字未有提示 for the first and 提示遮掉後沒有字 for the second. Neither
-  blocks printing.
+  hidden entirely when nothing but □ and whitespace remains of it; a printed
+  pinyin is not a reading when it is empty or holds a □. The preview shows
+  單字未有提示 for the first, 提示遮掉後沒有字 for the second and
+  未有拼音，請加提示 for the third. None blocks printing.
 - **Owner's reference label.** A 默寫 block shows the 生字詞 itself in faint
   text, on screen only, so the owner knows which character a prompt is for
   (UX amendment 2026-11-27; FR-11's "as the child will see it" governs the
@@ -105,8 +117,10 @@ decision.
   render.
 - **Saving a hint from the preview.** On blur the hint is saved to the 生字詞
   by its id through a server action; a failed save keeps the typed text and
-  shows an inline error. No path revalidation is needed after a save: the
-  client already holds the truth it needs.
+  shows an inline error. No path revalidation follows a save: the client
+  already holds the truth it needs. The paper carries the hint as saved, so
+  printing before a save lands, or after one was refused, shows the previous
+  hint, as the UX spine says (review finding).
 - **The List dialog.** 單個錄入, in its add and edit forms, gains an optional
   提示 field. Both server actions take the hint, trim it, and refuse one over
   the cap with a new reason. 批量貼上 never sets a hint.
@@ -120,6 +134,16 @@ decision.
   line, hint line, a row of four 田字格 — so the pagination from phase 2 is
   unchanged: ten blocks per A4 page.
 - **Marking.** Untouched. The marking view gains only the kind chip.
+- **The preview page's title is ASCII only** (`Exam Champion`): a browser may
+  print the page title in its header, and a Chinese word there could be a
+  character the Sheet asks the child to write (RULE-4). Learned building
+  issue 01.
+- **列印.** The preview's toolbar has a 列印 button that opens the browser's
+  print dialog — the Print toolbar ux-sheet-print had specified and stage 1
+  had not built. Nothing prints by itself, and no flag disables it. Learned
+  building issue 04.
+- **The hint cap and its message** live once, in the list domain's
+  constants, so one number drives the 單個錄入 dialog and the preview alike.
 - **Seed.** The sheet seed takes an optional argument to make one 默寫 Sheet
   whose two 生字詞 carry a hint each, idempotent, so the tracer can be seen
   running.
@@ -138,9 +162,12 @@ decision.
 - **Live recomputation** uses the same functions, so no separate seam.
 - **Prior art** — the sheet domain's tests (`layout.test.ts`,
   `marking.test.ts`, `pinyin.test.ts`): vitest, node, beside the feature.
-- **Not suite-tested** — print fidelity, verified by hand against the epic's
-  Done when: printing a 默寫 Sheet shows pinyin, printed hints and grids and
-  not one asked character, a flag or a screen note.
+- **Not suite-tested** — print fidelity: verified by printing the page to PDF
+  from headless Chrome — the browser's own print pipeline, short of a person
+  pressing 列印 — and reading the PDF's text, against the epic's Done when:
+  a 默寫 Sheet shows pinyin, printed hints and grids and not one asked
+  character, a flag or a screen note. No print through the real dialog by a
+  person is recorded.
 - **Seams not confirmed by the owner** (absent on 2026-11-27); recorded here
   as a grilling default.
 

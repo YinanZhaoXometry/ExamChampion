@@ -47,3 +47,18 @@ body {
     padding: 0;
   }
 }
+
+/*
+ * On paper only (ux-recall-sheet, Recall block): the computed hint of a
+ * 默寫 block. A browser prints an input's raw value, so the hint input is
+ * print-hidden and this static text carries what the child reads.
+ */
+.print-only {
+  display: none;
+}
+
+@media print {
+  .print-only {
+    display: block;
+  }
+}
