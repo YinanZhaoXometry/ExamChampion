@@ -48,7 +48,7 @@ Behavioral. Visual specs in `DESIGN.md`, section Components.
 |---|---|---|
 | 練習種類 switch | Picker | Two radio options in one group; 抄寫 selected on load. Switching changes nothing until 生成練習紙, which stores the kind with the Sheet. |
 | Recall block | Preview | Pinyin input on top (editable, saved to the Sheet item on blur — as on a copy Sheet). Hint input under it: shows the 生字詞's stored hint; on blur the hint is saved to the 生字詞, so every later Sheet carries it. Under the hint, a screen-only line 印出來會是：… when the printed form differs from the typed text. Then four empty 田字格. On paper the hint is a static text in its printed form: the input itself never prints, because a browser prints an input's raw value. The block's corner shows the 生字詞 itself in faint text, on screen only, so the user knows which character a prompt is for. |
-| Prompt flag | Preview, `print:hidden` | 單字未有提示 on a block whose 生字詞 is one character and has no hint. 提示遮掉後沒有字 when the printed form is nothing but □. Both clear as soon as the hint is saved in a form that fixes them. |
+| Prompt flag | Preview, `print:hidden` | 單字未有提示 on a block whose 生字詞 is one character and has no hint. 提示遮掉後沒有字 when the printed form is nothing but □. Both clear as soon as the hint is saved in a form that fixes them. Both sit in a corner of the pinyin line, so they never move the block. |
 | 提示 field | 單個錄入 dialog | Optional; empty means no hint; up to 20 characters. 儲存 saves it with the 生字詞's text and 年級. |
 | Kind chip | Sessions list; marking view | Read-only: 抄寫 or 默寫. Marking itself is unchanged. |
 

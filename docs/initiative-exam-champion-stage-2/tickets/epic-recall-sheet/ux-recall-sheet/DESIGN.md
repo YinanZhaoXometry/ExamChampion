@@ -140,7 +140,7 @@ Screen roles match `ux-sheet-print`. Three sheet roles:
 
 ## Layout & Spacing
 
-Screen: one column capped at `{spacing.content-max}`, as before. Print: `@page` A4, 14mm margins, ten blocks per page in two columns × five rows. A recall block is the height of a copy block: pinyin line, hint line (when there is one), then a row of four 田字格.
+Screen: one column capped at `{spacing.content-max}`, as before. Print: `@page` A4, 14mm margins, ten blocks per page in two columns × five rows. A recall block is a copy block's pinyin line and 田字格 row with one hint line between; the hint line is reserved even when the hint is empty, so every recall block on a Sheet has one height and ten still fit a page (amended 2026-11-27 while building: the first wording had the two heights equal).
 
 ## Elevation & Depth
 
