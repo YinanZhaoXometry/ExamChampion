@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { parseTokens, planBatchInsert, validateEditEntry, validateSingleEntry } from "./entries";
+import { parseTokens, planBatchInsert, validateEditEntry, validateHint, validateSingleEntry } from "./entries";
 
 // Seam: the list domain's entry logic (spec, Testing Decisions).
 // validateSingleEntry: trim, reject empty, reject duplicates anywhere in the List.
@@ -111,5 +111,24 @@ describe("validateEditEntry", () => {
       ok: true,
       text: "聰明",
     });
+  });
+});
+
+// validateHint: the hint of a 生字詞 (phase 4 issue 03; stage-2 PRD FR-10).
+// Optional, trimmed, at most twenty characters — counted by character.
+describe("validateHint", () => {
+  it("trims the hint, and an empty one clears it", () => {
+    expect(validateHint("  學校  ")).toEqual({ ok: true, hint: "學校" });
+    expect(validateHint("   ")).toEqual({ ok: true, hint: "" });
+  });
+
+  it("accepts twenty characters and refuses twenty-one", () => {
+    expect(validateHint("一".repeat(20))).toEqual({ ok: true, hint: "一".repeat(20) });
+    expect(validateHint("一".repeat(21))).toEqual({ ok: false, reason: "hint_too_long" });
+  });
+
+  it("counts characters, not UTF-16 units", () => {
+    expect(validateHint("𠮷".repeat(20))).toEqual({ ok: true, hint: "𠮷".repeat(20) });
+    expect(validateHint("𠮷".repeat(21))).toEqual({ ok: false, reason: "hint_too_long" });
   });
 });

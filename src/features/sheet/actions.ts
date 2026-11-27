@@ -9,6 +9,7 @@ import { isSheetKind } from "./constants";
 import { pinyinFor, planSession } from "./pinyin";
 import { applyMarking } from "./marking";
 import { shengzi } from "@/features/list/schema";
+import { validateHint } from "@/features/list/entries";
 
 export type CreateSessionResult =
   | { ok: true; id: string }
@@ -76,6 +77,36 @@ export async function updateSessionItemPinyin(input: {
     .set({ pinyin: input.pinyin.trim() })
     .where(eq(printSessionItems.id, input.itemId));
   revalidatePath("/print");
+  return { ok: true };
+}
+
+export type UpdateHintResult =
+  | { ok: true }
+  | { ok: false; reason: "hint_too_long" | "not_found" };
+
+/**
+ * Server action for the hint input on a recall Sheet's preview (phase 4
+ * issue 03, FR-10): the hint is saved to the 生字詞 itself, so every later
+ * Sheet carries it. A blank clears it. The cap is the list domain's
+ * validateHint, the same rule the 單個錄入 dialog goes through.
+ */
+export async function updateShengziHint(input: {
+  shengziId: string;
+  hint: string;
+}): Promise<UpdateHintResult> {
+  const result = validateHint(input.hint);
+  if (!result.ok) {
+    return result;
+  }
+  const updated = await db
+    .update(shengzi)
+    .set({ hint: result.hint, updatedAt: new Date() })
+    .where(eq(shengzi.id, input.shengziId))
+    .returning({ id: shengzi.id });
+  if (updated.length === 0) {
+    return { ok: false, reason: "not_found" };
+  }
+  revalidatePath("/list");
   return { ok: true };
 }
 

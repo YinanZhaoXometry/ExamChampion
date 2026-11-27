@@ -28,6 +28,25 @@ export function validateSingleEntry(
 /** Creation never sets the state: RULE-3 defaults it to not_known. */
 export const INITIAL_STATE: StateCode = "not_known";
 
+/** A hint is at most this many characters (phase 4 issue 03; UX default). */
+export const HINT_MAX_LENGTH = 20;
+
+export type HintResult =
+  | { ok: true; hint: string }
+  | { ok: false; reason: "hint_too_long" };
+
+/**
+ * Hint validation (stage-2 PRD FR-10): a hint is optional — empty clears
+ * it — and is trimmed. Its length counts characters, not UTF-16 units.
+ */
+export function validateHint(raw: string): HintResult {
+  const hint = raw.trim();
+  if (Array.from(hint).length > HINT_MAX_LENGTH) {
+    return { ok: false, reason: "hint_too_long" };
+  }
+  return { ok: true, hint };
+}
+
 export type EditEntryResult =
   | { ok: true; text: string }
   | { ok: false; reason: "empty" | "duplicate" };

@@ -2,20 +2,19 @@ import Link from "next/link";
 import { eq } from "drizzle-orm";
 
 import { db } from "@/db";
-import { PinyinInput, Tianzige } from "@/features/sheet/components";
-import { printedHint } from "@/features/sheet/hint";
+import { PinyinInput, RecallBlock, Tianzige } from "@/features/sheet/components";
 import { layoutSheet } from "@/features/sheet/layout";
 import { getSessionItems } from "@/features/sheet/queries";
 import { printSessions } from "@/features/sheet/schema";
 
 /**
- * The print preview (stage-1 issues 01/03/04; phase 4 issue 01): the
+ * The print preview (stage-1 issues 01/03/04; phase 4 issues 01–04): the
  * session's items paginated by `layoutSheet` — one A4 page section per page,
  * ten blocks in a 2×5 grid — with a correctable pinyin input per block. A
  * copy Sheet puts the model 生字詞 in box one of each 田字格 row. A recall
- * Sheet prints the 生字詞's hint, every character the Sheet asks for as □
- * (RULE-4), and four empty boxes: never the 生字詞 itself. Print CSS lives in
- * globals.css.
+ * Sheet is a `RecallBlock` per 生字詞: the hint, every character the Sheet
+ * asks for as □ (RULE-4), and four empty boxes — never the 生字詞 itself.
+ * Print CSS lives in globals.css.
  */
 const UUID_RE =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -62,25 +61,29 @@ export default async function PrintPreviewPage({
         {pages.map((page) => (
           <section key={page.pageNumber} className="break-after-page last:break-after-auto">
             <div className="grid grid-cols-2 grid-rows-5 gap-4">
-              {page.blocks.map((item) => (
-                <div key={item.id} className="break-inside-avoid">
-                  <PinyinInput itemId={item.id} initialPinyin={item.pinyin} />
-                  {recall && (
-                    <p
-                      data-testid={`printed-hint-${item.id}`}
-                      className="text-center text-sm font-semibold text-[#1e293b]"
-                    >
-                      {printedHint(item.hint ?? "", askedTexts)}
-                    </p>
-                  )}
-                  <div className="mt-1 grid grid-cols-4 gap-1.5">
-                    {recall ? <Tianzige /> : <Tianzige char={item.text} />}
-                    <Tianzige />
-                    <Tianzige />
-                    <Tianzige />
+              {page.blocks.map((item) =>
+                recall ? (
+                  <div key={item.id} className="break-inside-avoid">
+                    <RecallBlock
+                      itemId={item.id}
+                      initialPinyin={item.pinyin}
+                      shengziId={item.shengziId}
+                      initialHint={item.hint ?? ""}
+                      askedTexts={askedTexts}
+                    />
                   </div>
-                </div>
-              ))}
+                ) : (
+                  <div key={item.id} className="break-inside-avoid">
+                    <PinyinInput itemId={item.id} initialPinyin={item.pinyin} />
+                    <div className="mt-1 grid grid-cols-4 gap-1.5">
+                      <Tianzige char={item.text} />
+                      <Tianzige />
+                      <Tianzige />
+                      <Tianzige />
+                    </div>
+                  </div>
+                ),
+              )}
             </div>
           </section>
         ))}

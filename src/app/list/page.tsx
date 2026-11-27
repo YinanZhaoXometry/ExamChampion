@@ -27,10 +27,16 @@ export default async function ListPage({
   const allRows = await listShengzi();
   const rows = filterRows(allRows, filters);
   const sections = groupByGrade(rows);
-  const entryRow = (row: { id: string; text: string; grade: string }) => ({
+  const entryRow = (row: {
+    id: string;
+    text: string;
+    grade: string;
+    hint: string;
+  }) => ({
     id: row.id,
     text: row.text,
     grade: row.grade,
+    hint: row.hint,
   });
 
   const pillClass = (active: boolean) =>

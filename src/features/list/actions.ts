@@ -10,12 +10,13 @@ import {
   INITIAL_STATE,
   planBatchInsert,
   validateEditEntry,
+  validateHint,
   validateSingleEntry,
 } from "./entries";
 
 export type AddSingleResult =
   | { ok: true }
-  | { ok: false; reason: "empty" | "duplicate" | "invalid_grade" };
+  | { ok: false; reason: "empty" | "duplicate" | "invalid_grade" | "hint_too_long" };
 
 export type AddBatchResult =
   | { ok: true; added: number; skipped: number }
@@ -23,21 +24,26 @@ export type AddBatchResult =
 
 export type EditResult =
   | { ok: true }
-  | { ok: false; reason: "empty" | "duplicate" | "invalid_grade" };
+  | { ok: false; reason: "empty" | "duplicate" | "invalid_grade" | "hint_too_long" };
 
 /**
- * Server action for ＋ 新增生字詞 (slice 02): the only write path for a
- * single entry. Validation is the pure seam (entries.ts); the insert sets no
- * state explicitly — RULE-3 defaults it to not_known.
+ * Server action for ＋ 新增生字詞 (stage-1 slice 02; phase 4 issue 03 adds
+ * the hint): the only write path for a single entry. Validation is the pure
+ * seam (entries.ts); the insert sets no state explicitly — RULE-3 defaults
+ * it to not_known. The hint is optional and saved with the 生字詞.
  */
 export async function addShengzi(
-  input: { text: string; grade: string },
+  input: { text: string; grade: string; hint: string },
 ): Promise<AddSingleResult> {
   if (!isGradeCode(input.grade)) {
     return { ok: false, reason: "invalid_grade" };
   }
   const grade: GradeCode = input.grade;
 
+  const hint = validateHint(input.hint);
+  if (!hint.ok) {
+    return hint;
+  }
   const existing = await db.select({ text: shengzi.text }).from(shengzi);
   const result = validateSingleEntry(
     input.text,
@@ -52,6 +58,7 @@ export async function addShengzi(
       text: result.text,
       grade,
       state: INITIAL_STATE,
+      hint: hint.hint,
     });
   } catch (error) {
     // A concurrent insert may win the race past the read above; the unique
@@ -105,20 +112,26 @@ export async function addShengziBatch(
 }
 
 /**
- * Server action for the row's 編輯 action (slice 06): validateEditEntry
- * excludes the row's own text from the duplicate check; a grade change is
- * how a 生字詞 moves between years — never a re-entry.
+ * Server action for the row's 編輯 action (stage-1 slice 06; phase 4 issue 03
+ * adds the hint): validateEditEntry excludes the row's own text from the
+ * duplicate check; a grade change is how a 生字詞 moves between years — never
+ * a re-entry. A blank 提示 clears the hint.
  */
 export async function updateShengzi(input: {
   id: string;
   text: string;
   grade: string;
+  hint: string;
 }): Promise<EditResult> {
   if (!isGradeCode(input.grade)) {
     return { ok: false, reason: "invalid_grade" };
   }
   const grade: GradeCode = input.grade;
 
+  const hint = validateHint(input.hint);
+  if (!hint.ok) {
+    return hint;
+  }
   const rows = await db
     .select({ id: shengzi.id, text: shengzi.text })
     .from(shengzi);
@@ -132,6 +145,7 @@ export async function updateShengzi(input: {
     .set({
       text: result.text,
       grade,
+      hint: hint.hint,
       updatedAt: new Date(),
     })
     .where(eq(shengzi.id, input.id));
