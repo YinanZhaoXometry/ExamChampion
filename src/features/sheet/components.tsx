@@ -11,12 +11,12 @@ import { updateSessionItemPinyin } from "./actions";
  */
 export function Tianzige({ char }: { char?: string }) {
   return (
-    <div className="relative aspect-square w-full border-2 border-[#94a3b8]">
+    <div style={{ containerType: 'size' }} className="relative aspect-square w-full border-2 border-[#94a3b8]">
       <div className="absolute left-1/2 top-0 bottom-0 w-px border-l border-dashed border-[#94a3b8]" />
       <div className="absolute top-1/2 left-0 right-0 h-px border-t border-dashed border-[#94a3b8]" />
       {char && (
         <div className="absolute inset-0 flex items-center justify-center">
-          <span className="kai-char leading-none text-[#1e293b]">{char}</span>
+          <span className={"kai-char leading-none text-[#1e293b] " + (char.length > 1 ? "kai-multi" : "kai-single")}>{char}</span>
         </div>
       )}
     </div>
@@ -31,12 +31,18 @@ export function Tianzige({ char }: { char?: string }) {
 export function PinyinInput({ itemId, initialPinyin }: { itemId: string; initialPinyin: string }) {
   const [value, setValue] = useState(initialPinyin);
   const [saved, setSaved] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
 
   function save(next: string) {
+    setError(null);
     startTransition(async () => {
-      await updateSessionItemPinyin({ itemId, pinyin: next });
-      setSaved(true);
+      try {
+        await updateSessionItemPinyin({ itemId, pinyin: next });
+        setSaved(true);
+      } catch {
+        setError("儲存失敗，請再試一次");
+      }
     });
   }
 
@@ -52,6 +58,9 @@ export function PinyinInput({ itemId, initialPinyin }: { itemId: string; initial
         onBlur={() => save(value)}
         className="w-full border-none bg-transparent text-center text-sm tracking-widest text-[#475569] focus:outline-none print:text-[#1e293b]"
       />
+      {error && (
+        <span className="print-hidden block text-[10px] font-semibold text-[#b91c1c]">{error}</span>
+      )}
       {!saved && (
         <span className="print-hidden text-[10px] text-[#94a3b8]">
           {pending ? "儲存中…" : "未儲存——離開欄位即自動儲存"}

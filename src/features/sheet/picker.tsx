@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 
-import { gradeLabel } from "@/features/list/constants";
+import { GRADES, gradeLabel } from "@/features/list/constants";
 
 import { createPrintSession } from "./actions";
 
@@ -27,7 +27,6 @@ export function PrintPicker({ rows }: { rows: PickerRow[] }) {
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
 
-  const grades = [...new Set(rows.map((row) => row.grade))].sort();
 
   function toggle(id: string) {
     setError(null);
@@ -69,10 +68,10 @@ export function PrintPicker({ rows }: { rows: PickerRow[] }) {
     });
   }
 
-  const sections = grades.map((grade) => ({
-    grade,
-    label: gradeLabel(grade),
-    rows: rows.filter((row) => row.grade === grade),
+  const sections = GRADES.map((grade) => ({
+    grade: grade.code,
+    label: grade.label,
+    rows: rows.filter((row) => row.grade === grade.code),
   }));
 
   return (
@@ -107,10 +106,13 @@ export function PrintPicker({ rows }: { rows: PickerRow[] }) {
                     全選本組（{section.rows.length} 個）
                   </button>
                 </div>
+                {section.rows.length === 0 ? (
+                  <p className="mt-3 text-sm text-[#94a3b8]">已全部掌握</p>
+                ) : (
                 <ul className="mt-3 divide-y divide-[#f1f5f9]">
                   {section.rows.map((row) => (
                     <li key={row.id}>
-                      <label className="flex w-full cursor-pointer items-center gap-3 py-2">
+                      <label className={"flex w-full cursor-pointer items-center gap-3 py-2 " + (picked.has(row.id) ? "bg-[#eef2ff]" : "")}>
                         <input
                           type="checkbox"
                           checked={picked.has(row.id)}
@@ -120,10 +122,14 @@ export function PrintPicker({ rows }: { rows: PickerRow[] }) {
                         <span className="text-sm font-bold text-[#1e293b]">
                           {row.text}
                         </span>
+                        <span className="ml-auto rounded-full bg-[#dbeafe] px-2 py-0.5 text-xs font-bold text-[#1e40af]">
+                          {section.label}
+                        </span>
                       </label>
                     </li>
                   ))}
                 </ul>
+                )}
               </section>
             ))}
           </div>

@@ -33,21 +33,24 @@ export async function createPrintSession(
     return { ok: false, reason: "empty" };
   }
 
-  const [session] = await db
-    .insert(printSessions)
-    .values({})
-    .returning({ id: printSessions.id });
-  await db.insert(printSessionItems).values(
-    items.map((item) => ({
-      sessionId: session.id,
-      itemIndex: item.index,
-      text: item.text,
-      pinyin: pinyinFor(item.text),
-      grade: item.grade,
-    })),
-  );
+  const id = await db.transaction(async (tx) => {
+    const [session] = await tx
+      .insert(printSessions)
+      .values({})
+      .returning({ id: printSessions.id });
+    await tx.insert(printSessionItems).values(
+      items.map((item) => ({
+        sessionId: session.id,
+        itemIndex: item.index,
+        text: item.text,
+        pinyin: pinyinFor(item.text),
+        grade: item.grade,
+      })),
+    );
+    return session.id;
+  });
   revalidatePath("/print");
-  return { ok: true, id: session.id };
+  return { ok: true, id };
 }
 
 /**

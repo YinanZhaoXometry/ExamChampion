@@ -17,6 +17,15 @@ body {
   font-family: "Kaiti TC", "BiauKai", "DFKai-SB", serif;
 }
 
+/* Glyph size relative to the grid box (container queries), so the model
+ * character fills box one on screen and on paper alike. */
+.kai-single {
+  font-size: 55cqw;
+}
+.kai-multi {
+  font-size: 26cqw;
+}
+
 /* Print (ux-sheet-print EXPERIENCE.md): @page A4, toolbars hidden, the sheet
  * is the only thing on paper. */
 @page {
