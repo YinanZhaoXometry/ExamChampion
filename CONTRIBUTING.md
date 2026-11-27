@@ -156,6 +156,14 @@ git worktree remove ../exam-champion-phase-<N> && git branch -d phase/<N>-<slug>
 
 ## 4. Current state (2026-11-27)
 
+- **Phase 4 built (2026-11-27).** The recall kind of Sheet (默寫) is merged
+  on `main`: the 練習種類 switch on the picker, a hint kept on the 生字詞
+  and printed with every asked character hidden, three prompt flags on the
+  preview, the ASCII page title and the 列印 button. Verified on paper (the
+  page printed to PDF from headless Chrome) and in headless Chrome. Phase 5
+  (sign-in and ownership) is specified in `.scratch/phase-5-users/` and
+  waits to be built. Found on the way: a stage-1 defect in marking
+  (`.scratch/bug-marking-after-text-edit/`).
 - **Stage 2 opened (2026-11-27).** The owner ordered it in one line — the
   recall kind of Sheet and multi-user login — and answered none of the
   follow-up questions, so the stage-2 PRD
@@ -169,8 +177,7 @@ git worktree remove ../exam-champion-phase-<N> && git branch -d phase/<N>-<slug>
   `main`: 字庫 (`/list`, phase 1), 列印 (`/print`, phase 2), 批改
   (`/marking`, phase 3) — PRD FR-1 to FR-7. Dev database: local Postgres@17
   (`exam_champion`); the Neon swap and Vercel deployment wait on the owner.
-  Open: OQ-4 (glyph forms, affects the printed sheet's font choice) and the
-  recall Sheet (OQ-1/OQ-2, version after).
+  Open: OQ-4 (glyph forms, affects the printed sheet's font choice).
 - **Planning through refined epics.** Exam Champion (owner, 2026-11-24,
   renamed from `chinese-champion`) is dedicated to learning across all Hong
   Kong primary school subjects. The brief (2026-11-25), the stage-1 PRD
@@ -178,14 +185,16 @@ git worktree remove ../exam-champion-phase-<N> && git branch -d phase/<N>-<slug>
   UX runs (2026-11-26/27) exist under `docs/`. The architecture spine run
   was declined (2026-11-26); the stack decision (math-champion's) is
   recorded in epic 1's memlog and AGENTS.md.
-- **Workflow exercised end to end, three times.** analyst → pm → po → ux →
-  tdd/implement → code-review ran for phases 1, 2 and 3. The spec/issues
-  pipeline lives in `.scratch/phase-{1,2,3}-*/`; BMad epics stay at the
-  planning altitude (mapping recorded in docs/agents/issue-tracker.md).
+- **Workflow exercised end to end, four times.** analyst → pm → po → ux →
+  tdd/implement → code-review ran for stages 1 and 2, phases 1 to 4. The
+  spec/issues pipeline lives in `.scratch/phase-{1,2,3,4}-*/`; BMad epics
+  stay at the planning altitude (mapping recorded in
+  docs/agents/issue-tracker.md).
 - **First commit landed 2026-11-24.** The workflow setup is committed on
   `main` (`41651bc`).
 - **BMad writes to `docs/`;** the active initiative is
-  `initiative-exam-champion-stage-1` (`_bmad/custom/config.user.toml`).
+  `initiative-exam-champion-stage-2` (`_bmad/custom/config.user.toml`) since
+  2026-11-27; stage 1's is closed.
 
 ## 5. Code boundaries
 

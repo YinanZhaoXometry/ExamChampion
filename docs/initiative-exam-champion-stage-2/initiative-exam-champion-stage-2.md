@@ -4,6 +4,7 @@ title: "Exam Champion stage 2 — 生字詞 written from memory, and every user 
 sources: ["docs/prd-exam-champion-stage-2/prd-exam-champion-stage-2.md", "docs/prd-exam-champion/prd-exam-champion.md"]
 companions: []
 after: []
+status: in-progress
 risk: high
 ---
 

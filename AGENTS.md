@@ -41,6 +41,11 @@ owner answered none of the questions put on 2026-11-27, so every design call
 in the stage-2 PRD is a coach default tagged `[ASSUMPTION: ...]` until the
 owner's read: build from a tagged line, never cite it as the owner's decision.
 
+Phase 4 (the recall kind of Sheet, 默寫) is built and merged on `main` as of
+2026-11-27: 練習種類 on the picker, a hint kept on the 生字詞, three prompt
+flags. Phase 5 (sign-in: one user per List) is specified in
+`.scratch/phase-5-users/` and is the next thing to build.
+
 Application code exists since Phase 1 (2026-11-27): see Commands below for
 the stack and scripts, and docs/project-structure.md for the layout. The
 only env var is `DATABASE_URL` (§State truth). Repo shape: single repo,
@@ -67,13 +72,15 @@ commit that adds or moves a directory.
 Application commands (from `package.json`; install first with
 `/opt/homebrew/bin/npm install`):
 
-    npm run dev          # dev server; the screen is /list
-    npm run test         # vitest unit tests (the list domain's pure seam)
+    npm run dev          # dev server; the screen is /list. Open it as http://localhost:<port>:
+                         # opened as 127.0.0.1 the pages never hydrate (CONTRIBUTING §6)
+    npm run test         # vitest unit tests (each domain's pure seams)
     npm run typecheck    # tsc --noEmit
     npm run lint         # eslint
     npm run db:generate  # drizzle-kit: generate migrations from src/db/schema.ts
     npm run db:migrate   # drizzle-kit: apply migrations (needs .env.local)
     npm run seed:dev     # dev seed: one hardcoded 生字詞, idempotent
+    npm run seed:sheet   # dev seed: one copy Sheet with two items; add `-- recall` for a 默寫 Sheet
 
     git worktree add ../exam-champion-phase-<N> -b phase/<N>-<slug>    # Phase worktree
     git worktree add ../exam-champion-fix-<slug> -b fix/<slug>         # bugfix worktree

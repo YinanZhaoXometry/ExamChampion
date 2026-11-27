@@ -88,10 +88,16 @@ exam-champion/
 │   ├── phase-1-shengzi-list/ done    Phase 1 (stage 1, epic 1, The List): spec, epic, issues 01…07
 │   ├── phase-2-sheet-print/ done    Phase 2 (stage 1, epic 2, the copy Sheet): spec, epic, issues 01…05
 │   ├── phase-3-marking-loop/ done   Phase 3 (stage 1, epic 3, marking): spec, epic, issues 01…03
-│   └── phase-4-recall-sheet/ open   Phase 4 (stage 2, epic 1, the recall Sheet): spec, epic.md (5
-│       │                            slices: tracer, kind-picker, hint-edit, prompt-flags, sweep),
-│       └── epic-1-recall-sheet/     issues/01…05-*.md; each phase folder holds epic-<M>-<slug>/
-│                                    with spec.md, epic.md and issues/
+│   ├── phase-4-recall-sheet/ done    Phase 4 (stage 2, epic 1, the recall Sheet): spec, epic.md (5
+│   │                                 slices: tracer, kind-picker, hint-edit, prompt-flags, sweep),
+│   │   └── epic-1-recall-sheet/      issues/01…05-*.md, all done and merged 2026-11-27
+│   ├── phase-5-users/        open    Phase 5 (stage 2, epic 2, sign-in and ownership): spec, epic.md (6
+│   │                                 slices: auth-tracer, login-page, guard-and-corner, ownership,
+│   │   └── epic-1-users/             legacy-claim, sweep), issues/01…06-*.md; each phase folder
+│   │                                 holds epic-<M>-<slug>/ with spec.md, epic.md and issues/
+├── bug-marking-after-text-edit/  needs-triage  A standalone bug outside every Epic: marking misses a
+│                                     生字詞 whose text was edited after it was printed (bug.md);
+│                                     fix in its own worktree after phase 5
 ├── .agents/skills/           exists  67 project skills, canonical copies (28 BMad, 39 Matt Pocock)
 ├── .claude/skills/           exists  67 relative symlinks into .agents/skills/ (Claude Code)
 ├── skills-lock.json          exists  Pins each project skill to its source, commit, and hash

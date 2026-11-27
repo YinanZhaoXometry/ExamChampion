@@ -19,7 +19,7 @@ and
 
 ## Status overview
 
-All five issues are done (verified over HTTP, on paper and in headless Chrome); the code review runs before the merge to `main`. Builds on the sheet domain phases 2 and 3 left on `main`.
+All five issues are done, the two-axis code review's findings are fixed, and the phase is merged on `main` (2026-11-27, merge commit `1ba2467`); the worktree and branch are gone. Verified over HTTP, on paper (the page printed to PDF from headless Chrome) and in headless Chrome. The epic's "deployed site" checks ran on the local build and run again once the site is deployed.
 The slices touch the same schema, preview and actions, so they run in order:
 01 is the tracer bullet, 02 and 03 each add one path through it, 04 rides on
 03's input.
