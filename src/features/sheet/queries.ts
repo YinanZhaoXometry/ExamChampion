@@ -37,8 +37,9 @@ export function listSessions(userId: string) {
  * preview's blocks), each with the 生字詞's current state and hint — joined
  * by the snapshot's text inside the user's List, so an already-marked
  * session renders the real badges, not stale ones, and a recall Sheet
- * prints the hint as it is now (phase 4). shengziId and hint are null when
- * the 生字詞 is gone.
+ * prints the hint as it is now (phase 4). The read is scoped by the user on
+ * the session itself: another user's session id returns nothing, whatever
+ * calls it. shengziId and hint are null when the 生字詞 is gone.
  */
 export function getSessionItems(sessionId: string, userId: string) {
   return db
@@ -51,11 +52,20 @@ export function getSessionItems(sessionId: string, userId: string) {
       hint: shengzi.hint,
     })
     .from(printSessionItems)
+    .innerJoin(
+      printSessions,
+      eq(printSessionItems.sessionId, printSessions.id),
+    )
     .leftJoin(
       shengzi,
       and(eq(shengzi.text, printSessionItems.text), eq(shengzi.userId, userId)),
     )
-    .where(eq(printSessionItems.sessionId, sessionId))
+    .where(
+      and(
+        eq(printSessionItems.sessionId, sessionId),
+        eq(printSessions.userId, userId),
+      ),
+    )
     .orderBy(sql`${printSessionItems.itemIndex}::int`);
 }
 

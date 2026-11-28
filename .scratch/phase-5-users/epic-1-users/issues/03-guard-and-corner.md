@@ -16,7 +16,7 @@ Spec: [spec.md](../spec.md) (Implementation Decisions: reading the session, two 
 - [x] a request with a made-up session cookie passes the proxy and is still sent to `/login` by the page
 - [x] every server action of the list and sheet domains refuses to write without a session (add, paste, edit, remove, create a Sheet, save pinyin, save a hint, complete marking)
 - [x] `/api/auth/*` passes through the proxy untouched
-- [x] the five screens share one header component; each keeps its own title and actions
+- [x] the four app screens share one header component; the preview embeds the corner in its print-hidden toolbar, as its own UX spine specifies (review finding: the criterion as written said five)
 - [x] the stage-1 dev warning `uncached data during prerendering` no longer shows on `/print` and `/marking`
 
 ## Comments

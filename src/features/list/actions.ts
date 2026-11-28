@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { eq } from "drizzle-orm";
 
 import { db } from "@/db";
-import { ownedRow } from "@/db/owned";
+import { ownedRow, type NotFound } from "@/db/owned";
 import { UNAUTHORIZED, requireUser, type Refused } from "@/features/auth/session";
 import { shengzi } from "@/features/list/schema";
 import { isGradeCode, type GradeCode } from "./constants";
@@ -15,9 +15,6 @@ import {
   validateHint,
   validateSingleEntry,
 } from "./entries";
-
-/** The id named is not a 生字詞 of the signed-in user: nothing was changed. */
-export type NotFound = { ok: false; reason: "not_found" };
 
 export type AddSingleResult =
   | { ok: true }

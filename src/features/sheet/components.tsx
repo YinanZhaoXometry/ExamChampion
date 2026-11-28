@@ -9,7 +9,7 @@ import {
 } from "@/features/list/constants";
 
 import { updateSessionItemPinyin, updateShengziHint } from "./actions";
-import { PROMPT_FLAGS, kindLabel, type SheetKind } from "./constants";
+import { PROMPT_FLAGS, SAVE_FAILED, kindLabel, type SheetKind } from "./constants";
 import { isFullyHidden, isNotAReading, needsHint, printedHint } from "./hint";
 
 // The prompt flags' looks (ux-recall-sheet prompt-flag, prompt-flag-blocked):
@@ -17,7 +17,6 @@ import { isFullyHidden, isNotAReading, needsHint, printedHint } from "./hint";
 const FLAG_ATTENTION = "bg-[#fef3c7] text-[#92400e]";
 const FLAG_BLOCKED = "bg-[#fef2f2] text-[#b91c1c]";
 
-const SAVE_FAILED = "儲存失敗，請再試一次";
 
 /**
  * 種類 chip (phase 4 issue 02; ux-recall-sheet chip-kind): read-only, 抄寫 or

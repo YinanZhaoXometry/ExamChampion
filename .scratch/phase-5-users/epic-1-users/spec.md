@@ -92,7 +92,12 @@ or math-champion.
 - **What the card says.** Field checks: 請輸入電郵, 請輸入密碼, and on sign-up
   密碼至少 8 個字元. The library's refusals are mapped by error code: a wrong
   pair is 電郵或密碼不正確 and never names the field; an email already signed
-  up is 這個電郵已註冊，請直接登入; anything else is 儲存失敗，請再試一次.
+  up is 這個電郵已註冊，請直接登入; a rate-limited sign-in is
+  試太多次了，請稍後再試, and the library's own INVALID_EMAIL or
+  PASSWORD_TOO_SHORT says what the form would have; anything else is
+  儲存失敗，請再試一次. (The rate-limit and library-code lines were added
+  after the review found the code mapping them, which is the better advice
+  for each.)
 - **Where sign-in lands.** On the `callbackURL` when it is a path inside the
   app, else `/list`. A `callbackURL` that is not a relative path (another
   site, a `//host` form) is ignored: the sign-in page must not become an open

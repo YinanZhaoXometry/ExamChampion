@@ -43,8 +43,9 @@ owner's read: build from a tagged line, never cite it as the owner's decision.
 
 Phase 4 (the recall kind of Sheet, 默寫) is built and merged on `main` as of
 2026-11-27: 練習種類 on the picker, a hint kept on the 生字詞, three prompt
-flags. Phase 5 (sign-in: one user per List) is specified in
-`.scratch/phase-5-users/` and is the next thing to build.
+flags. Phase 5 (sign-in: one user per List) is built and merged on `main` as
+of 2026-11-28: `/login`, a session on every screen and action, one List per
+user, `npm run claim:legacy -- <email>` for the owner's first run.
 
 Application code exists since Phase 1 (2026-11-27): see Commands below for
 the stack and scripts, and docs/project-structure.md for the layout. The env

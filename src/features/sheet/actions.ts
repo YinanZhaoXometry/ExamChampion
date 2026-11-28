@@ -4,7 +4,7 @@ import { and, eq, inArray } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 
 import { db } from "@/db";
-import { ownedRow } from "@/db/owned";
+import { ownedRow, type NotFound } from "@/db/owned";
 import { UNAUTHORIZED, requireUser, type Refused } from "@/features/auth/session";
 import { printSessionItems, printSessions } from "./schema";
 import { isSheetKind } from "./constants";
@@ -20,9 +20,6 @@ import { validateHint } from "@/features/list/entries";
 function ownedTexts(userId: string, texts: string[]) {
   return and(eq(shengzi.userId, userId), inArray(shengzi.text, texts));
 }
-
-/** The id named is not a Sheet or a 生字詞 of the signed-in user: nothing was changed. */
-export type NotFound = { ok: false; reason: "not_found" };
 
 export type CreateSessionResult =
   | { ok: true; id: string }
@@ -186,8 +183,8 @@ export async function completeMarking(input: {
     .where(eq(printSessionItems.sessionId, input.sessionId));
   const { notKnown, known } = applyMarking(items, input.tappedIds);
   // Session-item ids are unrelated to 生字詞 ids; the snapshot matches the
-  // ledger by its text, unique within the user's List (glossary), so
-  // partition texts, not ids.
+  // List by its text, unique within the user's rows (glossary), so partition
+  // texts, not ids.
   const notKnownTexts = items
     .filter((item) => notKnown.includes(item.id))
     .map((item) => item.text);
