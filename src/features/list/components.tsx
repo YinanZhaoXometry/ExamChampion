@@ -3,8 +3,15 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
 
-import { DEFAULT_GRADE, GRADES, HINT_TOO_LONG_MESSAGE } from "./constants";
+import {
+  DEFAULT_GRADE,
+  GRADES,
+  HINT_TOO_LONG_MESSAGE,
+  SHENGZI_GONE_MESSAGE,
+} from "./constants";
 import { parseTokens } from "./entries";
+import { goToSignIn } from "@/features/auth/client";
+
 import { addShengzi, addShengziBatch, removeShengzi, updateShengzi } from "./actions";
 
 /** What the dialogs take for one 生字詞 (serializable): what the edit dialog prefills. */
@@ -155,7 +162,12 @@ const DUPLICATE_ERROR = "這個生字詞已經在字庫裡";
 const EMPTY_ERROR = "請輸入生字詞";
 
 function errorFor(
-  reason: "empty" | "duplicate" | "invalid_grade" | "hint_too_long",
+  reason:
+    | "empty"
+    | "duplicate"
+    | "invalid_grade"
+    | "hint_too_long"
+    | "not_found",
 ): string {
   return reason === "duplicate"
     ? DUPLICATE_ERROR
@@ -163,7 +175,9 @@ function errorFor(
       ? "請選擇年級"
       : reason === "hint_too_long"
         ? HINT_TOO_LONG_MESSAGE
-        : EMPTY_ERROR;
+        : reason === "not_found"
+          ? SHENGZI_GONE_MESSAGE
+          : EMPTY_ERROR;
 }
 
 /**
@@ -196,6 +210,7 @@ export function AddSingleDialog() {
         router.refresh();
         return;
       }
+      if (result.reason === "unauthorized") return goToSignIn();
       setError(errorFor(result.reason));
     });
   }
@@ -276,6 +291,7 @@ export function PasteBatchDialog() {
         router.refresh();
         return;
       }
+      if (result.reason === "unauthorized") return goToSignIn();
       setError(errorFor("invalid_grade"));
     });
   }
@@ -381,6 +397,7 @@ export function EditDialog({ row }: { row: ShengziFormRow }) {
         router.refresh();
         return;
       }
+      if (result.reason === "unauthorized") return goToSignIn();
       setError(errorFor(result.reason));
     });
   }
@@ -442,7 +459,11 @@ export function RemoveButton({ row }: { row: ShengziFormRow }) {
   function remove() {
     if (!window.confirm("確定刪除？")) return;
     startTransition(async () => {
-      await removeShengzi(row.id);
+      const result = await removeShengzi(row.id);
+      if (!result.ok) {
+        if (result.reason === "unauthorized") goToSignIn();
+        return;
+      }
       router.refresh();
     });
   }

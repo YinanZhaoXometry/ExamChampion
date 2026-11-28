@@ -1,11 +1,11 @@
 import Link from "next/link";
-import { eq } from "drizzle-orm";
 
-import { db } from "@/db";
+import { requirePageUser } from "@/features/auth/session";
 import { CopyBlock, PrintButton, RecallBlock } from "@/features/sheet/components";
 import { layoutSheet } from "@/features/sheet/layout";
-import { getSessionItems } from "@/features/sheet/queries";
-import { printSessions } from "@/features/sheet/schema";
+import { getSession, getSessionItems } from "@/features/sheet/queries";
+
+import { UserCorner } from "../../_components/user-corner";
 
 /**
  * The print preview (stage-1 issues 01/03/04; phase 4 issues 01–04): the
@@ -14,10 +14,18 @@ import { printSessions } from "@/features/sheet/schema";
  * copy Sheet puts the model 生字詞 in box one of each 田字格 row. A recall
  * Sheet is a `RecallBlock` per 生字詞: the hint, every character the Sheet
  * asks for as □ (RULE-4), and four empty boxes — never the 生字詞 itself.
- * Print CSS lives in globals.css.
+ * Print CSS lives in globals.css. A signed-out visitor is sent to /login
+ * first (phase 5 issue 03, FR-13), and only the signed-in user's own Sheet
+ * is found (phase 5 issue 04, FR-14).
  */
 const UUID_RE =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+// A blocking route (Cache Components): nothing can show before the session is
+// known, so the page is rendered whole per request instead of streaming a
+// shell first. Without this Next warns, in dev, about uncached data during
+// prerendering on every request.
+export const instant = false;
 
 // ASCII only: a browser may print the page title in its header, and a
 // Chinese word here could be a character the Sheet asks the child to write
@@ -30,19 +38,18 @@ export default async function PrintPreviewPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
+  const user = await requirePageUser(`/print/${id}`);
   if (!UUID_RE.test(id)) {
     return <NotFound />;
   }
 
-  const [session] = await db
-    .select()
-    .from(printSessions)
-    .where(eq(printSessions.id, id));
+  // Another user's Sheet reads as not found; nobody is told whose it is.
+  const [session] = await getSession(id, user.id);
   if (!session) {
     return <NotFound />;
   }
 
-  const items = await getSessionItems(id);
+  const items = await getSessionItems(id, user.id);
   const pages = layoutSheet(items);
   const recall = session.kind === "recall";
   const askedTexts = items.map((item) => item.text);
@@ -60,7 +67,10 @@ export default async function PrintPreviewPage({
               : "用瀏覽器的列印功能（⌘P）列印這張練習紙；A4、直向。拼音可直接改，離開欄位即保存。"}
           </p>
         </div>
-        <PrintButton />
+        <div className="print-hidden flex shrink-0 items-center gap-4">
+          <UserCorner email={user.email} />
+          <PrintButton />
+        </div>
       </div>
       <div className="print-sheet mx-auto max-w-3xl bg-white p-6">
         {pages.map((page) => (

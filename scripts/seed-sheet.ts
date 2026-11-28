@@ -1,19 +1,21 @@
-import { eq, sql } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 
 import { db } from "@/db";
 import { shengzi } from "@/features/list/schema";
 import { pinyinFor } from "@/features/sheet/pinyin";
 import { printSessionItems, printSessions } from "@/features/sheet/schema";
 
+import { devUserId } from "./dev-user";
+
 /**
  * Dev seed for the sheet tracers (stage-1 issue 01, phase 4 issue 01), dev
- * database only.
+ * database only, for the dev account (run npm run seed:auth first).
  *
  * `npm run seed:sheet` — one copy Sheet with two items; a new session each
  * run. `npm run seed:sheet -- recall` — one recall Sheet whose two 生字詞
- * carry a hint, idempotent: when a recall Sheet from an earlier run exists
- * it is left as it is. 學 hints 學校 and 誼 hints 友誼, so the printed hints
- * read □校 and 友□.
+ * belong to the dev account and carry a hint, idempotent: when a recall
+ * Sheet of the dev account from an earlier run exists it is left as it is.
+ * 學 hints 學校 and 誼 hints 友誼, so the printed hints read □校 and 友□.
  */
 const RECALL_GRADE = "p3" as const;
 
@@ -22,10 +24,10 @@ const RECALL_ITEMS = [
   { text: "誼", hint: "友誼" },
 ];
 
-async function seedCopy() {
+async function seedCopy(userId: string) {
   const [session] = await db
     .insert(printSessions)
-    .values({})
+    .values({ userId })
     .returning({ id: printSessions.id });
 
   await db.insert(printSessionItems).values([
@@ -36,11 +38,11 @@ async function seedCopy() {
   console.log(`seeded copy sheet session ${session.id} with 2 items`);
 }
 
-async function seedRecall() {
+async function seedRecall(userId: string) {
   const [existing] = await db
     .select({ id: printSessions.id })
     .from(printSessions)
-    .where(eq(printSessions.kind, "recall"))
+    .where(and(eq(printSessions.kind, "recall"), eq(printSessions.userId, userId)))
     .limit(1);
   if (existing) {
     console.log(`recall sheet already seeded: ${existing.id}`);
@@ -49,15 +51,15 @@ async function seedRecall() {
 
   await db
     .insert(shengzi)
-    .values(RECALL_ITEMS.map((item) => ({ ...item, grade: RECALL_GRADE })))
+    .values(RECALL_ITEMS.map((item) => ({ ...item, userId, grade: RECALL_GRADE })))
     .onConflictDoUpdate({
-      target: shengzi.text,
+      target: [shengzi.userId, shengzi.text],
       set: { hint: sql`excluded.hint`, updatedAt: new Date() },
     });
 
   const [session] = await db
     .insert(printSessions)
-    .values({ kind: "recall" })
+    .values({ kind: "recall", userId })
     .returning({ id: printSessions.id });
   await db.insert(printSessionItems).values(
     RECALL_ITEMS.map((item, index) => ({
@@ -73,10 +75,11 @@ async function seedRecall() {
 }
 
 async function main() {
+  const userId = await devUserId();
   if (process.argv[2] === "recall") {
-    await seedRecall();
+    await seedRecall(userId);
   } else {
-    await seedCopy();
+    await seedCopy(userId);
   }
   process.exit(0);
 }

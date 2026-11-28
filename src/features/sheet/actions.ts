@@ -1,9 +1,11 @@
 "use server";
 
-import { eq, inArray } from "drizzle-orm";
+import { and, eq, inArray } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 
 import { db } from "@/db";
+import { ownedRow, type NotFound } from "@/db/owned";
+import { UNAUTHORIZED, requireUser, type Refused } from "@/features/auth/session";
 import { printSessionItems, printSessions } from "./schema";
 import { isSheetKind } from "./constants";
 import { pinyinFor, planSession } from "./pinyin";
@@ -11,20 +13,38 @@ import { applyMarking } from "./marking";
 import { shengzi } from "@/features/list/schema";
 import { validateHint } from "@/features/list/entries";
 
+/**
+ * This user's 生字詞 whose text is among the given: the marking flip reaches
+ * only its own List (RULE-5).
+ */
+function ownedTexts(userId: string, texts: string[]) {
+  return and(eq(shengzi.userId, userId), inArray(shengzi.text, texts));
+}
+
 export type CreateSessionResult =
   | { ok: true; id: string }
+  | Refused
   | { ok: false; reason: "invalid_kind" | "empty" };
+
+/*
+ * Every action here is the signed-in user's own (stage-2 PRD FR-14, RULE-5):
+ * each reads the session first, then reads and writes this user's Sheets and
+ * 生字詞 and nobody else's. An id that is not this user's answers not_found.
+ */
 
 /**
  * Server action for 生成練習紙 (stage-1 slice 02; phase 4 issue 02 gives it
- * the kind): intersect the picked ids with the still-not-known rows, snapshot
- * them into a session of the chosen kind with pinyin-pro-filled pinyin. A
- * kind outside the two is refused before anything is read; the kind is then
- * fixed on the Sheet. No 生字詞 state is touched (RULE-3; marking is phase 3).
+ * the kind): intersect the picked ids with this user's still-not-known rows,
+ * snapshot them into a session of the chosen kind with pinyin-pro-filled
+ * pinyin. The session is read first and a kind outside the two is refused
+ * before anything is read from the database; the kind is then fixed on the
+ * Sheet. No 生字詞 state is touched (RULE-3; marking is phase 3).
  */
 export async function createPrintSession(
   input: { pickedIds: string[]; kind: string },
 ): Promise<CreateSessionResult> {
+  const user = await requireUser();
+  if (!user) return UNAUTHORIZED;
   if (!isSheetKind(input.kind)) {
     return { ok: false, reason: "invalid_kind" };
   }
@@ -36,7 +56,8 @@ export async function createPrintSession(
       grade: shengzi.grade,
       state: shengzi.state,
     })
-    .from(shengzi);
+    .from(shengzi)
+    .where(eq(shengzi.userId, user.id));
   const { items } = planSession(input.pickedIds, notKnown);
   if (items.length === 0) {
     return { ok: false, reason: "empty" };
@@ -45,7 +66,7 @@ export async function createPrintSession(
   const id = await db.transaction(async (tx) => {
     const [session] = await tx
       .insert(printSessions)
-      .values({ kind })
+      .values({ kind, userId: user.id })
       .returning({ id: printSessions.id });
     await tx.insert(printSessionItems).values(
       items.map((item) => ({
@@ -66,23 +87,40 @@ export async function createPrintSession(
  * Server action for correcting a block's pinyin on the preview (slice 04,
  * FR-5): the edit persists to the session item, so the printed sheet — and
  * any later re-print — uses the corrected value. Empty string is allowed: it
- * just prints blank.
+ * just prints blank. Only an item of this user's own Sheet is touched.
  */
 export async function updateSessionItemPinyin(input: {
   itemId: string;
   pinyin: string;
-}): Promise<{ ok: true }> {
-  await db
+}): Promise<{ ok: true } | Refused | NotFound> {
+  const user = await requireUser();
+  if (!user) return UNAUTHORIZED;
+  const ownSheets = db
+    .select({ id: printSessions.id })
+    .from(printSessions)
+    .where(eq(printSessions.userId, user.id));
+  const updated = await db
     .update(printSessionItems)
     .set({ pinyin: input.pinyin.trim() })
-    .where(eq(printSessionItems.id, input.itemId));
+    .where(
+      and(
+        eq(printSessionItems.id, input.itemId),
+        inArray(printSessionItems.sessionId, ownSheets),
+      ),
+    )
+    .returning({ id: printSessionItems.id });
+  if (updated.length === 0) {
+    return { ok: false, reason: "not_found" };
+  }
   revalidatePath("/print");
   return { ok: true };
 }
 
 export type UpdateHintResult =
   | { ok: true }
-  | { ok: false; reason: "hint_too_long" | "not_found" };
+  | Refused
+  | NotFound
+  | { ok: false; reason: "hint_too_long" };
 
 /**
  * Server action for the hint input on a recall Sheet's preview (phase 4
@@ -94,6 +132,8 @@ export async function updateShengziHint(input: {
   shengziId: string;
   hint: string;
 }): Promise<UpdateHintResult> {
+  const user = await requireUser();
+  if (!user) return UNAUTHORIZED;
   const result = validateHint(input.hint);
   if (!result.ok) {
     return result;
@@ -101,7 +141,7 @@ export async function updateShengziHint(input: {
   const updated = await db
     .update(shengzi)
     .set({ hint: result.hint, updatedAt: new Date() })
-    .where(eq(shengzi.id, input.shengziId))
+    .where(ownedRow(shengzi, input.shengziId, user.id))
     .returning({ id: shengzi.id });
   if (updated.length === 0) {
     return { ok: false, reason: "not_found" };
@@ -109,28 +149,42 @@ export async function updateShengziHint(input: {
   return { ok: true };
 }
 
-export type CompleteMarkingResult = {
-  ok: true;
-  notKnown: number;
-  known: number;
-};
+export type CompleteMarkingResult =
+  | {
+      ok: true;
+      notKnown: number;
+      known: number;
+    }
+  | Refused
+  | NotFound;
 
 /**
  * Server action for ✅ 完成批改 (slice 02): applyMarking partitions the
  * session's items, the 生字詞 states flip per RULE-3, and the session is
  * marked with a timestamp. Idempotent — re-running sets the same states.
+ * Another user's session is not found and nothing flips.
  */
 export async function completeMarking(input: {
   sessionId: string;
   tappedIds: string[];
 }): Promise<CompleteMarkingResult> {
+  const user = await requireUser();
+  if (!user) return UNAUTHORIZED;
+  const [session] = await db
+    .select({ id: printSessions.id })
+    .from(printSessions)
+    .where(ownedRow(printSessions, input.sessionId, user.id));
+  if (!session) {
+    return { ok: false, reason: "not_found" };
+  }
   const items = await db
     .select({ id: printSessionItems.id, text: printSessionItems.text })
     .from(printSessionItems)
     .where(eq(printSessionItems.sessionId, input.sessionId));
   const { notKnown, known } = applyMarking(items, input.tappedIds);
   // Session-item ids are unrelated to 生字詞 ids; the snapshot matches the
-  // ledger by its unique text (glossary), so partition texts, not ids.
+  // List by its text, unique within the user's rows (glossary), so partition
+  // texts, not ids.
   const notKnownTexts = items
     .filter((item) => notKnown.includes(item.id))
     .map((item) => item.text);
@@ -143,18 +197,18 @@ export async function completeMarking(input: {
       await tx
         .update(shengzi)
         .set({ state: "not_known", updatedAt: new Date() })
-        .where(inArray(shengzi.text, notKnownTexts));
+        .where(ownedTexts(user.id, notKnownTexts));
     }
     if (knownTexts.length > 0) {
       await tx
         .update(shengzi)
         .set({ state: "known", updatedAt: new Date() })
-        .where(inArray(shengzi.text, knownTexts));
+        .where(ownedTexts(user.id, knownTexts));
     }
     await tx
       .update(printSessions)
       .set({ status: "marked", markedAt: new Date() })
-      .where(eq(printSessions.id, input.sessionId));
+      .where(ownedRow(printSessions, input.sessionId, user.id));
   });
   revalidatePath("/marking");
   revalidatePath("/list");

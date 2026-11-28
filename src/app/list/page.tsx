@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { requirePageUser } from "@/features/auth/session";
 import { gradeLabel, stateLabel } from "@/features/list/constants";
 import {
   AddSingleDialog,
@@ -12,20 +13,29 @@ import { FILTER_GROUPS, filterHref, filterRows, resolveFilters } from "@/feature
 import { listShengzi } from "@/features/list/queries";
 import { groupByGrade } from "@/features/list/view";
 
+import { AppHeader } from "../_components/app-header";
+
+// A blocking route (Cache Components): nothing can show before the session is
+// known, so the page is rendered whole per request instead of streaming a
+// shell first.
+export const instant = false;
+
 /**
  * The List (字庫) — slice 05 filters + slice 06 row actions. Filtered-empty
  * renders the sections' 暫無生字詞 states; only a truly empty ledger shows
  * the 尚未錄入生字詞 card (EXPERIENCE.md State Patterns; review: the invented
- * no-match card was removed).
+ * no-match card was removed). A signed-out visitor is sent to /login first
+ * (phase 5 issue 03, FR-13).
  */
 export default async function ListPage({
   searchParams,
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
+  const user = await requirePageUser("/list");
   const params = await searchParams;
   const filters = resolveFilters(params);
-  const allRows = await listShengzi();
+  const allRows = await listShengzi(user.id);
   const rows = filterRows(allRows, filters);
   const sections = groupByGrade(rows);
   const formRow = (row: ShengziFormRow): ShengziFormRow => ({
@@ -42,17 +52,12 @@ export default async function ListPage({
 
   return (
     <div className="min-h-screen bg-[#f6f7fb]">
-      <header className="border-b border-[#e2e8f0] bg-white">
-        <div className="mx-auto flex max-w-4xl items-center justify-between px-6 py-4">
-          <h1 className="text-lg font-extrabold text-[#1e293b]">字庫</h1>
-          <div className="flex items-center gap-2">
-            <Link href="/marking" className="text-sm text-[#64748b] hover:text-[#1e293b]">✅ 批改</Link>
-            <Link href="/print" className="text-sm text-[#64748b] hover:text-[#1e293b]">🖨️ 列印</Link>
-            <PasteBatchDialog />
-            <AddSingleDialog />
-          </div>
-        </div>
-      </header>
+      <AppHeader title="字庫" email={user.email}>
+        <Link href="/marking" className="text-sm text-[#64748b] hover:text-[#1e293b]">✅ 批改</Link>
+        <Link href="/print" className="text-sm text-[#64748b] hover:text-[#1e293b]">🖨️ 列印</Link>
+        <PasteBatchDialog />
+        <AddSingleDialog />
+      </AppHeader>
       <main className="mx-auto max-w-4xl px-6 py-6">
         <div className="space-y-2">
           {FILTER_GROUPS.map((group) => (

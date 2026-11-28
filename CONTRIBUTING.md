@@ -50,6 +50,10 @@ uv --version                     # 0.11.16  (~/.local/bin/uv)
 npm run test && npm run typecheck && npm run lint
 npm run dev                      # the screen is /list
 
+# Dev seeds (each idempotent; seed:auth comes first, the others hang their
+# rows on the dev account it makes):
+npm run seed:auth && npm run seed:dev && npm run seed:sheet -- recall
+
 # Where BMad writes its output:
 uv run _bmad/scripts/resolve_config.py --project-root . --key core.output_folder
 #   {project-root}/docs
@@ -156,6 +160,15 @@ git worktree remove ../exam-champion-phase-<N> && git branch -d phase/<N>-<slug>
 
 ## 4. Current state (2026-11-27)
 
+- **Phase 5 built (2026-11-28).** Sign-in and ownership are merged on
+  `main`: `/login` (登入 and 註冊 in one card), a session on every screen and
+  action, one List per user, the 生字詞's text unique within a user. The
+  owner's first run is two steps: sign up with your email, then claim the
+  rows stage 1 left without a user —
+  `npm run claim:legacy -- you@example.com`. A 生字詞 whose text you already
+  have is not claimed and is named by the command; merge those by hand.
+  Found on the way and kept out of the phase: a stage-1 defect in marking
+  (`.scratch/bug-marking-after-text-edit/`).
 - **Phase 4 built (2026-11-27).** The recall kind of Sheet (默寫) is merged
   on `main`: the 練習種類 switch on the picker, a hint kept on the 生字詞
   and printed with every asked character hidden, three prompt flags on the
@@ -200,9 +213,10 @@ git worktree remove ../exam-champion-phase-<N> && git branch -d phase/<N>-<slug>
 
 | Module | Owns | Writes | Governed by |
 | --- | --- | --- | --- |
+| `src/features/auth/` | sign-in: the auth library's four tables (schema), the auth instance (email + password only; the record is the PRD's line), the session read (`requireUser`, and `requirePageUser` for pages), the browser client, the /login card and its pure form seams | writes only its own tables; sets no other domain's data | stage-2 PRD FR-12, RULE-5, RULE-6; UX spines `ux-users/` |
 | `src/features/list/` | the 生字詞 record: schema, queries, entry and hint validation/parse (pure seam), view/filters, dialogs and pills | the only write path to a 生字詞's text, 年級 and hint outside the Sheet preview (server actions: add single/batch, update, remove) | PRD FR-1 to FR-3, RULE-1 to RULE-3; stage-2 PRD FR-10; UX spines `ux-shengzi-list/`, `ux-recall-sheet/`; glossary |
 | `src/features/sheet/` | the Sheet: print-session schema (kind, status), the printed hint (`printedHint`, flags; pure seams), session planning, layout, pinyin, marking seam (`applyMarking`), picker, preview blocks and marking view | print sessions and items (create, pinyin, kind); a 生字詞's hint from the preview only; its state (marking, RULE-3) | PRD FR-4 to FR-7; stage-2 PRD FR-8 to FR-11, RULE-4; UX spines `ux-sheet-print/`, `ux-marking-loop/`, `ux-recall-sheet/` |
-| `src/app/` | route shells (`/list`, `/print`, `/print/[id]`, `/marking`, `/marking/[id]`, redirect, loading skeleton) and global layout | — | UX spines (DESIGN.md tokens); RULE-2 |
+| `src/app/` | route shells (`/login`, `/list`, `/print`, `/print/[id]`, `/marking`, `/marking/[id]`, redirect, loading skeleton), `api/auth/[...all]` (the library's one HTTP entry), `proxy.ts` (the cookie glance), the shared header and user corner, global layout | — | UX spines (DESIGN.md tokens); RULE-2 |
 
 The rules bind from the first line of code (they did: PRD RULE-1 to RULE-3
 are cited in the epic and the spec). The list domain owns the 生字詞 and its
@@ -288,11 +302,25 @@ rule.>
   the input is `print:hidden` and a `print-only` static text carries the
   computed hint (`.print-only` lives in `globals.css`).
 - **The dev overlay shows a red "1 Issue" on `/print` and `/marking`**
-  (2026-11-27): it is the stage-1 `uncached data during prerendering`
-  warning for a direct database read outside `<Suspense>` with
-  `cacheComponents` on — dev only, the pages render on request. `/list` is
-  spared because it awaits `searchParams`. It leaves when a page reads
-  request data, which the sign-in session read of stage 2 does.
+  (2026-11-27): it is the `uncached data during prerendering` warning for a
+  direct database read outside `<Suspense>` with `cacheComponents` on — dev
+  only, the pages render on request. Reading request data does not make it
+  leave (phase 5 tried: the session read did not). A screen that can show
+  nothing before it knows the session declares itself a blocking route,
+  `export const instant = false`, as the warning's own third way says; the
+  five signed-in screens do, and the warning is gone. A bonus: a forged or
+  expired cookie then gets a real 307 to `/login`, where `/list`, which
+  awaits `searchParams` first, answers 200 with the redirect inside the
+  stream.
+- **A server action called from a screen whose session is gone must not be
+  redirected by the proxy** (2026-11-27): the action fetch then receives a
+  page instead of an answer and the browser logs `An unexpected response
+  was received from the server` — the action never ran (nothing was
+  written) and the screen just sits there. The proxy lets requests that
+  carry the `Next-Action` header through; the action answers `unauthorized`
+  itself and the screen goes to /login through `goToSignIn`. The same
+  happens when an action calls `redirect()` itself: the answer is a page
+  the caller cannot read. Actions refuse; pages redirect.
 
 ## 7. AI agent collaboration rules
 

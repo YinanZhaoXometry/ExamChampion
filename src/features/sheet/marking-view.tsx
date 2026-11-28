@@ -4,7 +4,13 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 
+import { goToSignIn } from "@/features/auth/client";
+
+import { SAVE_FAILED } from "./constants";
+
 import { completeMarking } from "./actions";
+
+const NOT_FOUND = "找不到這份練習記錄，請回批改列表";
 
 export type MarkingItem = {
   id: string;
@@ -62,10 +68,15 @@ export function MarkingView({
           sessionId,
           tappedIds: [...tapped],
         });
+        if (!result.ok) {
+          if (result.reason === "unauthorized") goToSignIn();
+          else setError(NOT_FOUND);
+          return;
+        }
         setDone({ notKnown: result.notKnown, known: result.known });
         router.refresh();
       } catch {
-        setError("儲存失敗，請再試一次");
+        setError(SAVE_FAILED);
       }
     });
   }

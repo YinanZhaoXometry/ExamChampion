@@ -1,11 +1,18 @@
-import { desc, eq, sql } from "drizzle-orm";
+import { and, desc, eq, sql } from "drizzle-orm";
 
 import { db } from "@/db";
+import { ownedRow } from "@/db/owned";
 import { printSessionItems, printSessions } from "./schema";
 import { shengzi } from "@/features/list/schema";
 
-/** Sessions for /marking: newest first, with item count, kind and grade chips. */
-export function listSessions() {
+/*
+ * Every read here is inside one user's Sheets (stage-2 PRD FR-14, RULE-5):
+ * a Sheet without a user — one made before users existed and not yet
+ * claimed — is nobody's and is returned to nobody.
+ */
+
+/** This user's sessions for /marking: newest first, with item count, kind and grade chips. */
+export function listSessions(userId: string) {
   return db
     .select({
       id: printSessions.id,
@@ -20,6 +27,7 @@ export function listSessions() {
     })
     .from(printSessions)
     .leftJoin(printSessionItems, eq(printSessionItems.sessionId, printSessions.id))
+    .where(eq(printSessions.userId, userId))
     .groupBy(printSessions.id)
     .orderBy(desc(printSessions.createdAt));
 }
@@ -27,11 +35,13 @@ export function listSessions() {
 /**
  * The session's items in print order (the marking view's rows and the
  * preview's blocks), each with the 生字詞's current state and hint — joined
- * by the snapshot's unique text, so an already-marked session renders the
- * real badges, not stale ones, and a recall Sheet prints the hint as it is
- * now (phase 4). shengziId and hint are null when the 生字詞 is gone.
+ * by the snapshot's text inside the user's List, so an already-marked
+ * session renders the real badges, not stale ones, and a recall Sheet
+ * prints the hint as it is now (phase 4). The read is scoped by the user on
+ * the session itself: another user's session id returns nothing, whatever
+ * calls it. shengziId and hint are null when the 生字詞 is gone.
  */
-export function getSessionItems(sessionId: string) {
+export function getSessionItems(sessionId: string, userId: string) {
   return db
     .select({
       id: printSessionItems.id,
@@ -42,14 +52,27 @@ export function getSessionItems(sessionId: string) {
       hint: shengzi.hint,
     })
     .from(printSessionItems)
-    .leftJoin(shengzi, eq(shengzi.text, printSessionItems.text))
-    .where(eq(printSessionItems.sessionId, sessionId))
+    .innerJoin(
+      printSessions,
+      eq(printSessionItems.sessionId, printSessions.id),
+    )
+    .leftJoin(
+      shengzi,
+      and(eq(shengzi.text, printSessionItems.text), eq(shengzi.userId, userId)),
+    )
+    .where(
+      and(
+        eq(printSessionItems.sessionId, sessionId),
+        eq(printSessions.userId, userId),
+      ),
+    )
     .orderBy(sql`${printSessionItems.itemIndex}::int`);
 }
 
-export function getSession(sessionId: string) {
+/** The session when it is this user's; nothing for another user's id. */
+export function getSession(sessionId: string, userId: string) {
   return db
     .select()
     .from(printSessions)
-    .where(eq(printSessions.id, sessionId));
+    .where(ownedRow(printSessions, sessionId, userId));
 }

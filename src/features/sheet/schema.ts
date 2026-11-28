@@ -7,6 +7,7 @@ import {
   uuid,
 } from "drizzle-orm/pg-core";
 
+import { user } from "@/features/auth/schema";
 import { gradeEnum } from "@/features/list/schema";
 
 /**
@@ -35,6 +36,9 @@ export const printSessions = pgTable("print_sessions", {
     .notNull()
     .defaultNow(),
   markedAt: timestamp("marked_at", { withTimezone: true }),
+  // Who made the Sheet (stage-2 PRD FR-14, RULE-5). Nullable only until the
+  // stage-1 rows are claimed (phase 5 issue 05).
+  userId: text("user_id").references(() => user.id, { onDelete: "cascade" }),
 });
 
 export const printSessionItems = pgTable(

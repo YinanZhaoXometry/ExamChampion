@@ -21,27 +21,53 @@ exam-champion/
 ├── public/                   exists  Next.js static assets (scaffold defaults)
 ├── scripts/                  exists  seed-dev.ts (one hardcoded 生字詞), idempotent; seed-sheet.ts
 │                                     (a print session with two items: a copy Sheet by default,
-│                                     a recall Sheet with hinted 生字詞 under `-- recall`, idempotent)
-├── src/                      exists  The app (Phases 1-4). Layout mirrors math-champion
+│                                     a recall Sheet with hinted 生字詞 under `-- recall`, idempotent);
+│                                     seed-auth.ts (one throwaway sign-in account, idempotent);
+│                                     dev-user.ts (that account, which every seed hangs its rows on);
+│                                     claim-legacy.ts (the one-time claim: every row without a user
+│                                     becomes the named account's; same-text rows are skipped and
+│                                     named, to merge by hand)
+├── src/                      exists  The app (Phases 1-5). Layout mirrors math-champion
+│   ├── proxy.ts              exists  Next 16's middleware: a cookie-less visit to /list, /print or /marking
+│   │                             goes to /login?callbackURL=…; server actions pass through
 │   ├── app/                  exists  Route shells: layout (lang zh-Hant), page (redirect),
 │   │   │                             list/ (the 字庫 screen, loading skeleton), print/ (picker)
-│   │   │                             and print/[id] (preview: copy or recall blocks), marking/
+│   │   │                             and print/[id] (preview: copy or recall blocks), marking/ (list
+│   │   │                             and view), login/ (the sign-in and sign-up card),
+│   │   │                             api/auth/[...all]/route.ts (the auth library's one HTTP
+│   │   │                             entry; not a page)
+│   │   ├── _components/              The one header of the signed-in screens (AppHeader) and the
+│   │   │                             user corner (UserCorner: email, 登出); not routes
 │   │   └── globals.css               Tailwind import; Arial + system CJK body; light only
 │   ├── db/                   exists  index.ts: the single postgres.js + drizzle client;
-│   │   │                             schema.ts aggregates feature schemas;
+│   │   │                             schema.ts aggregates feature schemas; owned.ts:
+│   │   │                             ownedRow, one row narrowed to its user (RULE-5)
 │   │   └── migrations/               drizzle-kit output, committed (0000 table, 0001 enums,
-│   │                                 0002 print sessions, 0003 Sheet kind + 生字詞 hint)
-│   ├── env.ts                exists  The single zod-validated env entry (DATABASE_URL)
+│   │                                 0002 print sessions, 0003 Sheet kind + 生字詞 hint, 0004 the
+│   │                                 auth library's four tables, 0005 the user on 生字詞 and
+│   │                                 Sheets with the text unique per user)
+│   ├── env.ts                exists  The single zod-validated env entry (DATABASE_URL,
+│                                   BETTER_AUTH_SECRET, optional BETTER_AUTH_URL)
 │   └── features/
-│       ├── list/             exists  The 字庫 domain: schema (pg enums, unique text, hint),
-│       │                           queries, actions (server actions, only write path to a
+│       ├── list/             exists  The 字庫 domain: schema (pg enums, the text unique per
+│       │                           user, hint), queries (by user), actions (server actions,
+│       │                           the only write path to a
 │       │                           生字詞 and its hint outside the Sheet preview), entries (pure seam: 生字詞 + hint
 │       │                           validation), view (groupByGrade), filters, constants
 │       │                           (年級, states, hint cap), components (dialogs, pills)
+│       ├── auth/             exists  The sign-in domain (phase 5): schema (the auth library's user,
+│       │                           session, account, verification), index (the auth instance:
+│       │                           email + password only; name = email; no IP or user agent
+│       │                           stored), session (requireUser: the signed-in user or null;
+│       │                           requirePageUser: or a redirect to /login), client (the browser
+│       │                           auth client; goToSignIn for an action that refused), forms
+│       │                           (pure seams: the form
+│       │                           check, the error wording, the callback path), login-card
 │       └── sheet/            exists  The Sheet domain (phases 2-4): schema (print sessions
 │                                   with kind + items with pinyin snapshot, status enum),
 │                                   actions (create session, update item pinyin, update a
-│                                   生字詞's hint, completeMarking per RULE-3), hint
+│                                   生字詞's hint, completeMarking per RULE-3), queries and
+│                                   actions scoped to the signed-in user, hint
 │                                   (printedHint, needsHint, isFullyHidden, isNotAReading; pure seams),
 │                                   pinyin (pinyin-pro wrapper that drops a character it cannot read, planSession), layout
 │                                   (layoutSheet), marking (applyMarking), constants (kinds,

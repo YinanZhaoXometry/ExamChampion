@@ -2,10 +2,14 @@
 
 import { useState, useTransition } from "react";
 
-import { HINT_TOO_LONG_MESSAGE } from "@/features/list/constants";
+import { goToSignIn } from "@/features/auth/client";
+import {
+  HINT_TOO_LONG_MESSAGE,
+  SHENGZI_GONE_MESSAGE,
+} from "@/features/list/constants";
 
 import { updateSessionItemPinyin, updateShengziHint } from "./actions";
-import { PROMPT_FLAGS, kindLabel, type SheetKind } from "./constants";
+import { PROMPT_FLAGS, SAVE_FAILED, kindLabel, type SheetKind } from "./constants";
 import { isFullyHidden, isNotAReading, needsHint, printedHint } from "./hint";
 
 // The prompt flags' looks (ux-recall-sheet prompt-flag, prompt-flag-blocked):
@@ -13,8 +17,6 @@ import { isFullyHidden, isNotAReading, needsHint, printedHint } from "./hint";
 const FLAG_ATTENTION = "bg-[#fef3c7] text-[#92400e]";
 const FLAG_BLOCKED = "bg-[#fef2f2] text-[#b91c1c]";
 
-const SAVE_FAILED = "儲存失敗，請再試一次";
-const SHENGZI_GONE = "找不到這個生字詞，請回字庫看看";
 
 /**
  * 種類 chip (phase 4 issue 02; ux-recall-sheet chip-kind): read-only, 抄寫 or
@@ -104,7 +106,12 @@ export function RecallBlock({
     shengziId === null
       ? Promise.resolve({ ok: false as const, reason: "not_found" as const })
       : updateShengziHint({ shengziId, hint: value }),
-    (reason) => (reason === "hint_too_long" ? HINT_TOO_LONG_MESSAGE : SHENGZI_GONE),
+    (reason) =>
+      reason === "hint_too_long"
+        ? HINT_TOO_LONG_MESSAGE
+        : reason === "not_found"
+          ? SHENGZI_GONE_MESSAGE
+          : SAVE_FAILED,
   );
 
   const printedPinyin = printedHint(pinyin.value, askedTexts);
@@ -232,6 +239,8 @@ function useSavedLine<R>(
         const result = await save(value);
         if (result.ok) {
           setSavedValue(value);
+        } else if (result.reason === "unauthorized") {
+          goToSignIn();
         } else {
           setError(messageFor(result.reason));
         }

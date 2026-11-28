@@ -12,9 +12,12 @@
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
     "seed:dev": "tsx --env-file=.env.local scripts/seed-dev.ts",
-    "seed:sheet": "tsx --env-file=.env.local scripts/seed-sheet.ts"
+    "seed:sheet": "tsx --env-file=.env.local scripts/seed-sheet.ts",
+    "seed:auth": "tsx --env-file=.env.local scripts/seed-auth.ts",
+    "claim:legacy": "tsx --env-file=.env.local scripts/claim-legacy.ts"
   },
   "dependencies": {
+    "better-auth": "1.7.27",
     "drizzle-orm": "^0.45.4",
     "next": "16.4.6",
     "pinyin-pro": "^3.29.5",

@@ -1,0 +1,193 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import { useRef, useState } from "react";
+
+import { authClient } from "./client";
+import {
+  AUTH_MESSAGES,
+  HOME_PATH,
+  describeAuthError,
+  validateAuthForm,
+  type AuthMode,
+} from "./forms";
+
+const TITLE: Record<AuthMode, string> = { signin: "登入", signup: "註冊" };
+const SUBMIT: Record<AuthMode, string> = { signin: "登入", signup: "註冊並登入" };
+const PENDING: Record<AuthMode, string> = { signin: "登入中…", signup: "註冊中…" };
+const SWITCH_TO: Record<AuthMode, string> = {
+  signin: "沒有帳號？註冊",
+  signup: "已有帳號？登入",
+};
+
+type Field = "email" | "password";
+type Shown = { field: Field | null; message: string };
+
+const INPUT_CLASS =
+  "w-full rounded-lg border border-[#e2e8f0] bg-white px-3 py-2 text-sm text-[#1e293b] focus:border-[#4f46e5] focus:outline-none";
+
+/**
+ * The /login card (phase 5 issue 02; ux-users Auth card): one form that is
+ * 登入 or 註冊. Nothing is sent until the form's own checks pass; the
+ * library's refusals are put into plain words; success lands on the page
+ * asked for. The mode is kept in the URL without a navigation, so a refresh
+ * keeps it and the typed email survives the switch.
+ */
+export function LoginCard({
+  mode: initialMode,
+  callbackURL,
+}: {
+  mode: AuthMode;
+  /** Already made safe by the page: a path inside the app. */
+  callbackURL: string;
+}) {
+  const router = useRouter();
+  const [mode, setMode] = useState<AuthMode>(initialMode);
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [pending, setPending] = useState(false);
+  const [shown, setShown] = useState<Shown | null>(null);
+  const emailRef = useRef<HTMLInputElement>(null);
+  const passwordRef = useRef<HTMLInputElement>(null);
+
+  function switchMode() {
+    const next: AuthMode = mode === "signin" ? "signup" : "signin";
+    setMode(next);
+    setShown(null);
+    const url = new URL("/login", window.location.origin);
+    url.searchParams.set("mode", next);
+    if (callbackURL !== HOME_PATH) {
+      url.searchParams.set("callbackURL", callbackURL);
+    }
+    window.history.replaceState(null, "", url.pathname + url.search);
+  }
+
+  async function submit() {
+    const checked = validateAuthForm({ mode, email, password });
+    if (!checked.ok) {
+      setShown(checked);
+      (checked.field === "email" ? emailRef : passwordRef).current?.focus();
+      return;
+    }
+    setShown(null);
+    setPending(true);
+    try {
+      const address = email.trim();
+      const result =
+        mode === "signin"
+          ? await authClient.signIn.email({ email: address, password })
+          : await authClient.signUp.email({
+              email: address,
+              password,
+              // The app asks for no name: the library's is the email, set
+              // again on the server, so nothing else is ever stored.
+              name: address,
+            });
+      if (result.error) {
+        setShown({ field: null, message: describeAuthError(result.error) });
+        if (result.error.status === 401) {
+          // Wrong pair: the email stays, the password does not.
+          setPassword("");
+          passwordRef.current?.focus();
+        }
+        return;
+      }
+      // The library's cookie is set; let the server components see it, then go.
+      router.refresh();
+      router.push(callbackURL);
+    } catch {
+      setShown({ field: null, message: AUTH_MESSAGES.failed });
+    } finally {
+      setPending(false);
+    }
+  }
+
+  const fieldError = (field: Field) =>
+    shown?.field === field ? shown.message : undefined;
+  const formError = shown?.field === null ? shown.message : null;
+
+  return (
+    <div className="w-full max-w-sm rounded-2xl border border-[#e2e8f0] bg-white p-8 shadow-sm">
+      <h1 className="text-center text-xl font-extrabold text-[#1e293b]">{TITLE[mode]}</h1>
+      <form
+        className="mt-6 space-y-4"
+        noValidate
+        onSubmit={(event) => {
+          event.preventDefault();
+          void submit();
+        }}
+      >
+        <label className="block">
+          <span className="mb-1 block text-xs font-bold text-[#475569]">電郵</span>
+          <input
+            ref={emailRef}
+            type="email"
+            autoComplete="email"
+            value={email}
+            onChange={(event) => {
+              setEmail(event.target.value);
+              setShown(null);
+            }}
+            aria-invalid={fieldError("email") !== undefined}
+            aria-describedby={fieldError("email") ? "login-email-error" : undefined}
+            className={INPUT_CLASS}
+          />
+          {fieldError("email") && (
+            <span id="login-email-error" className="mt-1 block text-xs font-semibold text-[#b91c1c]">
+              {fieldError("email")}
+            </span>
+          )}
+        </label>
+        <label className="block">
+          <span className="mb-1 block text-xs font-bold text-[#475569]">密碼</span>
+          <input
+            ref={passwordRef}
+            type="password"
+            autoComplete={mode === "signin" ? "current-password" : "new-password"}
+            value={password}
+            onChange={(event) => {
+              setPassword(event.target.value);
+              setShown(null);
+            }}
+            aria-invalid={fieldError("password") !== undefined}
+            aria-describedby={
+              [mode === "signup" ? "login-password-hint" : "", fieldError("password") ? "login-password-error" : ""]
+                .filter(Boolean)
+                .join(" ") || undefined
+            }
+            className={INPUT_CLASS}
+          />
+          {mode === "signup" && (
+            <span id="login-password-hint" className="mt-1 block text-xs text-[#94a3b8]">
+              {AUTH_MESSAGES.passwordTooShort}
+            </span>
+          )}
+          {fieldError("password") && (
+            <span id="login-password-error" className="mt-1 block text-xs font-semibold text-[#b91c1c]">
+              {fieldError("password")}
+            </span>
+          )}
+        </label>
+        <p aria-live="polite" className="min-h-5 text-xs font-semibold text-[#b91c1c]">
+          {formError}
+        </p>
+        <button
+          type="submit"
+          disabled={pending}
+          className="w-full rounded-xl bg-[#4f46e5] px-4 py-2.5 text-sm font-bold text-white hover:bg-[#4338ca] disabled:opacity-50"
+        >
+          {pending ? PENDING[mode] : SUBMIT[mode]}
+        </button>
+        <p className="text-center text-xs text-[#64748b]">
+          <button
+            type="button"
+            onClick={switchMode}
+            className="font-semibold text-[#4f46e5] hover:underline"
+          >
+            {SWITCH_TO[mode]}
+          </button>
+        </p>
+      </form>
+    </div>
+  );
+}

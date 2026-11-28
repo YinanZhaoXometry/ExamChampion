@@ -7,6 +7,8 @@ import {
   uuid,
 } from "drizzle-orm/pg-core";
 
+import { user } from "@/features/auth/schema";
+
 import { GRADE_CODES, STATES, type GradeCode } from "./constants";
 
 /**
@@ -26,16 +28,22 @@ export const stateEnum = pgEnum(
 /**
  * 生字詞 (glossary: docs/GLOSSARY.md): one character or word the child is
  * learning; unique by its trimmed text alone across the whole List, whatever
- * the 年級 (grilling decision 2026-11-27). States follow RULE-3: creation
- * defaults to not_known; only marking (epic-marking-loop) changes state after
- * creation. Uniqueness note: the index covers the raw column because every
- * write path trims first (spec Implementation Decisions; direct SQL is out of
- * the contract).
+ * the 年級 (grilling decision 2026-11-27), and unique by its text within one
+ * user's List (stage-2 PRD FR-14, RULE-5): two users may each have 聰明.
+ * States follow RULE-3: creation defaults to not_known; only marking changes
+ * state after creation. Uniqueness note: the index covers the raw columns
+ * because every write path trims first (spec Implementation Decisions;
+ * direct SQL is out of the contract).
+ *
+ * user_id is nullable only until the owner's one-time claim has given the
+ * stage-1 rows a user (phase 5 issue 05); the application treats a row
+ * without a user as nobody's — invisible and unchangeable.
  */
 export const shengzi = pgTable(
   "shengzi",
   {
     id: uuid("id").primaryKey().defaultRandom(),
+    userId: text("user_id").references(() => user.id, { onDelete: "cascade" }),
     text: text("text").notNull(),
     grade: gradeEnum("grade").notNull(),
     state: stateEnum("state").notNull().default("not_known"),
@@ -50,5 +58,5 @@ export const shengzi = pgTable(
       .notNull()
       .defaultNow(),
   },
-  (t) => [uniqueIndex("shengzi_text_unique").on(t.text)],
+  (t) => [uniqueIndex("shengzi_user_text_unique").on(t.userId, t.text)],
 );

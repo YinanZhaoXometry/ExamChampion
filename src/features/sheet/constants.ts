@@ -25,6 +25,9 @@ export function kindLabel(kind: SheetKind): string {
   return KINDS.find((k) => k.code === kind)?.label ?? kind;
 }
 
+/** What a save that failed says, in the sheet domain's screens. */
+export const SAVE_FAILED = "儲存失敗，請再試一次";
+
 /** The three prompt flags of a 默寫 block (phase 4 issues 04 and 05; ux-recall-sheet). */
 export const PROMPT_FLAGS = {
   noReading: "未有拼音，請加提示",
