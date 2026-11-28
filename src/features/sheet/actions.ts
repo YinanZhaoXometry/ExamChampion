@@ -13,6 +13,14 @@ import { applyMarking } from "./marking";
 import { shengzi } from "@/features/list/schema";
 import { validateHint } from "@/features/list/entries";
 
+/**
+ * This user's 生字詞 whose text is among the given: the marking flip reaches
+ * only its own List (RULE-5).
+ */
+function ownedTexts(userId: string, texts: string[]) {
+  return and(eq(shengzi.userId, userId), inArray(shengzi.text, texts));
+}
+
 /** The id named is not a Sheet or a 生字詞 of the signed-in user: nothing was changed. */
 export type NotFound = { ok: false; reason: "not_found" };
 
@@ -192,13 +200,13 @@ export async function completeMarking(input: {
       await tx
         .update(shengzi)
         .set({ state: "not_known", updatedAt: new Date() })
-        .where(and(eq(shengzi.userId, user.id), inArray(shengzi.text, notKnownTexts)));
+        .where(ownedTexts(user.id, notKnownTexts));
     }
     if (knownTexts.length > 0) {
       await tx
         .update(shengzi)
         .set({ state: "known", updatedAt: new Date() })
-        .where(and(eq(shengzi.userId, user.id), inArray(shengzi.text, knownTexts)));
+        .where(ownedTexts(user.id, knownTexts));
     }
     await tx
       .update(printSessions)

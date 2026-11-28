@@ -16,11 +16,11 @@ and
 | 03 | guard-and-corner | Every screen and action reads the session first; the signed-out redirect with a safe callback; the shared header with the email and 登出 | 01 | ✅ done | no |
 | 04 | ownership | A user on every 生字詞 and Sheet; every read and write scoped; the text unique within a user; another user's id reads as not found | 03 | ✅ done | no |
 | 05 | legacy-claim | The one-time command that gives the owner-less rows to the owner's account | 04 | ✅ done | no |
-| 06 | refactor-sweep | Cleanup only, waits on 01–05 | 01–05 | ⬜ todo | no |
+| 06 | refactor-sweep | Cleanup only, waits on 01–05 | 01–05 | ✅ done | no |
 
 ## Status overview
 
-Issues 01 to 05 are done (verified over HTTP, in headless Chrome and against the dev database); 06, the refactor sweep, is open. Built on `main` after phase 4 merged. The slices run in order: 01 is the tracer bullet (library, tables, route, a session read), 02 and 03 each add one path through it, 04 and 05 carry the data.
+All six issues are done (verified over HTTP, in headless Chrome and against the dev database); the code review runs before the merge to `main`. Built on `main` after phase 4 merged. The slices ran in order: 01 was the tracer bullet (library, tables, route, a session read), 02 and 03 each added one path through it, 04 and 05 carried the data, 06 cleaned up.
 same schema, queries and actions. The slices run in order: 01 is the tracer
 bullet (library, tables, route, a session read), 02 and 03 each add one path
 through it, 04 and 05 carry the data.

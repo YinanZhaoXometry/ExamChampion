@@ -8,9 +8,12 @@ Spec: [spec.md](../spec.md) · IDs: — (build-quality pass; behavior frozen to 
 
 **Status:** ready-for-agent
 
-- [ ] all tests still green and typecheck and lint clean; no behavior change (the Done-when checks of 01–05 still hold)
-- [ ] the session read is one function, called first in every page and action; an ownership filter is one helper, not a hand-written `and(...)` in each query
-- [ ] the sign-in, sign-up and sign-out strings are each defined once
-- [ ] no unused import or dead branch remains in the files this phase touched
+- [x] all tests still green and typecheck and lint clean; no behavior change (the Done-when checks of 01–05 still hold)
+- [x] the session read is one function, called first in every page and action; an ownership filter is one helper, not a hand-written `and(...)` in each query
+- [x] the sign-in, sign-up and sign-out strings are each defined once
+- [x] no unused import or dead branch remains in the files this phase touched
 
 ## Comments
+
+
+- 2026-11-28, done by the agent session. The session read was already one function (`requireUser`); the ownership filter was already one helper (`ownedRow`) — the sweep added `ownedTexts` beside it for the twice-written user-and-text filter in marking. The sign-in, sign-up and sign-out strings were already one set (`AUTH_MESSAGES`); the marking view's two inline lines were named. Lint is clean with no warning. No behavior change: the issue-02 and issue-03 browser scenarios read the same after the sweep. The issue-03 rerun first failed on the stage-1 Sheet, which the claim-test restore had left without a user — the page rendered its not-found state and the probe waited in vain; against the dev account's own Sheet everything passed. That is issue 04's behavior working, not a defect.

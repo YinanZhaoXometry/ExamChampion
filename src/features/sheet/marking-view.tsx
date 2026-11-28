@@ -8,6 +8,9 @@ import { goToSignIn } from "@/features/auth/client";
 
 import { completeMarking } from "./actions";
 
+const NOT_FOUND = "找不到這份練習記錄，請回批改列表";
+const SAVE_FAILED = "儲存失敗，請再試一次";
+
 export type MarkingItem = {
   id: string;
   text: string;
@@ -66,13 +69,13 @@ export function MarkingView({
         });
         if (!result.ok) {
           if (result.reason === "unauthorized") goToSignIn();
-          else setError("找不到這份練習記錄，請回批改列表");
+          else setError(NOT_FOUND);
           return;
         }
         setDone({ notKnown: result.notKnown, known: result.known });
         router.refresh();
       } catch {
-        setError("儲存失敗，請再試一次");
+        setError(SAVE_FAILED);
       }
     });
   }
