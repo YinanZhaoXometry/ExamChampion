@@ -23,7 +23,10 @@ exam-champion/
 │                                     (a print session with two items: a copy Sheet by default,
 │                                     a recall Sheet with hinted 生字詞 under `-- recall`, idempotent);
 │                                     seed-auth.ts (one throwaway sign-in account, idempotent);
-│                                     dev-user.ts (that account, which every seed hangs its rows on)
+│                                     dev-user.ts (that account, which every seed hangs its rows on);
+│                                     claim-legacy.ts (the one-time claim: every row without a user
+│                                     becomes the named account's; same-text rows are skipped and
+│                                     named, to merge by hand)
 ├── src/                      exists  The app (Phases 1-5). Layout mirrors math-champion
 │   ├── proxy.ts              exists  Next 16's middleware: a cookie-less visit to /list, /print or /marking
 │   │                             goes to /login?callbackURL=…; server actions pass through

@@ -50,6 +50,10 @@ uv --version                     # 0.11.16  (~/.local/bin/uv)
 npm run test && npm run typecheck && npm run lint
 npm run dev                      # the screen is /list
 
+# Dev seeds (each idempotent; seed:auth comes first, the others hang their
+# rows on the dev account it makes):
+npm run seed:auth && npm run seed:dev && npm run seed:sheet -- recall
+
 # Where BMad writes its output:
 uv run _bmad/scripts/resolve_config.py --project-root . --key core.output_folder
 #   {project-root}/docs
@@ -156,6 +160,15 @@ git worktree remove ../exam-champion-phase-<N> && git branch -d phase/<N>-<slug>
 
 ## 4. Current state (2026-11-27)
 
+- **Phase 5 built (2026-11-28).** Sign-in and ownership are merged on
+  `main`: `/login` (登入 and 註冊 in one card), a session on every screen and
+  action, one List per user, the 生字詞's text unique within a user. The
+  owner's first run is two steps: sign up with your email, then claim the
+  rows stage 1 left without a user —
+  `npm run claim:legacy -- you@example.com`. A 生字詞 whose text you already
+  have is not claimed and is named by the command; merge those by hand.
+  Found on the way and kept out of the phase: a stage-1 defect in marking
+  (`.scratch/bug-marking-after-text-edit/`).
 - **Phase 4 built (2026-11-27).** The recall kind of Sheet (默寫) is merged
   on `main`: the 練習種類 switch on the picker, a hint kept on the 生字詞
   and printed with every asked character hidden, three prompt flags on the
