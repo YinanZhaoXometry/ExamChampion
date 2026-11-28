@@ -117,9 +117,10 @@ exam-champion/
 │   ├── phase-4-recall-sheet/ done    Phase 4 (stage 2, epic 1, the recall Sheet): spec, epic.md (5
 │   │                                 slices: tracer, kind-picker, hint-edit, prompt-flags, sweep),
 │   │   └── epic-1-recall-sheet/      issues/01…05-*.md, all done and merged 2026-11-27
-│   ├── phase-5-users/        open    Phase 5 (stage 2, epic 2, sign-in and ownership): spec, epic.md (6
+│   ├── phase-5-users/        done    Phase 5 (stage 2, epic 2, sign-in and ownership): spec, epic.md (6
 │   │                                 slices: auth-tracer, login-page, guard-and-corner, ownership,
-│   │   └── epic-1-users/             legacy-claim, sweep), issues/01…06-*.md; each phase folder
+│   │   └── epic-1-users/             legacy-claim, sweep), issues/01…06-*.md, all done and merged
+│   │                                 2026-11-28; each phase folder
 │   │                                 holds epic-<M>-<slug>/ with spec.md, epic.md and issues/
 ├── bug-marking-after-text-edit/  needs-triage  A standalone bug outside every Epic: marking misses a
 │                                     生字詞 whose text was edited after it was printed (bug.md);

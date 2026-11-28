@@ -6,6 +6,7 @@ covers: ["R5", "R6", "R7", "R8"]
 sources: []
 companions: ["docs/initiative-exam-champion-stage-2/tickets/epic-users/ux-users/DESIGN.md", "docs/initiative-exam-champion-stage-2/tickets/epic-users/ux-users/EXPERIENCE.md", "docs/initiative-exam-champion-stage-1/tickets/epic-shengzi-list/ux-shengzi-list/EXPERIENCE.md"]
 after: ["epic-recall-sheet"]
+status: in-progress
 risk: high
 refined: true
 ---
