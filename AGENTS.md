@@ -45,7 +45,7 @@ Phase 4 (the recall kind of Sheet, 默寫) is built and merged on `main` as of
 2026-11-27: 練習種類 on the picker, a hint kept on the 生字詞, three prompt
 flags. Phase 5 (sign-in: one user per List) is built and merged on `main` as
 of 2026-11-28: `/login`, a session on every screen and action, one List per
-user, `npm run claim:legacy -- <email>` for the owner's first run.
+user, `pnpm claim:legacy <email>` for the owner's first run.
 
 Application code exists since Phase 1 (2026-11-27): see Commands below for
 the stack and scripts, and docs/project-structure.md for the layout. The env
@@ -72,32 +72,36 @@ commit that adds or moves a directory.
 ## Commands
 
 Application commands (from `package.json`; install first with
-`/opt/homebrew/bin/npm install`):
+`/opt/homebrew/bin/pnpm install`; the package manager is pinned by
+`packageManager` in `package.json`):
 
-    npm run dev          # dev server; the screen is /list. Open it as http://localhost:<port>:
-                         # opened as 127.0.0.1 the pages never hydrate (CONTRIBUTING §6)
-    npm run test         # vitest unit tests (each domain's pure seams)
-    npm run typecheck    # tsc --noEmit
-    npm run lint         # eslint
-    npm run db:generate  # drizzle-kit: generate migrations from src/db/schema.ts
-    npm run db:migrate   # drizzle-kit: apply migrations (needs .env.local)
-    npm run seed:dev     # dev seed: one hardcoded 生字詞, idempotent
-    npm run seed:sheet   # dev seed: one copy Sheet with two items; add `-- recall` for a 默寫 Sheet
-    npm run seed:auth   # dev seed: one throwaway sign-in account, idempotent (needs BETTER_AUTH_SECRET)
+    pnpm dev             # dev server (port 3000); the screen is /list. Open it as http://localhost:<port>:
+                         # opened as 127.0.0.1 the pages never hydrate (CONTRIBUTING §6).
+                         # Custom port: `pnpm dev -p 3006` or `PORT=3006 pnpm dev`.
+    pnpm test            # vitest unit tests (each domain's pure seams)
+    pnpm typecheck       # tsc --noEmit
+    pnpm lint            # eslint
+    pnpm db:generate     # drizzle-kit: generate migrations from src/db/schema.ts
+    pnpm db:migrate      # drizzle-kit: apply migrations (needs .env.local)
+    pnpm seed:dev        # dev seed: one hardcoded 生字詞, idempotent
+    pnpm seed:sheet recall  # dev seed: one copy Sheet with two items; with `recall`, a 默寫 Sheet
+    pnpm seed:auth       # dev seed: one throwaway sign-in user, idempotent (needs BETTER_AUTH_SECRET)
+    pnpm claim:legacy <email>  # one-time claim: the rows without a user become <email>'s (the owner's first run)
 
     git worktree add ../exam-champion-phase-<N> -b phase/<N>-<slug>    # Phase worktree
     git worktree add ../exam-champion-fix-<slug> -b fix/<slug>         # bugfix worktree
     git worktree remove ../exam-champion-phase-<N> && git branch -d phase/<N>-<slug>   # after merge to main
 
     uv run _bmad/scripts/resolve_config.py --project-root . --key core.output_folder   # where BMad writes
-    /opt/homebrew/bin/npx skills list      # project skills and their sources
+    pnpm dlx skills list      # project skills and their sources
 
 ## Hard rules
 
 The symptom and root cause behind each rule:
 [CONTRIBUTING.md](CONTRIBUTING.md), section 6.
 
-- **Node tools by absolute path in agent sessions**: `/opt/homebrew/bin/{node,npm,npx}`. Bare `node`, `npm`, and `npx` fail.
+- **Node tools by absolute path in agent sessions**: `/opt/homebrew/bin/{node,npm,npx}`. Bare `node`, `npm`, and `npx` fail. Bare `pnpm` works (a standalone 10.9.0 at `~/Library/pnpm`), but this repo pins `pnpm@10.14.0` (`packageManager` in `package.json`) — call `/opt/homebrew/bin/pnpm` in agent sessions.
+- **pnpm does not strip `--`**: `pnpm seed:sheet -- recall` receives `--` as its first argument and runs the copy seed. Write arguments directly after the script name: `pnpm seed:sheet recall`.
 - **Anything under `_bmad/` runs with `uv run`**, never bare `python3`: the scripts need Python 3.11+ and `python3` here is 3.9.
 - **Never `_bmad-output/`.** BMad writes to `docs/` (`core.output_folder` in `_bmad/config.toml`).
 - **Commit on `main` before the first worktree.** With no commits, `git worktree add -b` creates an orphan branch.

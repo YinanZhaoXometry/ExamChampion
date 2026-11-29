@@ -16,8 +16,9 @@ exam-champion/
 ├── drizzle.config.ts         exists  drizzle-kit: schema src/db/schema.ts → src/db/migrations
 ├── eslint.config.mjs         exists  eslint with eslint-config-next
 ├── next.config.ts            exists  Next.js config (scaffold default)
-├── package.json              exists  Scripts: dev, build, lint, typecheck, test, db:generate,
-│                                     db:migrate, seed:dev
+├── package.json              exists  pnpm (pinned by packageManager); scripts: dev, build, lint,
+│                                     typecheck, test, db:generate, db:migrate, seed:dev, seed:sheet,
+│                                     seed:auth, claim:legacy
 ├── public/                   exists  Next.js static assets (scaffold defaults)
 ├── scripts/                  exists  seed-dev.ts (one hardcoded 生字詞), idempotent; seed-sheet.ts
 │                                     (a print session with two items: a copy Sheet by default,
