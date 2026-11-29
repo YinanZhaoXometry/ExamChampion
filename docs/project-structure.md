@@ -46,7 +46,8 @@ exam-champion/
 │   │   └── migrations/               drizzle-kit output, committed (0000 table, 0001 enums,
 │   │                                 0002 print sessions, 0003 Sheet kind + 生字詞 hint, 0004 the
 │   │                                 auth library's four tables, 0005 the user on 生字詞 and
-│   │                                 Sheets with the text unique per user)
+│   │                                 Sheets with the text unique per user, 0006 the 生字詞 id on
+│   │                                 Sheet items with its one-time backfill)
 │   ├── env.ts                exists  The single zod-validated env entry (DATABASE_URL,
 │                                   BETTER_AUTH_SECRET, optional BETTER_AUTH_URL)
 │   └── features/
