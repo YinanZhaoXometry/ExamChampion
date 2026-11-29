@@ -36,39 +36,42 @@ Per-area vocabulary and decision records:
 ## 2. Environment setup
 
 Nothing needs installing to read or edit the planning docs. The app itself
-(Phase 1 onward) needs `/opt/homebrew/bin/npm install` once after cloning or
-merging app code, and a `.env.local` with `DATABASE_URL` (template:
-`.env.example`; AGENTS.md §State truth). These are the versions verified on
-this machine on 2026-11-24:
+(Phase 1 onward) needs `/opt/homebrew/bin/pnpm install` once after cloning or
+merging app code, and a `.env.local` with `DATABASE_URL` and
+`BETTER_AUTH_SECRET` (template: `.env.example`; AGENTS.md §State truth). The
+package manager is pnpm, pinned by `packageManager` in `package.json`;
+`pnpm import` converted the npm lockfile when this repo moved over
+(2026-11-29). These are the versions verified on this machine:
 
 ```bash
 git --version                    # 2.45.0
 uv --version                     # 0.11.16  (~/.local/bin/uv)
-/opt/homebrew/bin/npx --version  # 11.3.0 (npm; Node 24.1.0)
+/opt/homebrew/bin/pnpm --version # 10.14.0 (a standalone 10.9.0 also sits at ~/Library/pnpm; bare `pnpm` works)
 
-# App checks (from package.json; agent sessions: absolute npm path):
-npm run test && npm run typecheck && npm run lint
-npm run dev                      # the screen is /list
+# App checks (from package.json; agent sessions: /opt/homebrew/bin/pnpm):
+pnpm test && pnpm typecheck && pnpm lint
+pnpm dev                         # the screen is /list (port 3000)
 
 # Dev seeds (each idempotent; seed:auth comes first, the others hang their
-# rows on the dev account it makes):
-npm run seed:auth && npm run seed:dev && npm run seed:sheet -- recall
+# rows on the dev user it makes; pnpm takes script arguments without `--`):
+pnpm seed:auth && pnpm seed:dev && pnpm seed:sheet recall
 
 # Where BMad writes its output:
 uv run _bmad/scripts/resolve_config.py --project-root . --key core.output_folder
 #   {project-root}/docs
 
 # Project skills and where each came from:
-/opt/homebrew/bin/npx skills list
+pnpm dlx skills list
 ```
 
-The commands that installed the project skills on 2026-11-24. Each skill is
-recorded in [skills-lock.json](skills-lock.json):
+The commands that install the project skills (run on 2026-11-24 via npx;
+pnpm form since the repo moved to pnpm). Each skill is recorded in
+[skills-lock.json](skills-lock.json):
 
 ```bash
-/opt/homebrew/bin/npx skills add bmad-code-org/BMAD-METHOD/skills/core-tools --skill '*' -y
-/opt/homebrew/bin/npx skills add bmad-code-org/BMAD-METHOD/skills/method --skill '*' -y
-/opt/homebrew/bin/npx skills@latest add mattpocock/skills -y
+pnpm dlx skills add bmad-code-org/BMAD-METHOD/skills/core-tools --skill '*' -y
+pnpm dlx skills add bmad-code-org/BMAD-METHOD/skills/method --skill '*' -y
+pnpm dlx skills@latest add mattpocock/skills -y
 ```
 
 Then run `bmad setup` through the `bmad` skill, and check
@@ -77,7 +80,7 @@ Then run `bmad setup` through the `bmad` skill, and check
 Critical warnings:
 
 - **Always `uv run` for anything under `_bmad/`.** Bare `python3` here is 3.9.5 and the scripts stop with `Python 3.11+ is required`.
-- **In agent sessions, call `/opt/homebrew/bin/{node,npm,npx}` by absolute path.** Bare `node`, `npm`, and `npx` fail with `command not found: _nvm_lazy_load`.
+- **In agent sessions, call `/opt/homebrew/bin/{node,npm,npx}` by absolute path.** Bare `node`, `npm`, and `npx` fail with `command not found: _nvm_lazy_load`. Bare `pnpm` works (a standalone 10.9.0 at `~/Library/pnpm`), but the repo pins `pnpm@10.14.0` — prefer `/opt/homebrew/bin/pnpm`.
 - **Commit on `main` before the first worktree.** With no commits, `git worktree add … -b` creates an orphan branch.
 - **`_bmad-output/` must not come back.** BMad's default output folder is `{project-root}/_bmad-output`; this repo points it at `{project-root}/docs` in `_bmad/config.toml`.
 - **Critical warnings:** env files stay out of git (`! .env.example` is the
@@ -165,7 +168,7 @@ git worktree remove ../exam-champion-phase-<N> && git branch -d phase/<N>-<slug>
   action, one List per user, the 生字詞's text unique within a user. The
   owner's first run is two steps: sign up with your email, then claim the
   rows stage 1 left without a user —
-  `npm run claim:legacy -- you@example.com`. A 生字詞 whose text you already
+  `pnpm claim:legacy you@example.com`. A 生字詞 whose text you already
   have is not claimed and is named by the command; merge those by hand.
   Found on the way and kept out of the phase: a stage-1 defect in marking
   (`.scratch/bug-marking-after-text-edit/`).
@@ -237,6 +240,12 @@ rule.>
   function wins over `PATH`, so prepending the Homebrew directory does not
   help. In agent sessions call `/opt/homebrew/bin/{node,npm,npx}` by absolute
   path.
+- **`pnpm run <script> -- args` hands `--` to the script** (2026-11-29): npm
+  strips the first `--` before forwarding; pnpm does not —
+  `pnpm seed:sheet -- recall` received `--` as its first argument and ran the
+  copy seed, and `pnpm claim:legacy -- x@y` received `--` as the email. Write
+  arguments directly after the script name: `pnpm seed:sheet recall`. A
+  custom dev port: `pnpm dev -p 3006` or `PORT=3006 pnpm dev`.
 - **`npx skills add mattpock/skills` fails with `SKILLS_GIT_AUTH_FAILED`**
   (2026-11-24): there is no GitHub account named `mattpock`. The owner is
   `mattpocock`, and the CLI reports a missing repository as an authentication
@@ -350,8 +359,8 @@ exist.
   in code, docs, and issues. A ticket contradicting a decision or the glossary
   is surfaced, never silently overridden.
 - **Check names against what is installed.** Before a doc or a plan names a
-  skill, confirm it is in `.agents/skills/` (`/opt/homebrew/bin/npx skills
-  list`). Retired and renamed skills are listed in
+  skill, confirm it is in `.agents/skills/` (`pnpm dlx skills list`).
+  Retired and renamed skills are listed in
   [retired.toml](.agents/skills/bmod-method/retired.toml).
 - **Same-named skills at user scope win in ZCode.** Where a Matt Pocock skill
   is also installed under `~/.agents/skills/`, that copy is the one ZCode
