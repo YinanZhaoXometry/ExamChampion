@@ -1,49 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { applyMarking, markingTargets } from "./marking";
-
-// Seam: the RULE-3 application (slice 01/02, spec Implementation Decisions).
-// Tapped items' 生字詞 become not_known, every other session item becomes
-// known; idempotent; unknown tapped ids ignored; empty taps → all known.
-const items = [
-  { id: "a", text: "聰明" },
-  { id: "b", text: "友誼" },
-  { id: "c", text: "誠實" },
-];
-
-describe("applyMarking", () => {
-  it("partitions tapped → not_known and the rest → known", () => {
-    expect(applyMarking(items, ["b"])).toEqual({
-      notKnown: ["b"],
-      known: ["a", "c"],
-    });
-  });
-
-  it("with no taps, everything becomes known", () => {
-    expect(applyMarking(items, [])).toEqual({
-      notKnown: [],
-      known: ["a", "b", "c"],
-    });
-  });
-
-  it("with everything tapped, nothing becomes known", () => {
-    expect(applyMarking(items, ["a", "b", "c"])).toEqual({
-      notKnown: ["a", "b", "c"],
-      known: [],
-    });
-  });
-
-  it("is idempotent: the same taps yield the same partition", () => {
-    expect(applyMarking(items, ["b"])).toEqual(applyMarking(items, ["b", "b"]));
-  });
-
-  it("ignores tapped ids that are not session items", () => {
-    expect(applyMarking(items, ["b", "zz"])).toEqual({
-      notKnown: ["b"],
-      known: ["a", "c"],
-    });
-  });
-});
+import { markingTargets } from "./marking";
 
 // Seam: where the state flip lands (fix/marking-after-text-edit). An item
 // whose Sheet carries its 生字詞's id flips that row by id, so a text edited
@@ -94,6 +51,38 @@ describe("markingTargets", () => {
       notKnownIds: [],
       knownIds: [],
       notKnownTexts: [],
+      knownTexts: [],
+    });
+  });
+
+  it("routes every item exactly once, so the buckets count the Sheet", () => {
+    // The completion message reads these lengths; a dropped or doubled item
+    // would make it lie (review finding).
+    const items = [
+      { id: "a", text: "聰明", shengziId: "生1" },
+      { id: "b", text: "友誼", shengziId: null as string | null },
+      { id: "c", text: "誠實", shengziId: "生2" },
+    ];
+    for (const tapped of [[], ["a"], ["a", "b", "c"], ["zz"]]) {
+      const targets = markingTargets(items, tapped);
+      const total =
+        targets.notKnownIds.length +
+        targets.knownIds.length +
+        targets.notKnownTexts.length +
+        targets.knownTexts.length;
+      expect(total).toBe(items.length);
+    }
+  });
+
+  it("ignores tapped ids that are not session items", () => {
+    const sheet = [
+      { id: "a", text: "聰明", shengziId: "生1" },
+      { id: "b", text: "友誼", shengziId: null as string | null },
+    ];
+    expect(markingTargets(sheet, ["b", "zz"])).toEqual({
+      notKnownIds: [],
+      knownIds: ["生1"],
+      notKnownTexts: ["友誼"],
       knownTexts: [],
     });
   });

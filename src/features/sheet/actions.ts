@@ -160,10 +160,10 @@ export type CompleteMarkingResult =
   | NotFound;
 
 /**
- * Server action for ✅ 完成批改 (slice 02): applyMarking partitions the
- * session's items, the 生字詞 states flip per RULE-3, and the session is
- * marked with a timestamp. Idempotent — re-running sets the same states.
- * Another user's session is not found and nothing flips.
+ * Server action for ✅ 完成批改 (slice 02): markingTargets routes the RULE-3
+ * partition, the 生字詞 states flip per RULE-3, and the session is marked
+ * with a timestamp. Idempotent — re-running sets the same states. Another
+ * user's session is not found and nothing flips.
  */
 export async function completeMarking(input: {
   sessionId: string;
@@ -191,36 +191,25 @@ export async function completeMarking(input: {
   // whose 生字詞 is gone) fall back to the snapshot text within the user's
   // rows (fix/marking-after-text-edit).
   const targets = markingTargets(items, input.tappedIds);
-  const notKnownTexts = targets.notKnownTexts;
-  const knownTexts = targets.knownTexts;
-
   await db.transaction(async (tx) => {
-    if (targets.notKnownIds.length > 0) {
-      await tx
-        .update(shengzi)
-        .set({ state: "not_known", updatedAt: new Date() })
-        .where(
-          and(eq(shengzi.userId, user.id), inArray(shengzi.id, targets.notKnownIds)),
-        );
-    }
-    if (targets.knownIds.length > 0) {
-      await tx
-        .update(shengzi)
-        .set({ state: "known", updatedAt: new Date() })
-        .where(and(eq(shengzi.userId, user.id), inArray(shengzi.id, targets.knownIds)));
-    }
-    if (notKnownTexts.length > 0) {
-      await tx
-        .update(shengzi)
-        .set({ state: "not_known", updatedAt: new Date() })
-        .where(ownedTexts(user.id, notKnownTexts));
-    }
-    if (knownTexts.length > 0) {
-      await tx
-        .update(shengzi)
-        .set({ state: "known", updatedAt: new Date() })
-        .where(ownedTexts(user.id, knownTexts));
-    }
+    // One flip per RULE-3 half, by id where the link exists and by the
+    // snapshot text where it does not.
+    const flip = async (state: "known" | "not_known", ids: string[], texts: string[]) => {
+      if (ids.length > 0) {
+        await tx
+          .update(shengzi)
+          .set({ state, updatedAt: new Date() })
+          .where(and(eq(shengzi.userId, user.id), inArray(shengzi.id, ids)));
+      }
+      if (texts.length > 0) {
+        await tx
+          .update(shengzi)
+          .set({ state, updatedAt: new Date() })
+          .where(ownedTexts(user.id, texts));
+      }
+    };
+    await flip("not_known", targets.notKnownIds, targets.notKnownTexts);
+    await flip("known", targets.knownIds, targets.knownTexts);
     await tx
       .update(printSessions)
       .set({ status: "marked", markedAt: new Date() })
@@ -231,7 +220,10 @@ export async function completeMarking(input: {
   revalidatePath("/print");
   return {
     ok: true,
-    notKnown: notKnownTexts.length,
-    known: knownTexts.length,
+    // Every item lands in exactly one bucket (the seam's own test pins it),
+    // so all four lengths count the Sheet — the text buckets alone would
+    // read 0/0 on every Sheet made after the fix (review finding).
+    notKnown: targets.notKnownIds.length + targets.notKnownTexts.length,
+    known: targets.knownIds.length + targets.knownTexts.length,
   };
 }
