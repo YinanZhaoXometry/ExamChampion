@@ -1,4 +1,4 @@
-import { and, desc, eq, sql } from "drizzle-orm";
+import { and, desc, eq, isNull, or, sql } from "drizzle-orm";
 
 import { db } from "@/db";
 import { ownedRow } from "@/db/owned";
@@ -37,9 +37,12 @@ export function listSessions(userId: string) {
  * preview's blocks), each with the 生字詞's current state and hint — joined
  * by the snapshot's text inside the user's List, so an already-marked
  * session renders the real badges, not stale ones, and a recall Sheet
- * prints the hint as it is now (phase 4). The read is scoped by the user on
- * the session itself: another user's session id returns nothing, whatever
- * calls it. shengziId and hint are null when the 生字詞 is gone.
+ * prints the hint as it is now (phase 4). The row is reached by the item's
+ * 生字詞 id, or by the snapshot text for items made before that link existed,
+ * so a text edited after printing still shows its real badge and hint
+ * (fix/marking-after-text-edit). The read is scoped by the user on the
+ * session itself: another user's session id returns nothing, whatever calls
+ * it. shengziId and hint are null when the 生字詞 is gone.
  */
 export function getSessionItems(sessionId: string, userId: string) {
   return db
@@ -58,7 +61,18 @@ export function getSessionItems(sessionId: string, userId: string) {
     )
     .leftJoin(
       shengzi,
-      and(eq(shengzi.text, printSessionItems.text), eq(shengzi.userId, userId)),
+      and(
+        eq(shengzi.userId, userId),
+        or(
+          eq(shengzi.id, printSessionItems.shengziId),
+          and(
+            // Items made before the fix carry no id: the snapshot text, unique
+            // within the user's rows, still names their 生字詞.
+            isNull(printSessionItems.shengziId),
+            eq(shengzi.text, printSessionItems.text),
+          ),
+        ),
+      ),
     )
     .where(
       and(

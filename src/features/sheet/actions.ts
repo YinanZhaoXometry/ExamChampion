@@ -9,7 +9,7 @@ import { UNAUTHORIZED, requireUser, type Refused } from "@/features/auth/session
 import { printSessionItems, printSessions } from "./schema";
 import { isSheetKind } from "./constants";
 import { pinyinFor, planSession } from "./pinyin";
-import { applyMarking } from "./marking";
+import { markingTargets } from "./marking";
 import { shengzi } from "@/features/list/schema";
 import { validateHint } from "@/features/list/entries";
 
@@ -72,6 +72,7 @@ export async function createPrintSession(
       items.map((item) => ({
         sessionId: session.id,
         itemIndex: item.index,
+        shengziId: item.shengziId,
         text: item.text,
         pinyin: pinyinFor(item.text),
         grade: item.grade,
@@ -178,21 +179,36 @@ export async function completeMarking(input: {
     return { ok: false, reason: "not_found" };
   }
   const items = await db
-    .select({ id: printSessionItems.id, text: printSessionItems.text })
+    .select({
+      id: printSessionItems.id,
+      text: printSessionItems.text,
+      shengziId: printSessionItems.shengziId,
+    })
     .from(printSessionItems)
     .where(eq(printSessionItems.sessionId, input.sessionId));
-  const { notKnown, known } = applyMarking(items, input.tappedIds);
-  // Session-item ids are unrelated to 生字詞 ids; the snapshot matches the
-  // List by its text, unique within the user's rows (glossary), so partition
-  // texts, not ids.
-  const notKnownTexts = items
-    .filter((item) => notKnown.includes(item.id))
-    .map((item) => item.text);
-  const knownTexts = items
-    .filter((item) => known.includes(item.id))
-    .map((item) => item.text);
+  // Items carry their 生字詞's id, so the flip reaches a row whose text was
+  // edited after printing; items without an id (made before the fix, or
+  // whose 生字詞 is gone) fall back to the snapshot text within the user's
+  // rows (fix/marking-after-text-edit).
+  const targets = markingTargets(items, input.tappedIds);
+  const notKnownTexts = targets.notKnownTexts;
+  const knownTexts = targets.knownTexts;
 
   await db.transaction(async (tx) => {
+    if (targets.notKnownIds.length > 0) {
+      await tx
+        .update(shengzi)
+        .set({ state: "not_known", updatedAt: new Date() })
+        .where(
+          and(eq(shengzi.userId, user.id), inArray(shengzi.id, targets.notKnownIds)),
+        );
+    }
+    if (targets.knownIds.length > 0) {
+      await tx
+        .update(shengzi)
+        .set({ state: "known", updatedAt: new Date() })
+        .where(and(eq(shengzi.userId, user.id), inArray(shengzi.id, targets.knownIds)));
+    }
     if (notKnownTexts.length > 0) {
       await tx
         .update(shengzi)
