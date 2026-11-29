@@ -21,8 +21,8 @@ describe("planSession", () => {
     ];
     const plan = planSession(["3", "2"], rows);
     expect(plan.items).toEqual([
-      { index: "1", text: "聰明", grade: "p3" },
-      { index: "2", text: "誠實", grade: "p5" },
+      { index: "1", shengziId: "2", text: "聰明", grade: "p3" },
+      { index: "2", shengziId: "3", text: "誠實", grade: "p5" },
     ]);
   });
 

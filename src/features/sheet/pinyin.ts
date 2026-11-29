@@ -18,11 +18,18 @@ export function pinyinFor(text: string): string {
   return reading.replace(/\s+/g, " ").trim();
 }
 
-export type SessionPlanItem = { index: string; text: string; grade: GradeCode };
+export type SessionPlanItem = {
+  index: string;
+  shengziId: string;
+  text: string;
+  grade: GradeCode;
+};
 
 /**
  * Session planning (picker → server action): intersect the picked ids with
  * the rows that are still not_known, order by grade then text, number 1..n.
+ * The 生字詞's id travels onto the item, so marking and the hint reach it
+ * even if its text is edited later (fix/marking-after-text-edit).
  */
 export function planSession(
   pickedIds: string[],
@@ -44,6 +51,7 @@ export function planSession(
     )
     .map((row, i) => ({
       index: String(i + 1),
+      shengziId: row.id,
       text: row.text,
       grade: row.grade as GradeCode,
     }));

@@ -1,4 +1,4 @@
-import { and, eq, inArray, isNull, notInArray } from "drizzle-orm";
+import { and, eq, inArray, isNull, notInArray, sql } from "drizzle-orm";
 
 import { db } from "@/db";
 import { user } from "@/features/auth/schema";
@@ -58,6 +58,17 @@ async function main() {
       .set({ userId: userRow.id })
       .where(isNull(printSessions.userId))
       .returning({ id: printSessions.id });
+    // The claimed Sheets' items were made before the fix and carry no link:
+    // find each one's 生字詞 once by the user and the snapshot text, as the
+    // migration did for sessions that already had a user
+    // (fix/marking-after-text-edit).
+    await tx.execute(sql`update print_session_items set shengzi_id = s.id
+      from shengzi s, print_sessions ps
+      where print_session_items.session_id = ps.id
+        and ps.user_id = ${userRow.id}
+        and s.user_id = ${userRow.id}
+        and s.text = print_session_items.text
+        and print_session_items.shengzi_id is null`);
 
     console.log(
       `claimed ${moved.length} 生字詞 and ${movedSheets.length} Sheets for ${email}`,

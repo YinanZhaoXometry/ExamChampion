@@ -1,6 +1,6 @@
 # Marking misses a 生字詞 whose text was edited after it was printed
 
-**Status:** needs-triage
+**Status:** done
 
 Found on 2026-11-27 while designing phase 5 (ownership), which has to scope
 the same join. Not caused by phase 4 or 5: present since phase 3 (marking).
@@ -37,5 +37,23 @@ Uniqueness within a user keeps the backfill unambiguous.
 ## Where it sits
 
 Independent of phase 5. It was kept out of that phase on purpose: scope is
-decided, not discovered. Triage after phase 5 merges, in its own bugfix
-worktree (`fix/<slug>`).
+decided, not discovered. Fixed 2026-11-29 in its own bugfix worktree
+(`fix/marking-after-text-edit`) — the fix considered above, as it stands:
+
+- Migration 0006 adds `print_session_items.shengzi_id` (uuid, on delete set
+  null) and backfills once by the user and the snapshot text — unambiguous
+  since the text is unique within a user. Sessions without a user match
+  nothing and stay unlinked; `claim:legacy` backfills those when it claims
+  them. Items whose text was already edited stay unlinked: the snapshot no
+  longer names any row, and nothing can recover the link — those mark as
+  they always did (by text, missing).
+- `planSession` carries the id onto the item; `createPrintSession` stores it.
+- `markingTargets` (pure seam, four tests) routes the RULE-3 partition: items
+  with an id flip by id, the rest fall back to the snapshot text.
+- The marking view and the recall preview's join reaches the row by id first,
+  snapshot text as the fallback, so an edited 生字詞 shows its real badge and
+  hint.
+
+Verified in headless Chrome: a Sheet printed with 聰明, the text edited to
+聰明仔, the Sheet marked without tapping → 聰明仔 is 已會 (it did not change
+before the fix).

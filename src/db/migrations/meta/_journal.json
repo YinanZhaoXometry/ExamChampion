@@ -43,6 +43,13 @@
       "when": 1795760090929,
       "tag": "0005_ownership",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1795945793703,
+      "tag": "0006_item_shengzi_link",
+      "breakpoints": true
     }
   ]
 }
