@@ -6,7 +6,8 @@ Guidance for AI agents working in this repository.
 
 **Exam Champion** (slug `exam-champion`, renamed from `chinese-champion` on
 2026-11-24): dedicated to learning across all Hong Kong primary school
-subjects. Only 语文 (Chinese Language) is set up so far.
+subjects. Only 语文 (Chinese Language) was set up until 2026-11-30, when
+數學 (Mathematics) came in (Phase 6, below).
 
 That was the owner's whole statement of 2026-11-24. The product brief exists
 since 2026-11-25
@@ -47,10 +48,26 @@ flags. Phase 5 (sign-in: one user per List) is built and merged on `main` as
 of 2026-11-28: `/login`, a session on every screen and action, one List per
 user, `pnpm claim:legacy <email>` for the owner's first run.
 
+Phase 6 (2026-11-30) brings in the owner's earlier app **math-champion**
+(`/Users/zhaoyinan/Projects/Personal/math-champion`): its `main` plus its
+working tree as found, as one commit. The 數學 features — 題庫, 學習本,
+practice and Traffic Lights, Print Sessions, Exam Goals, settings, the AI
+agent and the Learning Transition engine — live in this repo under `/math/…`
+and `/admin`; math-champion itself was not written to and is no longer read
+from. The owner's decisions of 2026-11-30, verbatim: "要 Google 登录,不记
+IP" and "现在都没有线上数据，但是如果math-champion的env写入了一些环境变量可以顺便移植过来".
+So: Google sign-in beside email and password, no IP address or user agent
+stored, no data migration, and the Google, R2 and AI keys in `.env.local`.
+Coach defaults of the same day, open to the owner's veto: the 數學 screens sit
+under `/math` so that `/print` stays 語文's; the Sheet's tables are `sheets`
+and `sheet_items`; the app boots without the 數學 keys; a user's name is
+Google's or the email address and the 題庫 never shows an address; "Math
+Champion" stays as written inside two 數學 screens (its home header, its
+printed sheet).
+
 Application code exists since Phase 1 (2026-11-27): see Commands below for
 the stack and scripts, and docs/project-structure.md for the layout. The env
-vars are `DATABASE_URL`, `BETTER_AUTH_SECRET` and the optional
-`BETTER_AUTH_URL` (§State truth). Repo shape: single repo, single context.
+vars are in §State truth. Repo shape: single repo, single context.
 No git remote.
 
 ## Repo layout
@@ -86,6 +103,9 @@ Application commands (from `package.json`; install first with
     pnpm seed:dev        # dev seed: one hardcoded 生字詞, idempotent
     pnpm seed:sheet recall  # dev seed: one copy Sheet with two items; with `recall`, a 默寫 Sheet
     pnpm seed:auth       # dev seed: one throwaway sign-in user, idempotent (needs BETTER_AUTH_SECRET)
+    pnpm seed:demo       # 數學 demo data (from math-champion): an admin demo account (the address and
+                         # password are in scripts/seed-demo.ts), four public questions, a Study Book,
+                         # a goal and the attempts; idempotent
     pnpm claim:legacy <email>  # one-time claim: the rows without a user become <email>'s (the owner's first run)
 
     git worktree add ../exam-champion-phase-<N> -b phase/<N>-<slug>    # Phase worktree
@@ -153,16 +173,39 @@ stands in for one: the PRD's Rules, the initiative's Constraints, the three
 refined epics' Requirements, and epic 1's UX spines. If a spine is ever
 written, it lands in `docs/` as decisions `AD-n`.
 
+The 數學 features have a spine of their own, math-champion's: decisions
+`AD-1`…`AD-12`, the PRD's FR-n and the spec's B-n that their code and
+comments cite. It is archived as written, under `docs/math-champion/`
+(`architecture/math-champion/architecture-math-champion.md`,
+`product/prd-math-champion/`); it describes the standalone app, so its
+routes (`/home`, `/book`, …) are the ones before phase 6 moved them under
+`/math`.
+
 ## State truth
 
-Three environment variables are read, all by the one owner file `src/env.ts`
+Two environment variables are required and twelve are optional, all read by
+the one owner file `src/env.ts`
 (zod-validated, server-only — never import it into a client component);
 template in `.env.example`. `.gitignore` excludes `.env` and `.env.*`,
 keeping only `.env.example`. Register each future variable here (key, owner
-file, meaning) in the commit that first reads it.
+file, meaning) in the commit that first reads it. The optional twelve came
+with the 數學 features (phase 6; `BETTER_AUTH_URL` excepted, phase 5): the
+app boots without them, and the feature that needs one checks it where it
+is used.
 
 | Key | Required | Meaning |
 | --- | --- | --- |
 | `DATABASE_URL` | yes | The Postgres connection string (local Postgres@17 database `exam_champion` for dev; the owner's Neon project for production). Registered 2026-11-27. |
 | `BETTER_AUTH_SECRET` | yes | Signs the sign-in session cookie (better-auth). Any long random string in dev — `openssl rand -base64 32` — and its own value in production. Registered 2026-11-27, phase 5 issue 01. |
 | `BETTER_AUTH_URL` | no | The deployed origin (e.g. `https://…vercel.app`), for production. Unset in dev, where the library takes the origin from each request and warns about it once at start. Registered 2026-11-27, phase 5 issue 01. |
+| `GOOGLE_CLIENT_ID` | no | Google sign-in, offered only when this and the next key are both set (`src/features/auth/index.ts`). The OAuth client comes from Google Cloud Console; its redirect URI is `<origin>/api/auth/callback/google`. Registered 2026-11-30, phase 6. |
+| `GOOGLE_CLIENT_SECRET` | no | With the key above. Registered 2026-11-30, phase 6. |
+| `R2_ACCOUNT_ID` | no | Cloudflare R2 (S3 API) for the images the 數學 agent reads (`src/lib/storage`, which refuses when a key is missing). Registered 2026-11-30, phase 6. |
+| `R2_ACCESS_KEY_ID` | no | With `R2_ACCOUNT_ID`. Registered 2026-11-30, phase 6. |
+| `R2_SECRET_ACCESS_KEY` | no | With `R2_ACCOUNT_ID`. Registered 2026-11-30, phase 6. |
+| `R2_BUCKET` | no | The bucket's name. Registered 2026-11-30, phase 6. |
+| `R2_PUBLIC_BASE_URL` | no | The bucket's own domain. Fixed once chosen: the URLs live inside the questions. Registered 2026-11-30, phase 6. |
+| `AI_API_KEY` | no | BigModel GLM key for 識題提取 and 變式題 (`src/lib/ai`, which refuses when it is missing). Registered 2026-11-30, phase 6. |
+| `AI_BASE_URL` | no | The OpenAI-compatible endpoint; defaults to `https://open.bigmodel.cn/api/paas/v4`. Registered 2026-11-30, phase 6. |
+| `AI_VISION_MODEL` | no | Defaults to `glm-4.6v-flash`. Registered 2026-11-30, phase 6. |
+| `AI_TEXT_MODEL` | no | Defaults to `glm-4.7-flash`. Registered 2026-11-30, phase 6. |

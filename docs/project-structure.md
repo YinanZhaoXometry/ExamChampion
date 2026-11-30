@@ -2,7 +2,7 @@
 
 > **Drift rule:** update this map in the same commit that adds or moves a directory.
 
-Legend: **exists** = on disk (2026-11-27) · **lazy** = created the first time
+Legend: **exists** = on disk (2026-11-30) · **lazy** = created the first time
 it is needed, by the tool named. Single repo, single context; no monorepo
 split.
 
@@ -11,45 +11,71 @@ exam-champion/
 ├── AGENTS.md                 exists  Hard constraints and commands. The rulebook agents load
 ├── CONTRIBUTING.md           exists  Reading order, env setup, workflow, gotchas
 ├── README.md                 exists  Intro + pointers only
-├── .gitignore                exists  macOS junk, __pycache__/, node_modules, .next, .env*; keeps .env.example
-├── .env.example              exists  Env template: DATABASE_URL only (AGENTS.md §State truth)
+├── .gitignore                exists  macOS junk, editor folders, __pycache__/, node_modules, .next, .env*;
+│                                     keeps .env.example
+├── .env.example              exists  Env template: DATABASE_URL, BETTER_AUTH_SECRET and the optional
+│                                     BETTER_AUTH_URL, Google, R2 and AI keys (AGENTS.md §State truth)
 ├── drizzle.config.ts         exists  drizzle-kit: schema src/db/schema.ts → src/db/migrations
 ├── eslint.config.mjs         exists  eslint with eslint-config-next
 ├── next.config.ts            exists  Next.js config (scaffold default)
 ├── package.json              exists  pnpm (pinned by packageManager); scripts: dev, build, lint,
 │                                     typecheck, test, db:generate, db:migrate, seed:dev, seed:sheet,
-│                                     seed:auth, claim:legacy
+│                                     seed:auth, seed:demo, claim:legacy. The ai, aws-sdk, katex,
+│                                     mermaid and remark/rehype dependencies are the 數學 features'
 ├── public/                   exists  Next.js static assets (scaffold defaults)
 ├── scripts/                  exists  seed-dev.ts (one hardcoded 生字詞), idempotent; seed-sheet.ts
-│                                     (a print session with two items: a copy Sheet by default,
-│                                     a recall Sheet with hinted 生字詞 under `-- recall`, idempotent);
+│                                     (a Sheet with two items: a copy Sheet by default,
+│                                     a recall Sheet with hinted 生字詞 under `recall`, idempotent);
 │                                     seed-auth.ts (one throwaway sign-in account, idempotent);
 │                                     dev-user.ts (that account, which every seed hangs its rows on);
+│                                     seed-demo.ts (the 數學 demo, from math-champion: an admin demo
+│                                     account, four public Mother Questions, a Study Book, a goal and
+│                                     the attempts; makes its own account; idempotent);
 │                                     claim-legacy.ts (the one-time claim: every row without a user
 │                                     becomes the named account's; same-text rows are skipped and
 │                                     named, to merge by hand)
-├── src/                      exists  The app (Phases 1-5). Layout mirrors math-champion
-│   ├── proxy.ts              exists  Next 16's middleware: a cookie-less visit to /list, /print or /marking
-│   │                             goes to /login?callbackURL=…; server actions pass through
+├── src/                      exists  The app (Phases 1-6). Layout mirrors math-champion
+│   ├── proxy.ts              exists  Next 16's middleware: a cookie-less visit to /list, /print,
+│   │                             /marking, /math or /admin goes to /login?callbackURL=…; server
+│   │                             actions pass through
 │   ├── app/                  exists  Route shells: layout (lang zh-Hant), page (redirect),
 │   │   │                             list/ (the 字庫 screen, loading skeleton), print/ (picker)
 │   │   │                             and print/[id] (preview: copy or recall blocks), marking/ (list
-│   │   │                             and view), login/ (the sign-in and sign-up card),
-│   │   │                             api/auth/[...all]/route.ts (the auth library's one HTTP
-│   │   │                             entry; not a page)
-│   │   ├── _components/              The one header of the signed-in screens (AppHeader) and the
-│   │   │                             user corner (UserCorner: email, 登出); not routes
+│   │   │                             and view), login/ (the sign-in and sign-up card, Google when
+│   │   │                             configured), api/auth/[...all]/route.ts (the auth library's
+│   │   │                             one HTTP entry; not a page), api/agent/chat/route.ts and
+│   │   │                             api/uploads/presign/route.ts (the 數學 agent's chat and its
+│   │   │                             image uploads), math/ (the 數學 screens since phase 6:
+│   │   │                             layout (the page title) and (user)/ with page (the home:
+│   │   │                             Exam Goal, countdown, recommendations), bank/ (題庫), book/
+│   │   │                             (學習本, with the agent dock), practice/[questionId] (a Mother
+│   │   │                             Question and its Variants), print/ (Print Session list) and
+│   │   │                             print/[sessionId] (the printed 訂正單 and the grading),
+│   │   │                             settings/ (grade, Mastery threshold), dev/md (a
+│   │   │                             dev page for the Markdown renderer)), (admin)/admin/ (題庫管
+│   │   │                             理後台: the layout re-checks the role and shows 無權限 otherwise)
+│   │   ├── _components/              The one header of the signed-in 語文 screens (AppHeader, with
+│   │   │                             the way into 數學) and the user corner (UserCorner: email,
+│   │   │                             登出); not routes
 │   │   └── globals.css               Tailwind import; Arial + system CJK body; light only
-│   ├── db/                   exists  index.ts: the single postgres.js + drizzle client;
-│   │   │                             schema.ts aggregates feature schemas; owned.ts:
-│   │   │                             ownedRow, one row narrowed to its user (RULE-5)
+│   ├── db/                   exists  index.ts: the single postgres.js + drizzle client and the
+│   │   │                             DbClient / DbTx / DbExecutor types; schema.ts aggregates
+│   │   │                             feature schemas; owned.ts: ownedRow, one row narrowed to
+│   │   │                             its user (RULE-5)
 │   │   └── migrations/               drizzle-kit output, committed (0000 table, 0001 enums,
 │   │                                 0002 print sessions, 0003 Sheet kind + 生字詞 hint, 0004 the
 │   │                                 auth library's four tables, 0005 the user on 生字詞 and
 │   │                                 Sheets with the text unique per user, 0006 the 生字詞 id on
-│   │                                 Sheet items with its one-time backfill)
-│   ├── env.ts                exists  The single zod-validated env entry (DATABASE_URL,
-│                                   BETTER_AUTH_SECRET, optional BETTER_AUTH_URL)
+│   │                                 Sheet items with its one-time backfill, 0007 the Sheet's
+│   │                                 tables renamed sheets / sheet_items, 0008 user.role and the
+│   │                                 數學 tables)
+│   ├── env.ts                exists  The single zod-validated env entry: every key of AGENTS.md
+│                                   §State truth
+│   ├── components/           exists  The 數學 renderers, from math-champion: question-markdown.tsx
+│   │                             (Markdown with GFM, math and KaTeX) and mermaid-diagram.tsx
+│   ├── lib/                  exists  The 數學 seams, from math-champion: ai/ (the BigModel GLM
+│   │                             provider; refuses without AI_API_KEY) and storage/ (Cloudflare
+│   │                             R2; refuses without the R2 keys)
 │   └── features/
 │       ├── list/             exists  The 字庫 domain: schema (pg enums, the text unique per
 │       │                           user, hint), queries (by user), actions (server actions,
@@ -57,15 +83,19 @@ exam-champion/
 │       │                           生字詞 and its hint outside the Sheet preview), entries (pure seam: 生字詞 + hint
 │       │                           validation), view (groupByGrade), filters, constants
 │       │                           (年級, states, hint cap), components (dialogs, pills)
-│       ├── auth/             exists  The sign-in domain (phase 5): schema (the auth library's user,
-│       │                           session, account, verification), index (the auth instance:
-│       │                           email + password only; name = email; no IP or user agent
+│       ├── auth/             exists  The sign-in domain (phase 5, merged with math-champion's in phase 6): schema (the auth library's user,
+│       │                           session, account, verification; user.role), index (the auth instance:
+│       │                           email + password, Google when its two keys are set; name = what the
+│       │                           provider sends; image never stored; no IP or user agent
 │       │                           stored), session (requireUser: the signed-in user or null;
 │       │                           requirePageUser: or a redirect to /login), client (the browser
 │       │                           auth client; goToSignIn for an action that refused), forms
 │       │                           (pure seams: the form
-│       │                           check, the error wording, the callback path), login-card
-│       └── sheet/            exists  The Sheet domain (phases 2-4): schema (print sessions
+│       │                           check, the error wording, the callback path), display-name (pure seam: an
+│       │                           email address is never shown as a name), queries (getUserRole,
+│       │                           getUserDisplayNames for the 題庫), login-card (the Google button)
+│       ├── sheet/            exists  The Sheet domain (phases 2-4; tables `sheets` and `sheet_items`
+│                                   since phase 6): schema (a Sheet
 │                                   with kind + items with pinyin snapshot, status enum),
 │                                   actions (create session, update item pinyin, update a
 │                                   生字詞's hint, completeMarking per RULE-3), queries and
@@ -75,6 +105,31 @@ exam-champion/
 │                                   (layoutSheet), marking (applyMarking), constants (kinds,
 │                                   flags), queries, picker/preview/marking components;
 │                                   *.test.ts beside
+│       ├── bank/              exists  數學: the Question Bank (題庫). schema (questions, tags,
+│       │                           question_tags, votes), queries, writer and server actions (an
+│       │                           admin creates and removes questions; anyone votes), components
+│       │                           (list, filter chips, votes, the admin table)
+│       ├── book/              exists  數學: the Study Book (學習本). schema (books, book_items),
+│       │                           queries, writers, actions, the batch-print bar and the
+│       │                           manual-entry dialog
+│       ├── practice/          exists  數學: attempts, Traffic Lights, Mastery and the AI Variants.
+│       │                           schema (attempts, question_mastery, question_variants), mastery
+│       │                           (the state machine, pure), generation (the AI seam), queries,
+│       │                           writers, actions; *.test.ts beside
+│       ├── print/             exists  數學: Print Sessions (列印練習; tables print_sessions,
+│       │                           print_session_items). schema, queries, writers, actions, the
+│       │                           sheet and grading components
+│       ├── goals/             exists  數學: Exam Goals and the Recommendation Snapshot. schema
+│       │                           (exam_goals, recommendations, reco_events), queries, writers,
+│       │                           reco and the AI rerank with its rule fallback; *.test.ts beside
+│       ├── settings/          exists  數學: user_settings (grade, Mastery threshold). schema,
+│       │                           queries, writers, components
+│       ├── agent/             exists  數學: the AI agent — chat messages (schema), the chat pane
+│       │                           and dock, Question Extraction (upload, extraction, confirm)
+│       │                           and its server actions; *.test.ts beside
+│       └── transitions/       exists  數學: the Learning Transition engine — the seam every 數學
+│                                   writer goes through after a change (engine, types, and the
+│                                   memory adapter its tests run on); *.test.ts beside
 ├── docs/                     exists  All planning. Also BMad's output folder (core.output_folder)
 │   ├── project-structure.md  exists  This map
 │   ├── agents/               exists  Per-repo config the engineering skills read
@@ -93,7 +148,13 @@ exam-champion/
 │   │                                  is the document (status final; the coach's defaults tagged in
 │   │                                  the body until the owner's read); .memlog.md, .template.md and
 │   │                                  review-rubric.md are its run state
-│   ├── GLOSSARY.md           exists  Term authority; created 2026-11-27 with the first resolved terms
+│   ├── math-champion/        exists  The planning documents of Math Champion, archived as written
+│   │                                  when its code was merged in (phase 6): README.md (what is
+│   │                                  here and what changed), product/ (its PRD and initiative),
+│   │                                  architecture/ (its spine, AD-1…AD-12), reviews/,
+│   │                                  deployment.md (the Google, R2 and AI credentials guide)
+│   ├── GLOSSARY.md           exists  Term authority; the 語文 terms since 2026-11-27, Math
+│   │                                  Champion's since 2026-11-30 (section 數學)
 │   ├── adr/                  lazy    Decision records, 0001-<slug>.md (/domain-modeling)
 │   ├── initiative-exam-champion-stage-1/  exists  BMad ticket tree for stage 1 (closed: its three
 │   │                                  epics built and merged 2026-11-27): the initiative file
@@ -124,9 +185,12 @@ exam-champion/
 │   │   └── epic-1-users/             legacy-claim, sweep), issues/01…06-*.md, all done and merged
 │   │                                 2026-11-28; each phase folder
 │   │                                 holds epic-<M>-<slug>/ with spec.md, epic.md and issues/
-├── bug-marking-after-text-edit/  needs-triage  A standalone bug outside every Epic: marking misses a
-│                                     生字詞 whose text was edited after it was printed (bug.md);
-│                                     fix in its own worktree after phase 5
+│   ├── phase-6-merge-math-champion/  done  Phase 6 (no BMad epic: repo engineering, 2026-11-30):
+│   │                                 epic-1-merge-math-champion/ with spec.md, epic.md (7 slices)
+│   │                                 and issues/01…07-*.md
+│   ├── bug-marking-after-text-edit/  done  The standalone bug outside every Epic, fixed 2026-11-29
+│   │                                 (fix/marking-after-text-edit; migration 0006): marking missed a
+│   │                                 生字詞 whose text was edited after it was printed (bug.md)
 ├── .agents/skills/           exists  67 project skills, canonical copies (28 BMad, 39 Matt Pocock)
 ├── .claude/skills/           exists  67 relative symlinks into .agents/skills/ (Claude Code)
 ├── skills-lock.json          exists  Pins each project skill to its source, commit, and hash
@@ -144,9 +208,11 @@ With no initiative active, BMad writes its `<type>-<slug>/` folders straight
 into `docs/`. Some of its skills also use folders at the `docs/` root when
 they run: `raw/`, `notes/`, `backlog/`, `party-mode/`.
 
-Not present yet: `.github/`, and any load-bearing ignored directory such as
-`.local/`. Add each one here, with its owns and rules line, in the commit that
-creates it.
+Not present: `.github/` (math-champion had a CI workflow; it did not come
+over with phase 6, since this repo has no remote and the workflow ran a gate
+chain this repo does not have), and any load-bearing ignored directory such
+as `.local/`. Add each one here, with its owns and rules line, in the commit
+that creates it.
 
 Ignored but load-bearing: `.env` and `.env.*` (only `.env.example` is kept),
 `_bmad/render/`, and `_bmad/custom/*.user.toml`.

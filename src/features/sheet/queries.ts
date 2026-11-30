@@ -2,7 +2,7 @@ import { and, desc, eq, isNull, or, sql } from "drizzle-orm";
 
 import { db } from "@/db";
 import { ownedRow } from "@/db/owned";
-import { printSessionItems, printSessions } from "./schema";
+import { sheetItems, sheets } from "./schema";
 import { shengzi } from "@/features/list/schema";
 
 /*
@@ -15,21 +15,21 @@ import { shengzi } from "@/features/list/schema";
 export function listSessions(userId: string) {
   return db
     .select({
-      id: printSessions.id,
-      status: printSessions.status,
-      kind: printSessions.kind,
-      createdAt: printSessions.createdAt,
-      markedAt: printSessions.markedAt,
-      count: sql<number>`count(${printSessionItems.id})::int`,
+      id: sheets.id,
+      status: sheets.status,
+      kind: sheets.kind,
+      createdAt: sheets.createdAt,
+      markedAt: sheets.markedAt,
+      count: sql<number>`count(${sheetItems.id})::int`,
       grades: sql<
         string
-      >`string_agg(distinct ${printSessionItems.grade}::text, '・')`,
+      >`string_agg(distinct ${sheetItems.grade}::text, '・')`,
     })
-    .from(printSessions)
-    .leftJoin(printSessionItems, eq(printSessionItems.sessionId, printSessions.id))
-    .where(eq(printSessions.userId, userId))
-    .groupBy(printSessions.id)
-    .orderBy(desc(printSessions.createdAt));
+    .from(sheets)
+    .leftJoin(sheetItems, eq(sheetItems.sessionId, sheets.id))
+    .where(eq(sheets.userId, userId))
+    .groupBy(sheets.id)
+    .orderBy(desc(sheets.createdAt));
 }
 
 /**
@@ -47,46 +47,46 @@ export function listSessions(userId: string) {
 export function getSessionItems(sessionId: string, userId: string) {
   return db
     .select({
-      id: printSessionItems.id,
-      text: printSessionItems.text,
-      pinyin: printSessionItems.pinyin,
+      id: sheetItems.id,
+      text: sheetItems.text,
+      pinyin: sheetItems.pinyin,
       state: shengzi.state,
       shengziId: shengzi.id,
       hint: shengzi.hint,
     })
-    .from(printSessionItems)
+    .from(sheetItems)
     .innerJoin(
-      printSessions,
-      eq(printSessionItems.sessionId, printSessions.id),
+      sheets,
+      eq(sheetItems.sessionId, sheets.id),
     )
     .leftJoin(
       shengzi,
       and(
         eq(shengzi.userId, userId),
         or(
-          eq(shengzi.id, printSessionItems.shengziId),
+          eq(shengzi.id, sheetItems.shengziId),
           and(
             // Items made before the fix carry no id: the snapshot text, unique
             // within the user's rows, still names their 生字詞.
-            isNull(printSessionItems.shengziId),
-            eq(shengzi.text, printSessionItems.text),
+            isNull(sheetItems.shengziId),
+            eq(shengzi.text, sheetItems.text),
           ),
         ),
       ),
     )
     .where(
       and(
-        eq(printSessionItems.sessionId, sessionId),
-        eq(printSessions.userId, userId),
+        eq(sheetItems.sessionId, sessionId),
+        eq(sheets.userId, userId),
       ),
     )
-    .orderBy(sql`${printSessionItems.itemIndex}::int`);
+    .orderBy(sql`${sheetItems.itemIndex}::int`);
 }
 
 /** The session when it is this user's; nothing for another user's id. */
 export function getSession(sessionId: string, userId: string) {
   return db
     .select()
-    .from(printSessions)
-    .where(ownedRow(printSessions, sessionId, userId));
+    .from(sheets)
+    .where(ownedRow(sheets, sessionId, userId));
 }

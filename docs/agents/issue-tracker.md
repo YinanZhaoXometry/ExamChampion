@@ -76,6 +76,15 @@ phase 5 (`phase-5-users/epic-1-users` ↔
 build order. The epic's own Requirements restart at R1 inside each epic, so a
 spec cites the parent id too (`R2 (parent R6)`).
 
+**A Phase without a BMad epic (recorded 2026-11-30, phase 6):** the merge
+with math-champion is repo engineering, not an epic of either PRD, so it has
+no ticket under `docs/initiative-*/`. It is tracked only in
+`.scratch/phase-6-merge-math-champion/epic-1-merge-math-champion/`; its
+decisions — the owner's and the coach's defaults — are listed in AGENTS.md
+§What this is. Its spec was not committed on `main` before the worktree
+opened (the owner had not asked for a commit): it was committed with the
+Phase branch and reached `main` with the merge.
+
 ## When a skill says "publish to the issue tracker"
 
 Create the file inside the Epic directory, creating directories as needed:
