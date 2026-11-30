@@ -2,13 +2,8 @@
 
 import { useState, useTransition } from "react";
 
-// 客戶端組件不直接 import feature action——保存動作由路由層組合注入
-// （app/(user)/settings/actions.ts 的 saveSettingsAction：保存＋AD-8 閾值重算），
-// feature→app 方向以 props 傳遞保持 AD-11 無環。
-import type {
-  SaveSettingsInput,
-  SaveSettingsResult,
-} from "@/features/settings/actions";
+// 設定變更屬 Learning Transition（與掌握狀態重放、推薦快照重算原子聯動），
+// 由路由層注入 transitions.updateGuidance 保持 AD-11 單向無環。
 import { GRADES } from "@/features/settings/constants";
 import type { UserSettings } from "@/features/settings/queries";
 
@@ -88,10 +83,16 @@ function Stepper({
  */
 export function SettingsForm({
   initial,
-  onSaveAction,
+  onUpdateGuidance,
 }: {
   initial: UserSettings;
-  onSaveAction: (input: SaveSettingsInput) => Promise<SaveSettingsResult>;
+  onUpdateGuidance: (input: {
+    settings: {
+      grade: string | null;
+      masteryThreshold: number;
+      lightsWindow: number;
+    };
+  }) => Promise<{ ok: true; goalId: string | null } | { ok: false; error: string }>;
 }) {
   const [grade, setGrade] = useState<string>(initial.grade ?? "");
   const [masteryThreshold, setMasteryThreshold] = useState(initial.masteryThreshold);
@@ -102,10 +103,12 @@ export function SettingsForm({
   function onSave() {
     setStatus(null);
     startTransition(async () => {
-      const result: SaveSettingsResult = await onSaveAction({
-        grade: grade === "" ? null : grade,
-        masteryThreshold,
-        lightsWindow,
+      const result = await onUpdateGuidance({
+        settings: {
+          grade: grade === "" ? null : grade,
+          masteryThreshold,
+          lightsWindow,
+        },
       });
       if (result.ok) {
         setStatus({ tone: "ok", message: "已儲存設定" });

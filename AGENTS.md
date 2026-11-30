@@ -1,7 +1,6 @@
 # AGENTS.md
 
-Guidance for AI agents working in this repository. The operating loop is the
-solo-owner + agent dev workflow: see `docs/agents/workflow.md`.
+Guidance for AI agents working in this repository.
 
 ## What this is
 
@@ -11,18 +10,18 @@ Vercel; Neon Postgres + Drizzle ORM; Better Auth (Google); AI via BigModel
 GLM; files on Cloudflare R2. Architecture invariants live in
 `docs/architecture/math-champion/architecture-math-champion.md`
 (the spine, AD-1..12) — binding for all code. Repo shape: single package,
-single context (the Next.js app sits at the repo root). Coordination is
-docs-as-coordination: planning state lives in committed files on `main` (the
-`.scratch/` board), never in chat history or uncommitted local files.
+single context (the Next.js app sits at the repo root).
 
 ## Repo layout
 
 ```
 AGENTS.md                    ← this file: repo brain
+GLOSSARY.md                  ← canonical domain glossary (ubiquitous language)
 README.md                    ← public blurb (minimal)
 src/
   app/                       ← 路由壳（页面组装 feature 组件，不放业务逻辑）
-  features/<domain>/         ← 领域切片：schema.ts + queries.ts + actions.ts + index.ts
+  features/transitions/      ← 学习状态变更深模块（recordAttempt / updateGuidance / curateStudyBook：单事务 + 缓存失效 + after() 推荐重算）
+  features/<domain>/         ← 领域切片：schema.ts + queries.ts + writers.ts + actions.ts + index.ts
   lib/{auth,ai,storage}/     ← 横切接缝（见 Architecture）
   db/                        ← drizzle client + schema 聚合 + migrations/
   env.ts                     ← 唯一环境变量入口（zod 校验）
@@ -30,58 +29,45 @@ src/
 .env.example                 ← 环境变量样例（真实值在 Vercel env / 本地 .env.local）
 docs/
   deployment.md              ← 部署与本地启动实操手册（四把钥匙/Vercel/运维）
-  agents/
-    workflow.md                ← process contract: epic lifecycle, worktrees, claims
-    issue-tracker.md           ← the .scratch/ board conventions (the tracker)
-    triage-labels.md           ← triage roles as board Status strings
-    domain.md                  ← glossary/ADR reading rules (files created lazily)
-.scratch/
-  phase-1/roadmap.md         ← the board: one row per epic, never pre-filed
-package.json                 ← scripts + gate 编排（npm run spec = every gate）
-scripts/check-gate-sync.sh   ← gate-sync implementation
-.github/workflows/ci.yml     ← CI mirror of `npm run spec`
-docs/
   product/                   ← PRD 及 addendum/评审/memlog（prd-{slug}/）+ initiative 工单
   architecture/              ← 架构 spine 及评审/memlog（{slug}/）
   reviews/                   ← 集成代码评审
-  deployment.md              ← 部署与本地启动实操手册（钥匙/Vercel/运维）
-
-Declared homes（artifact class → 住址；懒创建）：
-  brief → docs/product/brief-{name}/ · UX → docs/design/（DESIGN.md+EXPERIENCE.md；
-  当前交互基线=throwaway/prototype-ui-walkthrough 分支原型）· PRD →
-  docs/product/prd-{slug}/ · 架构 spine → docs/architecture/{slug}/ ·
-  ADR → docs/adr/ · 术语表 → 根 GLOSSARY.md · 工单 → .scratch/
+package.json                 ← scripts + gate 编排（pnpm run spec = every gate）+ packageManager（pnpm 版本唯一来源）
+pnpm-lock.yaml               ← 唯一 lockfile（无 package-lock.json；registry 无关）
+scripts/check-gate-sync.sh   ← gate-sync implementation
+.github/workflows/ci.yml     ← CI mirror of `pnpm run spec`
 
 _bmad/                       ← BMad 脚本基建——仓库唯一获准的工具目录
-                                （owner 批准 2026-11-23）；工具产物一律落 docs/ 的
-                                declared homes，工具不自带输出基建
+                                （owner 批准 2026-11-23）；工具产物一律落 docs/，
+                                工具不自带输出基建
 ```
 
 ## Commands
 
 ```
-npm run spec           # every gate, CI-mirrored order; nonzero on first failure
-npm run gate-sync      # run one gate (same entry the spec chain uses)
-npm run dev            # next dev（Turbopack）
-npm run build          # next build
-npm run lint           # eslint（flat config）
-npm run typecheck      # tsc --noEmit
-npx drizzle-kit generate   # 由 src/db/schema.ts 生成迁移
-npx drizzle-kit migrate    # 应用迁移到 DATABASE_URL
-npm run db-contract        # generate + git diff 校验迁移与 schema 无漂移
+pnpm install           # 装依赖（lockfile 变更后；CI 同款加 --frozen-lockfile）
+pnpm run spec           # every gate, CI-mirrored order; nonzero on first failure
+pnpm run gate-sync      # run one gate (same entry the spec chain uses)
+pnpm run dev            # next dev（Turbopack）
+pnpm run build          # next build
+pnpm run lint           # eslint（flat config）
+pnpm run typecheck      # next typegen（生成路由类型）+ tsc --noEmit
+pnpm exec drizzle-kit generate   # 由 src/db/schema.ts 生成迁移
+pnpm exec drizzle-kit migrate    # 应用迁移到 DATABASE_URL
+pnpm run db-contract        # generate + git diff 校验迁移与 schema 无漂移
 ```
 
-Gates run today (2026-11-23):
+Gates run today (2026-11-29):
 
-<!-- gates:begin — keep in sync with package.json `spec` chain and CI (ci.yml runs `npm run spec`) -->
+<!-- gates:begin — keep in sync with package.json `spec` chain and CI (ci.yml runs `pnpm run spec`) -->
 1. gate-sync — AGENTS.md gate list ⇄ package.json `spec` chain ⇄ CI mirror stay in lockstep
 2. lint — eslint 零告警
-3. typecheck — tsc --noEmit 零错误
+3. typecheck — next typegen + tsc --noEmit 零错误（路由类型须先生成，见 Gotchas）
 4. test — vitest run 全过（掌握状态机 + AI 生成 mock 测试）
 5. db-contract — drizzle-kit generate 后 `git diff --exit-code` 迁移与 schema 无漂移
 <!-- gates:end -->
 
-Keep in sync with CI: `.github/workflows/ci.yml` runs `npm run spec` — same
+Keep in sync with CI: `.github/workflows/ci.yml` runs `pnpm run spec` — same
 steps, same order. A gate change lands in all three places in one commit.
 
 ## Architecture
@@ -90,23 +76,27 @@ Stack: Next.js 16 App Router, server-first modular monolith. The ONE seam for
 each cross-cutting concern (invariants in the spine, AD-1..12):
 
 - **Auth** → `src/lib/auth`（Better Auth：Google 社交 + 邮箱密码双通道；role 门禁在 /admin layout 与 admin Server Actions 复查，`src/proxy.ts` 只做会话存在性检查）
-- **Data access** → `src/db`（Drizzle client + schema 聚合）；每 feature 的读写只在其 `features/<domain>/queries.ts|actions.ts`，feature 间只经 `index.ts` 导出、单向依赖（AD-11）
+- **Data access** → `src/db`（Drizzle client + schema 聚合）；每 feature 的读写只在其 `features/<domain>/queries.ts|writers.ts|actions.ts`，feature 间只经 `index.ts` 导出、单向依赖（AD-11，`app → transitions → {agent,bank,book,goals,practice,print,settings}`）
 - **Provider/AI** → `src/lib/ai`（AI SDK 7 → BigModel GLM，模型名走 env；结构化输出+自检，仅服务端）
 - **File storage** → `src/lib/storage`（R2 单桶 presigned PUT / 桶自定义域名读）
-- **State mutation** → Server Actions（`features/<domain>/actions.ts`）；掌握状态唯一状态机在 `practice`（AD-8），attempts append-only
+- **State mutation** → 跨切片学习状态变更统一经 `features/transitions` 的 3 个 Server Actions（`recordAttempt` / `updateGuidance` / `curateStudyBook`）单事务编排 + 缓存失效 + `after()` 推荐快照重算；叶节点动作保留在 `features/<domain>/actions.ts`；掌握状态唯一状态机在 `practice`（AD-8），attempts append-only
 - **Config** → `src/env.ts`（zod 校验的唯一 env 入口，服务端专用）
 
 ## Conventions
 
 Enforced conventions only — each with its gate or check:
 
-- **Board is the only tracker** — planning state lives in committed
-  `.scratch/` files on `main`, not GitHub Issues; enforced by review plus the
-  cross-session rules in `docs/agents/workflow.md`.
 - **Gate sequence lockstep** — the AGENTS.md gate list, the `package.json`
   `spec` script chain, and CI stay identical; enforced by the `gate-sync` gate.
 - **Server-first** — mutations only via Server Actions; no third business API
   beyond AI-stream / presign Route Handlers; enforced by review (AD-1).
+- **pnpm only** — 包管理器唯一为 pnpm，版本钉在 `package.json` 的
+  `packageManager`（本机 / GitHub CI 同读此值）；唯一 lockfile 是 `pnpm-lock.yaml`，
+  `package-lock.json` 不得回流。pnpm 隔离布局不暴露传递依赖：import 了谁就声明谁，
+  别用 `shamefully-hoist` 掩盖。依赖的安装脚本默认不执行，确需执行的加进
+  `package.json` 的 `pnpm.onlyBuiltDependencies`（现仅 esbuild）。enforced by
+  typecheck（幽灵依赖即红）+ CI 的 `--frozen-lockfile`（package.json 与 lockfile
+  漂移即红）。
 
 ## State truth
 
@@ -133,10 +123,12 @@ Persisted keys（表）— owner file `src/db/schema.ts`（聚合），当前：
 
 ## Gotchas
 
-- **AI agent 会话里裸 `npm`/`npx`/`node` 会挂**（incident 2026-11-23）：zcode/zsh
+- **AI agent 会话里裸 `node`/`npm`/`npx` 会挂**（incident 2026-11-23）：zcode/zsh
   启动脚本注入的 nvm 懒加载别名在非交互 shell 报 `command not found:
-  _nvm_lazy_load`（owner 自己的终端正常）。规则：agent 会话一律显式
-  `/opt/homebrew/bin/{npm,npx,node}`；owner 终端不受影响。
+  _nvm_lazy_load`（owner 自己的终端正常）。裸 `pnpm` 不受影响（走
+  `~/Library/pnpm/pnpm`，并按 `packageManager` 自动切到钉住的版本）；项目命令一律
+  用 `pnpm`，`pnpm run gate-sync` 内部经 `sh` 调 node 也不受影响。确实需要
+  node/npm/npx 时显式 `/opt/homebrew/bin/{node,npm,npx}`；owner 终端不受影响。
 - **并行 Lane 各自生成 drizzle 迁移会在合并时对撞**（incident 2026-11-23）：
   Lane A/B 各从自己的分支基态 generate 出编号相同的 `0000_*` 迁移与 journal，
   合并时 `meta/_journal.json` add/add 冲突且两边 schema 快照互不兼容。规则：
@@ -149,37 +141,31 @@ Persisted keys（表）— owner file `src/db/schema.ts`（聚合），当前：
   Lane（B）按自己声明的 stub 签名写调用点，与先合并 Lane（A）的真实导出
   （更丰富的类型）typecheck 冲突。规则：stub 一律以"真实实现方"为准——merger
   改后合并方的调用点，不改先合并方的导出面。
-- **npm 11.3 arborist 对 better-auth⇄vitest 的 peerOptional 解析会假失败**（incident
-  2026-11-23）：引入 vitest 时 `npm install` 报 peer 冲突，`npm install
-  --legacy-peer-deps` 一次后 lockfile 稳定，此后普通 install 可用。CI 的 `npm ci`
-  按 lockfile 装，不受影响；新 worktree 首次 bootstrap 若遇同类报错，同样加
-  `--legacy-peer-deps` 一次即可。
+- **pnpm 隔离布局会把幽灵依赖变成 typecheck 错误**（incident 2026-11-29，npm→pnpm
+  迁移）：三个 `*.test.ts` 直接 `import type … from "@ai-sdk/provider"`，但它只是
+  `ai` 的传递依赖——npm 平铺布局下碰巧可解析，换 pnpm 后
+  `TS2307: Cannot find module '@ai-sdk/provider'`。规则：import 了谁就把谁写进
+  package.json（已加 devDependency，版本跟 `ai` 钉的 `@ai-sdk/provider` 同版），
+  不要用 `shamefully-hoist` / `node-linker=hoisted` 掩盖。附带作废：原 npm 11.3
+  arborist 对 better-auth⇄vitest 的 peerOptional 假失败（incident 2026-11-23，靠
+  `--legacy-peer-deps` 绕过）在 pnpm 下不存在，该 workaround 不再需要。
+- **Vercel 选 pnpm 版本不看 `packageManager`，看 lockfile 的 `lockfileVersion`**
+  （2026-11-29，web-verified）：不开 Corepack 时 `lockfileVersion: '9.0'` → Vercel
+  用 pnpm 9/10 安装；要让它精确用钉住的版本，需在 Vercel 项目环境变量加
+  `ENABLE_EXPERIMENTAL_COREPACK=1`。这是 `packageManager` 钉 **10.x** 而非最新的
+  12.x 的原因——pnpm 12 实测仍写 `lockfileVersion: '9.0'`，Vercel 文档的映射表最高
+  只到 pnpm 10，钉 11/12 会造成本机新、Vercel 旧的大版本错位。规则：升 pnpm 大
+  版本前先开 Vercel Corepack 并验证一次 Preview 部署。
+- **typecheck 门依赖 Next 生成的路由类型**（2026-11-29 修复）：`LayoutProps<"/">` /
+  `PageProps` 等全局类型由 Next 生成在 `.next/types/`（gitignored），冷检出的 CI 没有
+  任何构建产物，裸 `tsc --noEmit` 必报 `TS2304: Cannot find name 'LayoutProps'`——本地
+  能过只是因为有历史产物（main 上 CI 失败的根因，run 45207311253）。规则：
+  `typecheck` 脚本 = `next typegen && tsc --noEmit`，不要改回裸 tsc；怀疑本地
+  typecheck 结果时，先移走 `.next/` 再跑一次，复现 CI 视角。
 - **create-next-app 会覆写既有文件的 repo brain**（2026-11-23）：CNA 自带
   `AGENTS.md`/`README.md`/`.gitignore`，并入非空仓库时必须 exclude 这三者并
   `git diff AGENTS.md` 校验——本次 CNA 的 agent-rules 块曾整个覆盖本文件，
   从 git 恢复后与 Next 块合并共存。规则：向非空仓库引入脚手架，先列冲突清单再 rsync。
-
-## Agent skills
-
-### Workflow
-
-Epic lifecycle, routing ladder, worktree + claim discipline:
-`docs/agents/workflow.md`.
-
-### Issue tracker
-
-Local markdown board under `.scratch/` (not GitHub Issues):
-`docs/agents/issue-tracker.md`.
-
-### Triage labels
-
-The five canonical roles map to board `Status:` strings; done =
-`done <date> — <commits>`: `docs/agents/triage-labels.md`.
-
-### Domain docs
-
-Single-context: root `GLOSSARY.md` + `docs/adr/`, created lazily:
-`docs/agents/domain.md`.
 
 <!-- BEGIN:nextjs-agent-rules -->
 

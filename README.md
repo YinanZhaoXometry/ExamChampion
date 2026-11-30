@@ -15,15 +15,15 @@
 - **三策略變式**：數值替換 · 同類變式 · 進階拔高，全部附答案解析
 - **列印模式**：選題生成 A4 紙本練習（護眼），家長批改結果計入紅綠燈
 - **社群題庫**：自錄題可公開分享（署名 + 頂/踩），管理員獨立維護介面
-
+<!--  -->
 ## 快速開始
 
 ```bash
-npm install
+pnpm install                 # 包管理器固定 pnpm；版本見 package.json 的 packageManager
 cp .env.example .env.local   # 填入真實值（最少：DATABASE_URL + BETTER_AUTH_SECRET）
-npx drizzle-kit migrate      # 建表（Neon Postgres）
-npm run seed:demo            # 演示帳號 + 預置題庫/學習本/軌跡（可重跑）
-npm run dev                  # http://localhost:3000
+pnpm exec drizzle-kit migrate  # 建表（Neon Postgres）
+pnpm run seed:demo           # 演示帳號 + 預置題庫/學習本/軌跡（可重跑）
+pnpm run dev                 # http://localhost:3000
 ```
 
 演示帳號：`demo@mathchampion.app` / `demo1234`（管理員，含預置內容）。
@@ -39,9 +39,8 @@ Cloudflare R2 · Vercel。架構不變量（AD-1..12）見
 ## 開發
 
 ```bash
-npm run spec    # 每道門禁（gate-sync / lint / typecheck / vitest），CI 同序鏡像
-npm run dev     # 本地開發（Turbopack）
+pnpm run spec    # 每道門禁（gate-sync / lint / typecheck / vitest / db-contract），CI 同序鏡像
+pnpm run dev     # 本地開發（Turbopack）
 ```
 
-規劃看板在 `.scratch/`，倉庫大腦在 [AGENTS.md](AGENTS.md)，協作流程在
-[docs/agents/workflow.md](docs/agents/workflow.md)。
+倉庫大腦在 [AGENTS.md](AGENTS.md)。

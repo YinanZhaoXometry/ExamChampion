@@ -1,4 +1,4 @@
-import { and, asc, eq } from "drizzle-orm";
+import { asc, eq } from "drizzle-orm";
 
 import { db } from "@/db";
 
@@ -53,14 +53,6 @@ export async function getRecentGoal(userId: string): Promise<ExamGoal | null> {
 
   const today = todayStr();
   return goals.find((g) => g.date >= today) ?? goals[goals.length - 1];
-}
-
-/** setRecent / deleteGoal 內部的 pin 維護：清空該用戶全部 is_recent。 */
-export async function clearRecentFlag(userId: string): Promise<void> {
-  await db
-    .update(examGoals)
-    .set({ isRecent: false, updatedAt: new Date() })
-    .where(and(eq(examGoals.userId, userId), eq(examGoals.isRecent, true)));
 }
 
 /**

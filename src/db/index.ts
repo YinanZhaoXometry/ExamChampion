@@ -9,3 +9,8 @@ import * as schema from "./schema";
 const client = postgres(env().DATABASE_URL, { max: 5 });
 
 export const db = drizzle(client, { schema });
+
+export type DbClient = typeof db;
+export type DbTx = Parameters<Parameters<DbClient["transaction"]>[0]>[0];
+export type DbExecutor = DbClient | DbTx;
+

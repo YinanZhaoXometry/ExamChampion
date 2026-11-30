@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 
 import QuestionMarkdown from "@/components/question-markdown";
 
-import { createSession, finishSession, markResult } from "./actions";
+import { createSession, finishSession } from "./actions";
 import type { PrintSessionDetailItem, PrintSessionStatus } from "./queries";
 
 /**
@@ -38,6 +38,22 @@ export type PrintDetailClientProps = {
   lightsWindow: number;
   /** ?only=<ordinal>：null = 打印全冊。 */
   onlyOrdinal: number | null;
+  /** 批改動作由路由層注入 transitions.recordAttempt（單事務寫紅綠燈 + 掌握 + 登記列）。 */
+  onGradeItem: (input: {
+    sessionId: string;
+    questionId: string;
+    result: "G" | "R";
+  }) => Promise<
+    | {
+        ok: true;
+        streak: number;
+        mastered: boolean;
+        justMastered: boolean;
+        threshold: number;
+        sessionDone: boolean;
+      }
+    | { ok: false; error: string }
+  >;
 };
 
 /** 紅綠燈窗口單行（G=綠 / R=紅 / 未作答=灰，新→舊；展示用本地小組件）。 */
@@ -73,6 +89,7 @@ export function PrintDetailClient({
   items,
   lightsWindow,
   onlyOrdinal,
+  onGradeItem,
 }: PrintDetailClientProps) {
   const router = useRouter();
   const [showAll, setShowAll] = useState(false);
@@ -124,7 +141,7 @@ export function PrintDetailClient({
     setPendingQuestion(questionId);
     setError(null);
     void (async () => {
-      const outcome = await markResult({
+      const outcome = await onGradeItem({
         sessionId: session.id,
         questionId,
         result,

@@ -7,23 +7,13 @@ import { z } from "zod";
 import { db } from "@/db";
 import { auth } from "@/lib/auth";
 
-import { questionTags, questions } from "../schema";
 import { revalidateKeys } from "../revalidate-keys";
+import { insertMotherQuestionInTx } from "../writer";
 
 /**
- * createQuestion —— 題目唯一寫入口（spec B4 / AD-9）。
- * 手錄、管理員新增、AI 確認、公開分享都是它的調用方。
- *
- * 服務端裁定的欄位（客戶端載荷不可傳入，輸入類型中不存在）：
- * - origin：按會話角色裁定——admin → 'official'，其餘 → 'community'；
- *   'ai' 將由 agent epic 的服務端確認路徑擴展本裁定函數，同樣不由客戶端傳入。
- * - uploader_id：取會話用戶。
- * - status：恆為 'active'（下架走軟刪 Action，見 B6）。
- * visibility 是 FR-34 明文的用戶選擇（epic-08 澄清：不在 AD-9 服務端裁定三項
- * origin/uploader/status 之列）：輸入欄位為 `share`（'private'|'public'，預設
- * private），服務端 zod 枚舉校驗後落 visibility 列。`visibility` 輸入欄位保留
- * 給已合併的管理端調用方（create-question-dialog），`share` 為 B1 規範面、
- * 兩者同傳時 `share` 優先。
+ * createQuestion —— 管理端題目新增 Server Action（AD-1 / AD-4 / AD-9）。
+ * 底層調用全倉唯一 `insert(questions)` 寫入核 `insertMotherQuestionInTx`；
+ * 學生端手錄與識題確認經 `transitions.curateStudyBook` 在同一事務內委派同一寫入核。
  */
 const createQuestionInputSchema = z.object({
   title: z.string().trim().min(1, "標題不可為空").max(120),
@@ -55,35 +45,21 @@ export async function createQuestion(
   }
   const { title, bodyMd, answerMd, analysisMd, tagIds } = parsed.data;
   const visibility = parsed.data.share ?? parsed.data.visibility ?? "private";
-
-  // AD-9：origin / uploader_id / status 全部服務端裁定。
-  const origin =
-    session.user.role === "admin" ? ("official" as const) : ("community" as const);
+  const role = session.user.role === "admin" ? "admin" : "user";
 
   try {
-    const questionId = await db.transaction(async (tx) => {
-      const [row] = await tx
-        .insert(questions)
-        .values({
-          title,
-          bodyMd,
-          answerMd,
-          analysisMd: analysisMd ? analysisMd : null,
-          visibility,
-          origin,
-          uploaderId: session.user.id,
-          status: "active",
-        })
-        .returning({ id: questions.id });
-
-      if (tagIds && tagIds.length > 0) {
-        await tx
-          .insert(questionTags)
-          .values(tagIds.map((tagId) => ({ questionId: row.id, tagId })));
-      }
-
-      return row.id;
-    });
+    const { questionId } = await db.transaction((tx) =>
+      insertMotherQuestionInTx(tx, {
+        userId: session.user.id,
+        role,
+        title,
+        bodyMd,
+        answerMd,
+        analysisMd,
+        tagIds,
+        visibility,
+      }),
+    );
 
     revalidatePath(revalidateKeys.bank);
     revalidatePath(revalidateKeys.admin);

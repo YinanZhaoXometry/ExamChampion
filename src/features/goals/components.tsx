@@ -2,15 +2,22 @@
 
 import { useState, useSyncExternalStore, useTransition } from "react";
 
-import {
-  createGoal,
-  deleteGoal,
-  setRecent,
-  updateGoal,
-  type GoalActionResult,
-  type GoalFieldsInput,
-} from "@/features/goals/actions";
 import type { ExamGoal } from "@/features/goals/queries";
+
+type GoalGuidanceAction = (input: {
+  goal:
+    | {
+        op: "save";
+        goalId?: string | null;
+        name: string;
+        date: string;
+        goalTopics?: string[];
+      }
+    | { op: "delete"; goalId: string }
+    | { op: "pinRecent"; goalId: string };
+}) => Promise<
+  { ok: true; goalId: string | null } | { ok: false; error: string }
+>;
 
 /**
  * 倒計時在**客戶端**算（spec B4 / FR-8）：目標日為日期語義，
@@ -65,21 +72,13 @@ function GoalForm({
   tags,
   onClose,
   onSaved,
-  saveAction,
+  onUpdateGuidance,
 }: {
   goal: ExamGoal | null;
   tags: string[];
   onClose: () => void;
   onSaved: (message: string) => void;
-  /**
-   * 保存動作由路由層注入（AD-11 / spec B2 ②）：頁面傳組合好的
-   * saveGoalAction（create/update ＋ 推薦快照重算第二動作）；缺省直連
-   * feature 動作（組件可獨立使用），首頁場景由路由層覆寫。
-   */
-  saveAction?: (
-    goalId: string | null,
-    input: GoalFieldsInput,
-  ) => Promise<GoalActionResult>;
+  onUpdateGuidance: GoalGuidanceAction;
 }) {
   const [name, setName] = useState(goal?.name ?? "");
   const [date, setDate] = useState(goal?.date ?? "");
@@ -95,13 +94,16 @@ function GoalForm({
 
   function submit() {
     setError(null);
-    const fields: GoalFieldsInput = { name, date, goalTopics: topics };
     startTransition(async () => {
-      const result = saveAction
-        ? await saveAction(goal ? goal.id : null, fields)
-        : goal
-          ? await updateGoal(goal.id, fields)
-          : await createGoal(fields);
+      const result = await onUpdateGuidance({
+        goal: {
+          op: "save",
+          goalId: goal ? goal.id : null,
+          name,
+          date,
+          goalTopics: topics,
+        },
+      });
       if (result.ok) {
         onSaved(goal ? "已更新目標" : "已建立目標");
         onClose();
@@ -188,15 +190,12 @@ function GoalForm({
 export function GoalManager({
   goals,
   tags,
-  saveAction,
+  onUpdateGuidance,
 }: {
   goals: ExamGoal[];
   tags: string[];
-  /** 透傳給 GoalForm 的路由層組合保存動作（可選，見 GoalForm 註記）。 */
-  saveAction?: (
-    goalId: string | null,
-    input: GoalFieldsInput,
-  ) => Promise<GoalActionResult>;
+  /** 由路由層注入 transitions.updateGuidance，統一覆蓋新增/編輯/刪除/設為最近。 */
+  onUpdateGuidance: GoalGuidanceAction;
 }) {
   const [editing, setEditing] = useState<ExamGoal | "new" | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -264,7 +263,13 @@ export function GoalManager({
                       className={smallBtn}
                       disabled={pending}
                       onClick={() =>
-                        runAction(() => setRecent(goal.id), "已設為最近目標")
+                        runAction(
+                          () =>
+                            onUpdateGuidance({
+                              goal: { op: "pinRecent", goalId: goal.id },
+                            }),
+                          "已設為最近目標",
+                        )
                       }
                     >
                       設為最近
@@ -283,7 +288,13 @@ export function GoalManager({
                     disabled={pending}
                     onClick={() => {
                       if (!window.confirm(`確定刪除「${goal.name}」？`)) return;
-                      runAction(() => deleteGoal(goal.id), "已刪除目標");
+                      runAction(
+                        () =>
+                          onUpdateGuidance({
+                            goal: { op: "delete", goalId: goal.id },
+                          }),
+                        "已刪除目標",
+                      );
                     }}
                   >
                     刪除
@@ -301,7 +312,7 @@ export function GoalManager({
           tags={tags}
           onClose={() => setEditing(null)}
           onSaved={setNotice}
-          saveAction={saveAction}
+          onUpdateGuidance={onUpdateGuidance}
         />
       )}
     </section>

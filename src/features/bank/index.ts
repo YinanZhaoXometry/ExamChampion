@@ -1,13 +1,18 @@
 /**
  * bank feature 的公共導出面（AD-11）：跨 feature / 路由層只准 import 本文件。
- * 導出：唯一寫入口 createQuestion（AD-9）、管理端標籤新增、題庫投票 setVote
- * （FR-35，epic-08）、查詢函數、revalidate 路徑常量。
+ * 導出：唯一母題寫入核 insertMotherQuestionInTx（AD-9）、管理端 createQuestion /
+ * addTag / removeQuestion、題庫投票 setVote、查詢函數、revalidate 路徑常量。
  */
 export {
   createQuestion,
   type CreateQuestionInput,
   type CreateQuestionResult,
 } from "./actions/create-question";
+export {
+  filterVisibleQuestionIdsInTx,
+  insertMotherQuestionInTx,
+  listTopicTagNamesInTx,
+} from "./writer";
 export {
   addTag,
   type AddTagInput,

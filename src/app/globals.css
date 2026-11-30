@@ -1,7 +1,9 @@
 @import "tailwindcss";
 
+/* 全站為硬編碼淺色設計，畫布色固定 #f6f7fb；不跟隨系統暗色模式
+   （否則暗色 body 會從 max-w 內容列兩側露出「黑邊」）。 */
 :root {
-  --background: #ffffff;
+  --background: #f6f7fb;
   --foreground: #171717;
 }
 
@@ -10,13 +12,6 @@
   --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
 }
 
 body {

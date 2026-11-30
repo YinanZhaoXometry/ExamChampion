@@ -1,8 +1,8 @@
 /**
  * 演示帳號種子腳本（owner 請求 2026-11-23）：
- *   npm run seed:demo        # = tsx --env-file=.env.local scripts/seed-demo.ts
+ *   pnpm run seed:demo       # = tsx --env-file=.env.local scripts/seed-demo.ts
  *
- * 前置：.env.local 已配真實 DATABASE_URL，且 `npx drizzle-kit migrate` 已跑。
+ * 前置：.env.local 已配真實 DATABASE_URL，且 `pnpm exec drizzle-kit migrate` 已跑。
  * 冪等：已存在同名演示題即整體跳過（安全重跑）。
  * 內容：demo@mathchampion.app / demo1234（role=admin）+ 標籤 + 4 道公開題
  * + 學習本（3 題）+ 目標 + 作答軌跡（紅綠燈/掌握進度可見）。

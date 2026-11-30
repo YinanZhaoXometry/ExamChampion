@@ -5,10 +5,9 @@ import { getQuestionForUser } from "@/features/bank";
 import { getMastery, getRecentLights } from "@/features/practice";
 import { PracticeClient } from "@/features/practice/components";
 import { getLightsWindow, getMasteryThreshold } from "@/features/settings";
+import { recordAttempt } from "@/features/transitions";
 
 import { auth } from "@/lib/auth";
-
-import { recordAttemptAction } from "./actions";
 
 export const instant = false;
 
@@ -54,7 +53,7 @@ export default async function PracticePage({
       lights={lightsByQuestion[questionId] ?? []}
       threshold={threshold}
       lightsWindow={window}
-      recordAttemptAction={recordAttemptAction}
+      onAttempt={recordAttempt}
     />
   );
 }

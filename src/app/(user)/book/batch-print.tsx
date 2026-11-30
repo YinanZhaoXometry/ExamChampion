@@ -10,7 +10,7 @@ import {
 } from "react";
 import { useRouter } from "next/navigation";
 
-import { createSession } from "@/features/print";
+import { createPrintSessionAction } from "./actions";
 
 /**
  * 學習本批量勾選 → 列印練習（ticket 03 / FR-29 入口① / spec B2）：路由層
@@ -64,7 +64,7 @@ export function BookPrintBatchProvider({ children }: { children: ReactNode }) {
     setPending(true);
     setError(null);
     void (async () => {
-      const result = await createSession({ questionIds: [...selected] });
+      const result = await createPrintSessionAction({ questionIds: [...selected] });
       setPending(false);
       if (result.ok) {
         setSelected(new Set());

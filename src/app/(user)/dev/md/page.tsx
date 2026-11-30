@@ -67,7 +67,7 @@ export default async function DevMarkdownPage() {
   if (!session) redirect("/login");
 
   return (
-    <main className="mx-auto min-h-screen w-full max-w-3xl bg-[#f6f7fb] px-6 py-10">
+    <main className="mx-auto min-h-screen w-full max-w-3xl px-6 py-10">
       <h1 className="mb-1 text-2xl font-extrabold text-[#1e293b]">
         QuestionMarkdown 核驗頁
       </h1>

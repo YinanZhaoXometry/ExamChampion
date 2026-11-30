@@ -26,7 +26,7 @@ export default async function PrintPage() {
 
   // 選題器清單：默認本（首訪自動建，spec book B2）；mastered 由 practice
   // 唯一推導（book queries 內部消費，AD-8）。
-  const book = await getOrCreateDefaultBook();
+  const book = await getOrCreateDefaultBook(userId);
   const bookItems = await getBookQuestions(userId, book.id);
   const pickerItems = bookItems.map((i) => ({
     questionId: i.questionId,

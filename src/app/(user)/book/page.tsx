@@ -18,6 +18,10 @@ import {
 import { LightsRow, RemoveFromBookButton } from "@/features/book/components";
 import { ManualEntryDialog } from "@/features/book/manual-entry-dialog";
 import { getLightsWindow, getMasteryThreshold } from "@/features/settings";
+import {
+  curateStudyBook,
+  type CurateStudyBookAction,
+} from "@/features/transitions";
 
 import { auth } from "@/lib/auth";
 import { publicUrl } from "@/lib/storage";
@@ -74,7 +78,7 @@ export default async function BookPage({
 
   // 首訪自動建默認本（spec B2；getOrCreateDefaultBook 不含 revalidate，
   // 渲染期調用安全）。
-  const book = await getOrCreateDefaultBook();
+  const book = await getOrCreateDefaultBook(userId);
   const [items, allTags] = await Promise.all([
     getBookQuestions(userId, book.id),
     listTags(userId),
@@ -190,7 +194,12 @@ export default async function BookPage({
 
             {/* 手動錄入（FR-11 渠道② / ticket 03：提交走 importManual 唯一組合口） */}
             <div className="mt-2">
-              <ManualEntryDialog gradeTags={gradeTags} topicTags={topicTags} />
+              <ManualEntryDialog
+                bookId={book.id}
+                gradeTags={gradeTags}
+                topicTags={topicTags}
+                onCurateBook={curateStudyBook}
+              />
             </div>
           </section>
 
@@ -218,11 +227,13 @@ export default async function BookPage({
               {visibleItems.map((item) => (
                 <BookCard
                   key={item.questionId}
+                  bookId={book.id}
                   item={item}
                   selected={selected?.questionId === item.questionId}
                   filter={filter}
                   lightsWindow={lightsWindow}
                   isNew={item.questionId === newParam}
+                  onCurateBook={curateStudyBook}
                 />
               ))}
             </ul>
@@ -249,7 +260,11 @@ export default async function BookPage({
                 <h2 className="text-xl font-extrabold text-[#1e293b]">
                   {detail.title}
                 </h2>
-                <RemoveFromBookButton questionId={detail.id} />
+                <RemoveFromBookButton
+                  bookId={book.id}
+                  questionId={detail.id}
+                  onCurateBook={curateStudyBook}
+                />
               </div>
 
               {detail.tags.length > 0 ? (
@@ -360,6 +375,7 @@ export default async function BookPage({
           initialMessages={threadViews}
           gradeTags={gradeTags}
           topicTags={topicTags}
+          onCurateBook={curateStudyBook}
         />
       </main>
     </div>
@@ -369,17 +385,21 @@ export default async function BookPage({
 
 /** 左列題卡（FR-13/14）：勾選佔位 + 標題/標籤/紅綠燈/徽章/移出；isNew 為手錄後「新收錄」標記。 */
 function BookCard({
+  bookId,
   item,
   selected,
   filter,
   lightsWindow,
   isNew = false,
+  onCurateBook,
 }: {
+  bookId: string;
   item: BookQuestionListItem;
   selected: boolean;
   filter: BookFilter;
   lightsWindow: number;
   isNew?: boolean;
+  onCurateBook: CurateStudyBookAction;
 }) {
   return (
     <li
@@ -435,7 +455,11 @@ function BookCard({
           </div>
         </Link>
         {item.available ? (
-          <RemoveFromBookButton questionId={item.questionId} />
+          <RemoveFromBookButton
+            bookId={bookId}
+            questionId={item.questionId}
+            onCurateBook={onCurateBook}
+          />
         ) : null}
       </div>
     </li>

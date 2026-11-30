@@ -7,7 +7,7 @@ import {
 
 /**
  * Better Auth 核心表（user/session/account/verification）由
- * `npx @better-auth/cli generate` 生成后并入本文件 —— 生成版本为准（AD-4）。
+ * `pnpm dlx @better-auth/cli generate` 生成后并入本文件 —— 生成版本为准（AD-4）。
  * 当前手写骨架仅用于脚手架可启动；接入真实登录前必须跑一次生成并合并。
  * `role` 是本项目对 user 表的扩展列（AD-4：'user' | 'admin'）。
  */

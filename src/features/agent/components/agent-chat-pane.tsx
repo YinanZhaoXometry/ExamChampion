@@ -25,6 +25,22 @@ import { ExtractionCard } from "./extraction-card";
  */
 
 type TagOption = { id: string; name: string };
+type IntakeAction = (input: {
+  op: "intake";
+  bookId?: string;
+  draft: {
+    title: string;
+    bodyMd: string;
+    answerMd: string;
+    analysisMd?: string;
+    tagIds?: string[];
+    share?: "private" | "public";
+  };
+  extractionImageKeys?: string[];
+}) => Promise<
+  | { ok: true; bookId: string; questionId: string }
+  | { ok: false; error: string }
+>;
 
 type CandidateCard = {
   id: string;
@@ -41,6 +57,7 @@ export function AgentChatPane({
   initialMessages,
   gradeTags,
   topicTags,
+  onCurateBook,
   onClose,
 }: {
   bookId: string;
@@ -48,6 +65,7 @@ export function AgentChatPane({
   initialMessages: ChatMessageView[];
   gradeTags: TagOption[];
   topicTags: TagOption[];
+  onCurateBook: IntakeAction;
   /** 窄屏抽屜的關閉鈕（桌面常駐形態不傳則不渲染）。 */
   onClose?: () => void;
 }) {
@@ -200,10 +218,12 @@ export function AgentChatPane({
             {cards.map((card) => (
               <ExtractionCard
                 key={card.id}
+                bookId={bookId}
                 candidate={card.candidate}
                 imageKeys={card.imageKeys}
                 gradeTags={gradeTags}
                 topicTags={topicTags}
+                onCurateBook={onCurateBook}
                 onDone={() => removeCard(card.id)}
               />
             ))}

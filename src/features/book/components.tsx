@@ -3,13 +3,10 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 
-import { addToBook, removeFromBook } from "./actions";
-
 /**
- * book 客戶端按鈕（AD-1）：唯一的交互葉子是 Server Action 調用按鈕——
- * 列表/詳情渲染保持服務器組件（server-first）。跨 feature 調用點由路由層
- * 把本組件作 render slot 傳入 bank 列表 / 首頁推薦卡（AD-11：避免
- * bank⇄book 反向 import，動作歸 book、組合歸路由層）。
+ * book 客戶端按鈕（AD-1 / AD-11）：
+ * 學習本成員變更屬 Learning Transition（影響推薦快照層級與點擊埋點），
+ * 動作由路由層注入 `transitions.curateStudyBook`（保持 AD-11 單向無環）。
  */
 
 /** 加燈一格（FR-13 展示）：G=綠 / R=紅 / 未作答=灰，新→舊。 */
@@ -41,19 +38,28 @@ export function LightsRow({
 }
 
 /**
- * 「＋匯入學習本 / 加入學習本」（FR-33 / spec B8）：調 book.addToBook
- * 冪等導入默認本；成功後 router.refresh 讓徽章與列表重取。
- * onAdded（spec B5 / epic 05）：成功後的附帶動作（首頁推薦卡傳點擊埋點
- * server action）；其失敗不影響「已加入」結果展示。
+ * 「＋匯入學習本 / 加入學習本」（FR-33 / spec B8）：經路由層注入的
+ * `curateStudyBook` 冪等導入默認本；首頁推薦卡傳 `fromRecommendation` 在同一
+ * 往返內落點擊埋點與快照重算，無需第二次網絡請求。
  */
 export function AddToBookButton({
   questionId,
   label = "＋匯入學習本",
-  onAdded,
+  fromRecommendation,
+  onCurateBook,
 }: {
   questionId: string;
   label?: string;
-  onAdded?: () => Promise<void> | void;
+  fromRecommendation?: boolean;
+  onCurateBook: (input: {
+    op: "add";
+    questionIds: string[];
+    bookId?: string;
+    fromRecommendation?: boolean;
+  }) => Promise<
+    | { ok: true; bookId: string; added: number }
+    | { ok: false; error: string }
+  >;
 }) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
@@ -64,14 +70,13 @@ export function AddToBookButton({
     startTransition(() => {
       void (async () => {
         setError(null);
-        const result = await addToBook({ questionIds: [questionId] });
+        const result = await onCurateBook({
+          op: "add",
+          questionIds: [questionId],
+          fromRecommendation,
+        });
         if (result.ok) {
           setState("done");
-          try {
-            await onAdded?.();
-          } catch {
-            // 埋點等附帶動作失敗不影響加入結果（動作內部應自行吞錯）。
-          }
           router.refresh();
         } else {
           setState("error");
@@ -107,10 +112,25 @@ export function AddToBookButton({
 }
 
 /**
- * 「移出」（FR-15 / spec B4）：只調 book.removeFromBook 刪 book_items 引用行
- * ——作答軌跡與題目不受影響；成功後 router.refresh。
+ * 「移出」（FR-15 / spec B4）：經 `curateStudyBook` 只刪 book_items 引用行，
+ * 保留作答軌跡與掌握狀態，並在實際刪除時觸發推薦快照離線重算。
  */
-export function RemoveFromBookButton({ questionId }: { questionId: string }) {
+export function RemoveFromBookButton({
+  questionId,
+  bookId,
+  onCurateBook,
+}: {
+  questionId: string;
+  bookId?: string;
+  onCurateBook: (input: {
+    op: "remove";
+    questionId: string;
+    bookId?: string;
+  }) => Promise<
+    | { ok: true; bookId: string; removed: boolean }
+    | { ok: false; error: string }
+  >;
+}) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
@@ -119,7 +139,11 @@ export function RemoveFromBookButton({ questionId }: { questionId: string }) {
     startTransition(() => {
       void (async () => {
         setError(null);
-        const result = await removeFromBook({ questionId });
+        const result = await onCurateBook({
+          op: "remove",
+          questionId,
+          bookId,
+        });
         if (result.ok) {
           router.refresh();
         } else {

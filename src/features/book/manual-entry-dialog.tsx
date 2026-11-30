@@ -3,8 +3,6 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 
-import { importManual } from "./actions";
-
 /**
  * 手動錄入彈窗（FR-11 渠道② / ticket 03 / spec B3）：提交走 importManual
  * ——題目行經 bank.createQuestion 唯一寫入口創建（AD-9），隨後進默認本。
@@ -18,11 +16,29 @@ type TagOption = { id: string; name: string };
 type ShareChoice = "private" | "public";
 
 export function ManualEntryDialog({
+  bookId,
   gradeTags,
   topicTags,
+  onCurateBook,
 }: {
+  bookId?: string;
   gradeTags: TagOption[];
   topicTags: TagOption[];
+  onCurateBook: (input: {
+    op: "intake";
+    bookId?: string;
+    draft: {
+      title: string;
+      bodyMd: string;
+      answerMd: string;
+      analysisMd?: string;
+      tagIds?: string[];
+      share?: ShareChoice;
+    };
+  }) => Promise<
+    | { ok: true; bookId: string; questionId: string }
+    | { ok: false; error: string }
+  >;
 }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
@@ -46,13 +62,17 @@ export function ManualEntryDialog({
       void (async () => {
         setError(null);
         const tagIds = [gradeTagId, topicTagId].filter((id) => id !== "");
-        const result = await importManual({
-          title,
-          bodyMd,
-          answerMd,
-          analysisMd: analysisMd.trim() === "" ? undefined : analysisMd,
-          tagIds: tagIds.length > 0 ? tagIds : undefined,
-          share,
+        const result = await onCurateBook({
+          op: "intake",
+          bookId,
+          draft: {
+            title,
+            bodyMd,
+            answerMd,
+            analysisMd: analysisMd.trim() === "" ? undefined : analysisMd,
+            tagIds: tagIds.length > 0 ? tagIds : undefined,
+            share,
+          },
         });
         if (!result.ok) {
           setError(result.error);

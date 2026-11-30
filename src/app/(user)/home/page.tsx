@@ -18,9 +18,12 @@ import {
   type RecoCandidate,
 } from "@/features/goals";
 
+import {
+  curateStudyBook,
+  updateGuidance,
+  type CurateStudyBookAction,
+} from "@/features/transitions";
 import { auth } from "@/lib/auth";
-
-import { logRecoClickAction, saveGoalAction } from "./actions";
 
 // 會話讀取頁按本倉現行約定聲明為可阻塞（見 src/app/page.tsx 同款註記）。
 export const instant = false;
@@ -53,7 +56,13 @@ function ruleCard(c: RecoCandidate): Omit<RecoCardData, "inBook"> {
  * + 個性化理由行；'rule'→「規則推薦」）+ 考點 chip + 入本按鈕。「加入學習本」
  * 成功後附帶點擊埋點（B5：logRecoClickAction 經 onAdded 注入）。
  */
-function RecoCard({ card }: { card: RecoCardData }) {
+function RecoCard({
+  card,
+  onCurateBook,
+}: {
+  card: RecoCardData;
+  onCurateBook: CurateStudyBookAction;
+}) {
   const stemLine =
     card.stem.length > 64
       ? `${card.stem.replace("\n", " ").slice(0, 64)}…`
@@ -96,7 +105,8 @@ function RecoCard({ card }: { card: RecoCardData }) {
           <AddToBookButton
             questionId={card.questionId}
             label="加入學習本"
-            onAdded={logRecoClickAction.bind(null, card.questionId)}
+            fromRecommendation
+            onCurateBook={onCurateBook}
           />
         </div>
       )}
@@ -108,9 +118,14 @@ function RecoCard({ card }: { card: RecoCardData }) {
  * 推薦區（spec B5 / AD-12）：讀快照渲染，卡片標 basis；快照缺失 → 規則序
  * 渲染（推薦區永不空，重算由頁面 after() 觸發）；未設年級 → 引導。
  */
-function RecoSection({ cards, noGrade }: {
+function RecoSection({
+  cards,
+  noGrade,
+  onCurateBook,
+}: {
   cards: RecoCardData[];
   noGrade: boolean;
+  onCurateBook: CurateStudyBookAction;
 }) {
   if (noGrade) {
     return (
@@ -144,7 +159,11 @@ function RecoSection({ cards, noGrade }: {
       ) : (
         <ul className="mt-4 space-y-3">
           {cards.map((card) => (
-            <RecoCard key={card.questionId} card={card} />
+            <RecoCard
+              key={card.questionId}
+              card={card}
+              onCurateBook={onCurateBook}
+            />
           ))}
         </ul>
       )}
@@ -203,6 +222,12 @@ export default async function HomePage() {
         },
       ];
     });
+    if (details.length < snapshotRows.length) {
+      recoStale = true;
+      if (cards.length === 0) {
+        cards = rule.candidates.map(ruleCard);
+      }
+    }
   } else if (!noGrade) {
     recoStale = true;
     cards = rule.candidates.map(ruleCard);
@@ -223,15 +248,21 @@ export default async function HomePage() {
   const renderedIds = cardViews.map((c) => c.questionId);
   if (renderedIds.length > 0) {
     after(async () => {
-      await appendRecoEvents(userId, renderedIds, "impression");
+      try {
+        await appendRecoEvents(userId, renderedIds, "impression");
+      } catch (err) {
+        console.error("[reco] impression telemetry failed:", err);
+      }
     });
   }
-  // B2 ③：快照缺失 → after() 內重算（LLM 不阻塞首頁渲染）。頁面為動態渲染
-  //（每次請求重讀 session），重算完成後無需 revalidate——下一次訪問自然
-  // 讀到新快照（revalidatePath 僅限 Server Function/Route Handler）。
+  // B2 ③：快照缺失或部分題目已下架 → after() 內離線重算。
   if (recoStale) {
     after(async () => {
-      await recomputeRecommendations(userId);
+      try {
+        await recomputeRecommendations(userId);
+      } catch (err) {
+        console.error("[reco] lazy snapshot recompute failed:", err);
+      }
     });
   }
 
@@ -243,7 +274,7 @@ export default async function HomePage() {
   const tagNames = tags.map((t) => t.name);
 
   return (
-    <main className="mx-auto min-h-screen w-full max-w-2xl bg-[#f6f7fb] px-6 py-10">
+    <main className="mx-auto min-h-screen w-full max-w-2xl px-6 py-10">
       <header className="mb-6 flex items-center justify-between">
         <h1 className="text-2xl font-extrabold text-[#1e293b]">
           Math Champion
@@ -260,9 +291,17 @@ export default async function HomePage() {
 
       <GoalHero recent={recent} next={next} />
 
-      <RecoSection cards={cardViews} noGrade={noGrade} />
+      <RecoSection
+        cards={cardViews}
+        noGrade={noGrade}
+        onCurateBook={curateStudyBook}
+      />
 
-      <GoalManager goals={goals} tags={tagNames} saveAction={saveGoalAction} />
+      <GoalManager
+        goals={goals}
+        tags={tagNames}
+        onUpdateGuidance={updateGuidance}
+      />
 
       {/* 學習本入口（spec B8 / ticket 02：學習本 epic 落地，佔位換真入口） */}
       <section className="mt-8 flex items-center justify-between rounded-2xl border border-[#e2e8f0] bg-white p-6 shadow-sm">

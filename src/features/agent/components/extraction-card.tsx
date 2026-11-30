@@ -5,7 +5,6 @@ import { useRouter } from "next/navigation";
 
 import QuestionMarkdown from "@/components/question-markdown";
 
-import { confirmExtraction } from "../actions/confirm-extraction";
 import type { ExtractionCandidate } from "../extraction";
 
 /**
@@ -22,16 +21,35 @@ type TagOption = { id: string; name: string };
 type ShareChoice = "private" | "public";
 
 export function ExtractionCard({
+  bookId,
   candidate,
   imageKeys,
   gradeTags,
   topicTags,
+  onCurateBook,
   onDone,
 }: {
+  bookId: string;
   candidate: ExtractionCandidate;
   imageKeys: string[];
   gradeTags: TagOption[];
   topicTags: TagOption[];
+  onCurateBook: (input: {
+    op: "intake";
+    bookId?: string;
+    draft: {
+      title: string;
+      bodyMd: string;
+      answerMd: string;
+      analysisMd?: string;
+      tagIds?: string[];
+      share?: ShareChoice;
+    };
+    extractionImageKeys?: string[];
+  }) => Promise<
+    | { ok: true; bookId: string; questionId: string }
+    | { ok: false; error: string }
+  >;
   /** 確認成功或捨棄後由父層把卡從消息流移除。 */
   onDone: () => void;
 }) {
@@ -55,16 +73,18 @@ export function ExtractionCard({
     startTransition(() => {
       void (async () => {
         setError(null);
-        const result = await confirmExtraction({
-          imageKeys,
-          share,
-          candidate: {
+        const tagIds = [gradeTagId, topicTagId].filter((id) => id !== "");
+        const result = await onCurateBook({
+          op: "intake",
+          bookId,
+          extractionImageKeys: imageKeys,
+          draft: {
             title,
             bodyMd,
             answerMd,
             analysisMd: analysisMd.trim() === "" ? undefined : analysisMd,
-            gradeTagId: gradeTagId === "" ? undefined : gradeTagId,
-            topicTagId: topicTagId === "" ? undefined : topicTagId,
+            tagIds: tagIds.length > 0 ? tagIds : undefined,
+            share,
           },
         });
         if (!result.ok) {

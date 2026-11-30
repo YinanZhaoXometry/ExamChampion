@@ -9,6 +9,7 @@ import { BankQuestionList } from "@/features/bank/components/bank-question-list"
 import { isInBook } from "@/features/book";
 import { AddToBookButton } from "@/features/book/components";
 import { QuickPrintButton } from "@/features/print/components";
+import { curateStudyBook } from "@/features/transitions";
 import { auth } from "@/lib/auth";
 
 // 讀會話與數據的頁面宣告為可阻塞（同 src/app/page.tsx 的 instant 約定）。
@@ -89,7 +90,10 @@ export default async function BankPage({
           uploaderNames={uploaderNames}
           inBookIds={inBookIds}
           importButton={(questionId) => (
-            <AddToBookButton questionId={questionId} />
+            <AddToBookButton
+              questionId={questionId}
+              onCurateBook={curateStudyBook}
+            />
           )}
           printButton={(questionId) => (
             <QuickPrintButton questionId={questionId} />

@@ -6,9 +6,9 @@
 ## 1. 本地启动（最小路径）
 
 ```bash
-npm install                # 首次；若报 peer 冲突，加 --legacy-peer-deps 一次（见 AGENTS.md Gotchas）
+pnpm install                # 首次（包管理器固定 pnpm，版本见 package.json 的 packageManager）
 cp .env.example .env.local # 占位值即可让 app 启动
-npm run dev                # http://localhost:3000
+pnpm run dev                # http://localhost:3000
 ```
 
 占位值下你能看到：登录页、各路由的登录门禁（307 → /login）。
@@ -39,9 +39,9 @@ openssl rand -base64 32   # → BETTER_AUTH_SECRET
 ## 3. 建表 + 演示账号 + 首次运行
 
 ```bash
-npx drizzle-kit migrate    # 把 src/db/migrations 应用到 Neon
-npm run seed:demo          # 创建演示账号 + 预置题库/学习本/目标/作答轨迹
-npm run dev                # http://localhost:3000
+pnpm exec drizzle-kit migrate  # 把 src/db/migrations 应用到 Neon
+pnpm run seed:demo          # 创建演示账号 + 预置题库/学习本/目标/作答轨迹
+pnpm run dev                # http://localhost:3000
 ```
 
 **演示账号（预置了内容与轨迹）**：
@@ -54,7 +54,7 @@ npm run dev                # http://localhost:3000
       考试目标（113 天倒计时）、部分作答轨迹（红绿灯/连 2/3 进度可见）
 ```
 
-脚本幂等，可安全重跑（`npm run seed:demo`）。
+脚本幂等，可安全重跑（`pnpm run seed:demo`）。
 
 **把其他账号设为网站管理员**——Neon 控制台 SQL Editor：
 
@@ -83,9 +83,13 @@ UPDATE "user" SET role = 'admin' WHERE email = '邮箱';
    `https://你的生产域名/api/auth/callback/google`
 5. 首次部署前对生产库跑一次迁移（本地指到生产 `DATABASE_URL`）：
    ```bash
-   DATABASE_URL="<生产串>" npx drizzle-kit migrate
+   DATABASE_URL="<生产串>" pnpm exec drizzle-kit migrate
    ```
-6. Deploy。之后 CI（`.github/workflows/ci.yml`）会在每次 push/PR 跑 `npm run spec` 四道门禁。
+6. Deploy。之后 CI（`.github/workflows/ci.yml`）会在每次 push/PR 跑 `pnpm run spec` 五道门禁。
+
+> **pnpm 版本**：Vercel 默认按 `pnpm-lock.yaml` 的 `lockfileVersion`（`9.0` → pnpm 9/10）选 pnpm，
+> 不读 `package.json` 的 `packageManager`。想让 Vercel 精确用钉住的版本，在项目环境变量加
+> `ENABLE_EXPERIMENTAL_COREPACK=1`（详见 AGENTS.md Gotchas）。
 
 ## 6. 日常运维备忘
 

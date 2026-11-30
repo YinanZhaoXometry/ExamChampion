@@ -146,7 +146,7 @@ export default function LoginPage() {
 
         <div className="mt-6 rounded-xl border border-dashed border-[#c7d2fe] bg-[#eef2ff] px-4 py-3 text-xs text-[#3730a3]">
           <b>演示帳號</b>：demo@mathchampion.app ／ demo1234（已預置題庫與學習本；
-          需先執行 <code>npm run seed:demo</code>，見 docs/deployment.md）
+          需先執行 <code>pnpm run seed:demo</code>，見 docs/deployment.md）
         </div>
       </div>
     </main>

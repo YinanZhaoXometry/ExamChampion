@@ -8,11 +8,25 @@ import { AgentChatPane } from "./agent-chat-pane";
 /**
  * Agent 雙形態停靠（epic-06 spec B8 / FR-16 / NFR-1 降級 / 票 04）：
  * ≥1024px 學習本三欄右欄常駐；窄屏為可喚起抽屜 + 懸浮按鈕。
- * 單一 AgentChatPane 實例——用定位切換形態（窄屏 fixed 抽屜 / 桌面 static
- * 格位），狀態不隨斷點丟失；本組件只管形態，不含業務邏輯。
  */
 
 type TagOption = { id: string; name: string };
+type IntakeAction = (input: {
+  op: "intake";
+  bookId?: string;
+  draft: {
+    title: string;
+    bodyMd: string;
+    answerMd: string;
+    analysisMd?: string;
+    tagIds?: string[];
+    share?: "private" | "public";
+  };
+  extractionImageKeys?: string[];
+}) => Promise<
+  | { ok: true; bookId: string; questionId: string }
+  | { ok: false; error: string }
+>;
 
 export function AgentDock({
   bookId,
@@ -20,18 +34,19 @@ export function AgentDock({
   initialMessages,
   gradeTags,
   topicTags,
+  onCurateBook,
 }: {
   bookId: string;
   questionId?: string;
   initialMessages: ChatMessageView[];
   gradeTags: TagOption[];
   topicTags: TagOption[];
+  onCurateBook: IntakeAction;
 }) {
   const [open, setOpen] = useState(false);
 
   return (
     <>
-      {/* 桌面：右欄格位常駐（父層 grid 的第三欄）；窄屏隱藏。 */}
       <aside className="hidden lg:block">
         <div className="h-[calc(100vh-9rem)] sticky top-6">
           <AgentChatPane
@@ -40,11 +55,11 @@ export function AgentDock({
             initialMessages={initialMessages}
             gradeTags={gradeTags}
             topicTags={topicTags}
+            onCurateBook={onCurateBook}
           />
         </div>
       </aside>
 
-      {/* 窄屏：懸浮按鈕（NFR-1 降級）+ 抽屜；桌面隱藏（形態切換純 CSS 斷點）。 */}
       <button
         type="button"
         onClick={() => setOpen(true)}
@@ -70,6 +85,7 @@ export function AgentDock({
                 initialMessages={initialMessages}
                 gradeTags={gradeTags}
                 topicTags={topicTags}
+                onCurateBook={onCurateBook}
                 onClose={() => setOpen(false)}
               />
             </div>

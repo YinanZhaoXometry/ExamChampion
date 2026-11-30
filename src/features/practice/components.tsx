@@ -15,10 +15,6 @@ import {
 import { generateForQuestion } from "@/features/practice/actions/generate-for-question";
 import type { Light } from "@/features/practice/queries";
 import type { QuestionVariantRecord } from "@/features/practice/queries";
-import type {
-  RecordAttemptInput,
-  RecordAttemptResult,
-} from "@/features/practice/actions/record-attempt";
 
 /**
  * 練習作答自報閉環（票 04 / FR-26..28 / spec B9）：
@@ -43,13 +39,23 @@ export type PracticeClientProps = {
   threshold: number;
   lightsWindow: number;
   /**
-   * 判分動作由路由層注入（AD-11 / spec B2 ①）：頁面傳組合好的
-   * recordAttemptAction（recordAttempt + 推薦快照重算第二動作），
-   * 本組件不感知 goals——無 feature 反向 import 邊。
+   * 判分動作由路由層注入（AD-11）：頁面傳 transitions.recordAttempt，
+   * 單次完成紅綠燈落庫、掌握狀態更新與推薦快照離線重算。
    */
-  recordAttemptAction: (
-    input: RecordAttemptInput,
-  ) => Promise<RecordAttemptResult>;
+  onAttempt: (input: {
+    questionId: string;
+    variantId?: string | null;
+    result: "G" | "R";
+  }) => Promise<
+    | {
+        ok: true;
+        streak: number;
+        mastered: boolean;
+        justMastered: boolean;
+        threshold: number;
+      }
+    | { ok: false; error: string }
+  >;
 };
 
 type Toast = { kind: "success" | "error" | "info"; text: string } | null;
@@ -82,7 +88,7 @@ export function PracticeClient({
   lights: initialLights,
   threshold,
   lightsWindow,
-  recordAttemptAction,
+  onAttempt,
 }: PracticeClientProps) {
   const [strategy, setStrategy] = useState<StrategyKey>(DEFAULT_STRATEGY);
   const [variant, setVariant] = useState<QuestionVariantRecord | null>(null);
@@ -144,11 +150,10 @@ export function PracticeClient({
     if (!variant) return;
     startReporting(() => {
       void (async () => {
-        const outcome = await recordAttemptAction({
+        const outcome = await onAttempt({
           questionId: question.id,
           variantId: variant.id,
           result,
-          source: "screen",
         });
         if (!outcome.ok) {
           showToast({ kind: "error", text: outcome.error });
@@ -184,7 +189,7 @@ export function PracticeClient({
   };
 
   return (
-    <div className="mx-auto min-h-screen w-full max-w-6xl bg-[#f6f7fb] px-6 py-10">
+    <div className="mx-auto min-h-screen w-full max-w-6xl px-6 py-10">
       {toast && (
         <div
           role="status"

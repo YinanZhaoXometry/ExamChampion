@@ -4,6 +4,7 @@ import { notFound, redirect } from "next/navigation";
 import { PrintDetailClient } from "@/features/print/components";
 import { getSessionDetail } from "@/features/print";
 import { getLightsWindow } from "@/features/settings";
+import { recordAttempt } from "@/features/transitions";
 
 import { auth } from "@/lib/auth";
 
@@ -58,6 +59,7 @@ export default async function PrintSessionPage({
       items={detail.items}
       lightsWindow={lightsWindow}
       onlyOrdinal={onlyOrdinal}
+      onGradeItem={recordAttempt}
     />
   );
 }

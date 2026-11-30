@@ -2,7 +2,7 @@
 scope: Math Champion 全系统架构 spine
 purpose: solo 开发者的编码底座（唯一交付物）
 altitude: initiative → features
-updated: 2026-11-23T00:23
+updated: 2026-11-29T18:03
 ---
 
 
@@ -28,3 +28,5 @@ updated: 2026-11-23T00:23
 - (question) 聊天护栏两条待裁决:①讲解默认苏格拉底式追问,完整解法二次展开;②自检步用更强模型(免费生成+付费复核)+20题 golden set 回归 — 建议采纳,未拍板
 - (change) 约束修订(用户裁决):门禁编排从 Makefile 迁移到 npm scripts——package.json scripts.spec=gate-sync&&lint&&typecheck 为唯一 gate 源;check-gate-sync.sh 重指向 spec 链;Makefile 删除;CI 补 setup-node+npm ci(修复潜伏 bug:从未装依赖) — commit 9156aa8
 - (decision) AD-4 修订(用户裁决):Better Auth 增 emailAndPassword 通道(emailAndPassword.enabled,minPasswordLength=8,邮箱验证关闭);AD-4 原文已原地更新,ID 不变;seed:demo(tsx+env-file)幂等种子:admin 演示号+标签+4 公开题+book+goal+attempts/mastery(经 computeNextMastery 折叠保证一致)
+- (change) 约束修订(用户裁决):包管理器从 npm 迁到 pnpm——package.json 钉 packageManager=pnpm@10.34.9(钉 10.x 而非 12.x:Vercel 按 lockfileVersion 选 pnpm 版本,不读 packageManager,见 AGENTS.md Gotchas);pnpm-lock.yaml 取代 package-lock.json(864 包版本零变化,lockfile 无 registry 地址);spec 链/gate-sync/CI 同步改 pnpm;修幽灵依赖 @ai-sdk/provider(测试直接 import 的传递依赖,升为 devDependency);esbuild postinstall 经 pnpm.onlyBuiltDependencies 放行 — 2026-11-29
+- (change) typecheck 门补 next typegen:LayoutProps 等路由全局类型由 Next 生成在 .next/(gitignored),冷检出 CI 裸 tsc 报 TS2304(main 上 CI 失败根因,run 45207311253);脚本改为 next typegen && tsc --noEmit,本地冷启动模拟已验证 — 2026-11-29
