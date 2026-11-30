@@ -1,6 +1,10 @@
 # macOS
 .DS_Store
 
+# Editor (came with math-champion, phase 6)
+.vscode/
+.idea/
+
 # Environment: secrets are never committed. Only the template is tracked.
 .env
 .env.*
@@ -19,6 +23,7 @@
 /.next/
 /out/
 /build
+/dist
 .vercel
 *.tsbuildinfo
 next-env.d.ts
@@ -26,6 +31,8 @@ npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
+*.log
 
 # Python bytecode caches: every `uv run _bmad/scripts/*.py` leaves one behind.
 __pycache__/
+.venv/

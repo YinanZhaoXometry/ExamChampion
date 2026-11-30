@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 
+import { GOOGLE_SIGN_IN } from "@/features/auth";
 import { LoginCard } from "@/features/auth/login-card";
 import { safeCallbackPath, type AuthMode } from "@/features/auth/forms";
 
@@ -8,7 +9,8 @@ export const metadata: Metadata = { title: "登入 | Exam Champion" };
 /**
  * `/login` (phase 5 issue 02; FR-12): the one screen without a session. Its
  * mode — 登入 or 註冊 — lives in the URL, and so does the page to come back
- * to; the path is made safe here, before the card ever sees it.
+ * to; the path is made safe here, before the card ever sees it. The card
+ * offers Google only when the deployment is set up for it (phase 6).
  */
 export default async function LoginPage({
   searchParams,
@@ -22,7 +24,11 @@ export default async function LoginPage({
 
   return (
     <main className="flex min-h-screen items-center justify-center bg-[#f6f7fb] px-6 py-10">
-      <LoginCard mode={mode} callbackURL={safeCallbackPath(read("callbackURL"))} />
+      <LoginCard
+        mode={mode}
+        callbackURL={safeCallbackPath(read("callbackURL"))}
+        google={GOOGLE_SIGN_IN}
+      />
     </main>
   );
 }

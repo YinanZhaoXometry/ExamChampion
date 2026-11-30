@@ -32,14 +32,21 @@ const INPUT_CLASS =
  * library's refusals are put into plain words; success lands on the page
  * asked for. The mode is kept in the URL without a navigation, so a refresh
  * keeps it and the typed email survives the switch.
+ *
+ * Above the form, when the deployment has its two keys (phase 6; the owner,
+ * 2026-11-30), a Google button: the same sign-in and the same place to come
+ * back to, through Google instead of the password.
  */
 export function LoginCard({
   mode: initialMode,
   callbackURL,
+  google,
 }: {
   mode: AuthMode;
   /** Already made safe by the page: a path inside the app. */
   callbackURL: string;
+  /** Whether this deployment offers Google sign-in. */
+  google: boolean;
 }) {
   const router = useRouter();
   const [mode, setMode] = useState<AuthMode>(initialMode);
@@ -102,6 +109,29 @@ export function LoginCard({
     }
   }
 
+  /**
+   * Google sign-in. The browser leaves for Google and comes back to the page
+   * asked for with the session set, so nothing follows the call unless it was
+   * refused.
+   */
+  async function signInWithGoogle() {
+    setShown(null);
+    setPending(true);
+    try {
+      const result = await authClient.signIn.social({
+        provider: "google",
+        callbackURL,
+      });
+      if (result?.error) {
+        setShown({ field: null, message: describeAuthError(result.error) });
+      }
+    } catch {
+      setShown({ field: null, message: AUTH_MESSAGES.failed });
+    } finally {
+      setPending(false);
+    }
+  }
+
   const fieldError = (field: Field) =>
     shown?.field === field ? shown.message : undefined;
   const formError = shown?.field === null ? shown.message : null;
@@ -109,8 +139,25 @@ export function LoginCard({
   return (
     <div className="w-full max-w-sm rounded-2xl border border-[#e2e8f0] bg-white p-8 shadow-sm">
       <h1 className="text-center text-xl font-extrabold text-[#1e293b]">{TITLE[mode]}</h1>
+      {google && (
+        <>
+          <button
+            type="button"
+            onClick={() => void signInWithGoogle()}
+            disabled={pending}
+            className="mt-6 w-full rounded-xl border border-[#e2e8f0] bg-white px-4 py-2.5 text-sm font-bold text-[#1e293b] hover:bg-[#f1f5f9] disabled:opacity-50"
+          >
+            使用 Google 登入
+          </button>
+          <p className="my-4 flex items-center gap-3 text-xs text-[#94a3b8]">
+            <span className="h-px flex-1 bg-[#e2e8f0]" />
+            或使用電郵密碼
+            <span className="h-px flex-1 bg-[#e2e8f0]" />
+          </p>
+        </>
+      )}
       <form
-        className="mt-6 space-y-4"
+        className={google ? "space-y-4" : "mt-6 space-y-4"}
         noValidate
         onSubmit={(event) => {
           event.preventDefault();

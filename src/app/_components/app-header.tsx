@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import Link from "next/link";
 
 import { UserCorner } from "./user-corner";
 
@@ -6,6 +7,9 @@ import { UserCorner } from "./user-corner";
  * The one header of the signed-in screens (phase 5 issue 03; ux-users User
  * corner, DESIGN.md page-shell): the screen's title, its actions, then who is
  * signed in and the way out. Each screen keeps its own title and actions.
+ *
+ * 數學 is the way into the other subject of the merged app (phase 6; coach's
+ * placement, pending the owner's UX read).
  */
 export function AppHeader({
   title,
@@ -24,6 +28,12 @@ export function AppHeader({
         </h1>
         <div className="flex items-center gap-2">
           {children}
+          <Link
+            href="/math"
+            className="text-sm font-semibold text-[#4f46e5] hover:underline"
+          >
+            數學
+          </Link>
           <UserCorner email={email} />
         </div>
       </div>

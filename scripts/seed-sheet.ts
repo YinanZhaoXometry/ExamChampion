@@ -3,7 +3,7 @@ import { and, eq, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { shengzi } from "@/features/list/schema";
 import { pinyinFor } from "@/features/sheet/pinyin";
-import { printSessionItems, printSessions } from "@/features/sheet/schema";
+import { sheetItems, sheets } from "@/features/sheet/schema";
 
 import { devUserId } from "./dev-user";
 
@@ -26,11 +26,11 @@ const RECALL_ITEMS = [
 
 async function seedCopy(userId: string) {
   const [session] = await db
-    .insert(printSessions)
+    .insert(sheets)
     .values({ userId })
-    .returning({ id: printSessions.id });
+    .returning({ id: sheets.id });
 
-  await db.insert(printSessionItems).values([
+  await db.insert(sheetItems).values([
     { sessionId: session.id, itemIndex: "1", text: "聰明", pinyin: "cōng míng", grade: "p3" },
     { sessionId: session.id, itemIndex: "2", text: "友誼", pinyin: "yǒu yì", grade: "p3" },
   ]);
@@ -40,9 +40,9 @@ async function seedCopy(userId: string) {
 
 async function seedRecall(userId: string) {
   const [existing] = await db
-    .select({ id: printSessions.id })
-    .from(printSessions)
-    .where(and(eq(printSessions.kind, "recall"), eq(printSessions.userId, userId)))
+    .select({ id: sheets.id })
+    .from(sheets)
+    .where(and(eq(sheets.kind, "recall"), eq(sheets.userId, userId)))
     .limit(1);
   if (existing) {
     console.log(`recall sheet already seeded: ${existing.id}`);
@@ -58,10 +58,10 @@ async function seedRecall(userId: string) {
     });
 
   const [session] = await db
-    .insert(printSessions)
+    .insert(sheets)
     .values({ kind: "recall", userId })
-    .returning({ id: printSessions.id });
-  await db.insert(printSessionItems).values(
+    .returning({ id: sheets.id });
+  await db.insert(sheetItems).values(
     RECALL_ITEMS.map((item, index) => ({
       sessionId: session.id,
       itemIndex: String(index + 1),

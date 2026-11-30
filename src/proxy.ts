@@ -11,8 +11,11 @@ import { NextResponse, type NextRequest } from "next/server";
  * A server action is not a visit. When its session is gone the action itself
  * answers `unauthorized` and the screen goes to /login; a redirect from here
  * would only hand the action a page it cannot read.
+ *
+ * The 數學 screens came in under /math with their own /admin (phase 6); the
+ * pages read the session themselves, and /admin re-checks the role.
  */
-const PROTECTED_PREFIXES = ["/list", "/print", "/marking"];
+const PROTECTED_PREFIXES = ["/list", "/print", "/marking", "/math", "/admin"];
 
 export default function proxy(request: NextRequest) {
   const { pathname, search } = request.nextUrl;

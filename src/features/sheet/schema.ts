@@ -28,7 +28,7 @@ export const sessionStatusEnum = pgEnum("session_status", [
  */
 export const sheetKindEnum = pgEnum("sheet_kind", ["copy", "recall"]);
 
-export const printSessions = pgTable("print_sessions", {
+export const sheets = pgTable("sheets", {
   id: uuid("id").primaryKey().defaultRandom(),
   status: sessionStatusEnum("status").notNull().default("printed"),
   kind: sheetKindEnum("kind").notNull().default("copy"),
@@ -41,13 +41,13 @@ export const printSessions = pgTable("print_sessions", {
   userId: text("user_id").references(() => user.id, { onDelete: "cascade" }),
 });
 
-export const printSessionItems = pgTable(
-  "print_session_items",
+export const sheetItems = pgTable(
+  "sheet_items",
   {
     id: uuid("id").primaryKey().defaultRandom(),
     sessionId: uuid("session_id")
       .notNull()
-      .references(() => printSessions.id, { onDelete: "cascade" }),
+      .references(() => sheets.id, { onDelete: "cascade" }),
     itemIndex: text("item_index").notNull(),
     text: text("text").notNull(),
     // The pinyin snapshot: filled by pinyin-pro at creation, owner-correctable
@@ -63,5 +63,5 @@ export const printSessionItems = pgTable(
     }),
     grade: gradeEnum("grade").notNull(),
   },
-  (t) => [uniqueIndex("print_session_item_index").on(t.sessionId, t.itemIndex)],
+  (t) => [uniqueIndex("sheet_item_index").on(t.sessionId, t.itemIndex)],
 );

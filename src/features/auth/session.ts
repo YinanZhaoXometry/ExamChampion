@@ -8,8 +8,9 @@ export type SignedInUser = { id: string; email: string };
 /**
  * The signed-in user of the current request, or null (stage-2 PRD FR-13).
  * This read, not the proxy's glance at the cookie, is the boundary — a
- * forged or expired cookie is null here. Pages and actions go through this
- * one function; nothing reads a session any other way.
+ * forged or expired cookie is null here. 語文's pages and actions go through
+ * this one function. (The 數學 code, as math-champion wrote it, calls
+ * `auth.api.getSession` itself: the same read, not a second boundary.)
  */
 export async function requireUser(): Promise<SignedInUser | null> {
   const session = await auth.api.getSession({ headers: await headers() });

@@ -6,7 +6,7 @@ import { revalidatePath } from "next/cache";
 import { db } from "@/db";
 import { ownedRow, type NotFound } from "@/db/owned";
 import { UNAUTHORIZED, requireUser, type Refused } from "@/features/auth/session";
-import { printSessionItems, printSessions } from "./schema";
+import { sheetItems, sheets } from "./schema";
 import { isSheetKind } from "./constants";
 import { pinyinFor, planSession } from "./pinyin";
 import { markingTargets } from "./marking";
@@ -65,10 +65,10 @@ export async function createPrintSession(
 
   const id = await db.transaction(async (tx) => {
     const [session] = await tx
-      .insert(printSessions)
+      .insert(sheets)
       .values({ kind, userId: user.id })
-      .returning({ id: printSessions.id });
-    await tx.insert(printSessionItems).values(
+      .returning({ id: sheets.id });
+    await tx.insert(sheetItems).values(
       items.map((item) => ({
         sessionId: session.id,
         itemIndex: item.index,
@@ -97,19 +97,19 @@ export async function updateSessionItemPinyin(input: {
   const user = await requireUser();
   if (!user) return UNAUTHORIZED;
   const ownSheets = db
-    .select({ id: printSessions.id })
-    .from(printSessions)
-    .where(eq(printSessions.userId, user.id));
+    .select({ id: sheets.id })
+    .from(sheets)
+    .where(eq(sheets.userId, user.id));
   const updated = await db
-    .update(printSessionItems)
+    .update(sheetItems)
     .set({ pinyin: input.pinyin.trim() })
     .where(
       and(
-        eq(printSessionItems.id, input.itemId),
-        inArray(printSessionItems.sessionId, ownSheets),
+        eq(sheetItems.id, input.itemId),
+        inArray(sheetItems.sessionId, ownSheets),
       ),
     )
-    .returning({ id: printSessionItems.id });
+    .returning({ id: sheetItems.id });
   if (updated.length === 0) {
     return { ok: false, reason: "not_found" };
   }
@@ -172,20 +172,20 @@ export async function completeMarking(input: {
   const user = await requireUser();
   if (!user) return UNAUTHORIZED;
   const [session] = await db
-    .select({ id: printSessions.id })
-    .from(printSessions)
-    .where(ownedRow(printSessions, input.sessionId, user.id));
+    .select({ id: sheets.id })
+    .from(sheets)
+    .where(ownedRow(sheets, input.sessionId, user.id));
   if (!session) {
     return { ok: false, reason: "not_found" };
   }
   const items = await db
     .select({
-      id: printSessionItems.id,
-      text: printSessionItems.text,
-      shengziId: printSessionItems.shengziId,
+      id: sheetItems.id,
+      text: sheetItems.text,
+      shengziId: sheetItems.shengziId,
     })
-    .from(printSessionItems)
-    .where(eq(printSessionItems.sessionId, input.sessionId));
+    .from(sheetItems)
+    .where(eq(sheetItems.sessionId, input.sessionId));
   // Items carry their 生字詞's id, so the flip reaches a row whose text was
   // edited after printing; items without an id (made before the fix, or
   // whose 生字詞 is gone) fall back to the snapshot text within the user's
@@ -211,9 +211,9 @@ export async function completeMarking(input: {
     await flip("not_known", targets.notKnownIds, targets.notKnownTexts);
     await flip("known", targets.knownIds, targets.knownTexts);
     await tx
-      .update(printSessions)
+      .update(sheets)
       .set({ status: "marked", markedAt: new Date() })
-      .where(ownedRow(printSessions, input.sessionId, user.id));
+      .where(ownedRow(sheets, input.sessionId, user.id));
   });
   revalidatePath("/marking");
   revalidatePath("/list");

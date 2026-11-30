@@ -30,6 +30,10 @@ stories), row 5 replaces the missing row 4 for now: the refined epics under
 `bmad-architecture` reads a ticket first. BMad's own help says that with no
 initiative file yet, `bmad-agent-po` writes it before architecture.
 
+For the 數學 features (in since phase 6, 2026-11-30) it is one place:
+`docs/math-champion/README.md` says what is archived there and what changed;
+then that app's PRD and spine, whose `FR-n`, `AD-n` and `B-n` its code cites.
+
 Per-area vocabulary and decision records:
 [docs/agents/domain.md](docs/agents/domain.md).
 
@@ -39,6 +43,8 @@ Nothing needs installing to read or edit the planning docs. The app itself
 (Phase 1 onward) needs `/opt/homebrew/bin/pnpm install` once after cloning or
 merging app code, and a `.env.local` with `DATABASE_URL` and
 `BETTER_AUTH_SECRET` (template: `.env.example`; AGENTS.md §State truth). The
+數學 features add optional keys — Google sign-in, R2, AI — and run without
+them; where each one comes from is `docs/math-champion/deployment.md`. The
 package manager is pnpm, pinned by `packageManager` in `package.json`;
 `pnpm import` converted the npm lockfile when this repo moved over
 (2026-11-29). These are the versions verified on this machine:
@@ -55,6 +61,7 @@ pnpm dev                         # the screen is /list (port 3000)
 # Dev seeds (each idempotent; seed:auth comes first, the others hang their
 # rows on the dev user it makes; pnpm takes script arguments without `--`):
 pnpm seed:auth && pnpm seed:dev && pnpm seed:sheet recall
+pnpm seed:demo                 # 數學 demo data; makes its own admin demo account
 
 # Where BMad writes its output:
 uv run _bmad/scripts/resolve_config.py --project-root . --key core.output_folder
@@ -161,8 +168,23 @@ git worktree add ../exam-champion-phase-<N>-<lane> -b phase/<N>-<slug>/<lane> ph
 git worktree remove ../exam-champion-phase-<N> && git branch -d phase/<N>-<slug>
 ```
 
-## 4. Current state (2026-11-27)
+## 4. Current state (2026-11-30)
 
+- **Phase 6 built (2026-11-30).** The owner's earlier app math-champion is
+  merged in: its `main` plus its working tree as found, as one commit; that
+  repo was not written to. The 數學 features (題庫, 學習本, practice and
+  Traffic Lights, Print Sessions, Exam Goals, settings, the AI agent, the
+  Learning Transition engine) sit beside 語文, under `/math/…` and `/admin`,
+  with one sign-in: email and password, and Google when its keys are set; no
+  IP address or user agent is stored. The Sheet's tables are `sheets` and
+  `sheet_items` (migration 0007); `user.role` and the 數學 tables arrived in
+  0008. Neither app had production data, so nothing was migrated. The
+  owner's decisions and the coach's defaults of the day are listed in
+  AGENTS.md §What this is. Spec and issues:
+  `.scratch/phase-6-merge-math-champion/`. Found on the way and left for the
+  owner: "Math Champion" is still written inside two 數學 screens (its home
+  header, its printed sheet), and the landing page after sign-in is 語文's
+  for everyone.
 - **Phase 5 built (2026-11-28).** Sign-in and ownership are merged on
   `main`: `/login` (登入 and 註冊 in one card), a session on every screen and
   action, one List per user, the 生字詞's text unique within a user. The
@@ -216,10 +238,11 @@ git worktree remove ../exam-champion-phase-<N> && git branch -d phase/<N>-<slug>
 
 | Module | Owns | Writes | Governed by |
 | --- | --- | --- | --- |
-| `src/features/auth/` | sign-in: the auth library's four tables (schema), the auth instance (email + password only; the record is the PRD's line), the session read (`requireUser`, and `requirePageUser` for pages), the browser client, the /login card and its pure form seams | writes only its own tables; sets no other domain's data | stage-2 PRD FR-12, RULE-5, RULE-6; UX spines `ux-users/` |
+| `src/features/auth/` | sign-in: the auth library's four tables (schema, `user.role`), the auth instance (email + password, and Google when its keys are set; no image, no IP address, no user agent stored), the session read (`requireUser`, and `requirePageUser` for pages), the browser client, the /login card and its pure form seams, the name shown in the 題庫 | writes only its own tables; sets no other domain's data | stage-2 PRD FR-12, RULE-5, RULE-6 (the provider widened by the owner, 2026-11-30); UX spines `ux-users/`; math-champion AD-4 |
 | `src/features/list/` | the 生字詞 record: schema, queries, entry and hint validation/parse (pure seam), view/filters, dialogs and pills | the only write path to a 生字詞's text, 年級 and hint outside the Sheet preview (server actions: add single/batch, update, remove) | PRD FR-1 to FR-3, RULE-1 to RULE-3; stage-2 PRD FR-10; UX spines `ux-shengzi-list/`, `ux-recall-sheet/`; glossary |
 | `src/features/sheet/` | the Sheet: print-session schema (kind, status), the printed hint (`printedHint`, flags; pure seams), session planning, layout, pinyin, marking seam (`applyMarking`), picker, preview blocks and marking view | print sessions and items (create, pinyin, kind); a 生字詞's hint from the preview only; its state (marking, RULE-3) | PRD FR-4 to FR-7; stage-2 PRD FR-8 to FR-11, RULE-4; UX spines `ux-sheet-print/`, `ux-marking-loop/`, `ux-recall-sheet/` |
-| `src/app/` | route shells (`/login`, `/list`, `/print`, `/print/[id]`, `/marking`, `/marking/[id]`, redirect, loading skeleton), `api/auth/[...all]` (the library's one HTTP entry), `proxy.ts` (the cookie glance), the shared header and user corner, global layout | — | UX spines (DESIGN.md tokens); RULE-2 |
+| `src/app/` | route shells (`/login`, `/list`, `/print`, `/print/[id]`, `/marking`, `/marking/[id]`, redirect, loading skeleton), `api/auth/[...all]` (the library's one HTTP entry), `proxy.ts` (the cookie glance), the shared header and user corner, global layout; the 數學 shells that came with phase 6: `math/` (`/math`, `/math/book`, `/math/bank`, `/math/practice/[questionId]`, `/math/print`, `/math/print/[sessionId]`, `/math/settings`), `(admin)/admin`, `api/agent/chat`, `api/uploads/presign` | — | UX spines (DESIGN.md tokens); RULE-2; math-champion AD-4 for `/admin` |
+| `src/features/bank/`, `book/`, `practice/`, `print/`, `goals/`, `settings/`, `agent/`, `transitions/`, with `src/lib/` and `src/components/` | 數學, as math-champion built it: its tables, its server actions and writers, the Learning Transition seam each change goes through, the AI and storage seams, the Markdown and diagram renderers | its own tables only; reads the user through `@/features/auth` | Math Champion's PRD and spine, archived under `docs/math-champion/` (`FR-n`, `AD-n`, `B-n`) |
 
 The rules bind from the first line of code (they did: PRD RULE-1 to RULE-3
 are cited in the epic and the spec). The list domain owns the 生字詞 and its
@@ -227,7 +250,8 @@ hint; the sheet domain reads the List and writes a hint only through its own
 server action, which runs the list's `validateHint`. Keep the per-directory
 owner lines in
 [docs/project-structure.md](docs/project-structure.md) in step with this
-table.
+table. The 數學 code reads the session the same way, through the library
+directly (`auth.api.getSession`), as math-champion wrote it.
 
 ## 6. Gotchas
 
@@ -330,6 +354,32 @@ rule.>
   itself and the screen goes to /login through `goToSignIn`. The same
   happens when an action calls `redirect()` itself: the answer is a page
   the caller cannot read. Actions refuse; pages redirect.
+- **`drizzle-kit generate` stops with "Interactive prompts require a TTY
+  terminal" on a renamed table** (2026-11-30): the kit asks whether a table
+  was created or renamed, and an agent shell has no TTY to answer;
+  `generate --custom` is no way around it, since its snapshot is a copy of
+  the previous one and the rename stays pending. Write the migration by hand
+  and take the snapshot from two generated halves: add the new names beside
+  the old (one `generate`), remove the old (a second), keep the second
+  snapshot with its `prevId` set to the one before, and fold the two SQL
+  files into one hand-written file. `0007_sheet_tables.sql` is the example.
+- **A rewrite over the whole tree changed files it was not meant for**
+  (2026-11-30): a route rewrite meant for the files a merge added ran on
+  every match under `src/`, and seven of this repo's own files came out
+  pointing at `/math/…`. Scope a rewrite to a list you have read: the files
+  `git status` shows as added by the merge, never a grep over the tree; and
+  read `git diff` before `git add`.
+- **A feature schema that imports the auth instance's index breaks
+  `drizzle-kit generate` with "Cannot read properties of undefined"**
+  (2026-11-30): `@/features/auth` is the better-auth instance, which imports
+  `@/db`, which imports the schema being read, so the cycle leaves the
+  `user` table undefined by the time a foreign key needs it (and the
+  better-auth banner appears in the generate output). A schema file imports
+  tables from `@/features/auth/schema`, never from the index.
+- **`git checkout --ours -- <path>` left the conflict markers in the file**
+  (2026-11-30): during a merge the paths still read as unmerged, so the
+  working file kept both sides. Write the resolved file, or take the stage
+  you want with `git show :2:<path>` / `:3:<path>`, and `git add` it.
 
 ## 7. AI agent collaboration rules
 
