@@ -31,7 +31,7 @@ import type { PrintSessionDetailItem, PrintSessionStatus } from "./queries";
  *   成功後 router.refresh() ——紅綠燈/掌握與屏幕自報同源刷新（ticket 02）。
  */
 
-export type PrintDetailClientProps = {
+export type PrintDetailProviderProps = {
   session: {
     id: string;
     title: string;
@@ -105,7 +105,7 @@ export function PrintDetailProvider({
   onlyOrdinal,
   onGradeItem,
   children,
-}: PrintDetailClientProps & { children: ReactNode }) {
+}: PrintDetailProviderProps & { children: ReactNode }) {
   const router = useRouter();
   const [showAll, setShowAll] = useState(false);
   const [printAll, setPrintAll] = useState(false);
@@ -224,7 +224,7 @@ export function PrintDetailProvider({
 
 /** provider 共享的狀態與動作（phase 7 issue 03）。 */
 type PrintDetailContextValue = {
-  session: PrintDetailClientProps["session"];
+  session: PrintDetailProviderProps["session"];
   items: PrintSessionDetailItem[];
   lightsWindow: number;
   showAll: boolean;

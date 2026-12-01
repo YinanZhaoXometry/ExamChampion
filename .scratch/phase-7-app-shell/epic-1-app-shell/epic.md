@@ -18,7 +18,7 @@ and
 | 05 | plain-words | The strings of the Voice and Tone table on the 數學 screens | 04 | ✅ done | with 06 |
 | 06 | not-found-and-error | The root not-found page and error page, in Traditional Chinese | 01 | ✅ done | with 02–05 |
 | 07 | docs-and-spines | The five earlier spines get their line; the map, AGENTS.md, CONTRIBUTING.md and the tracker mapping carry phase 7 | 02–06 | ✅ done | no |
-| 08 | refactor-sweep | Cleanup only, waits on 01–07; the full verification once more | 01–07 | ⬜ todo | no |
+| 08 | refactor-sweep | Cleanup only, waits on 01–07; the full verification once more | 01–07 | ✅ done | no |
 
 ## Status overview
 
