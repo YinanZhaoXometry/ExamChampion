@@ -13,7 +13,7 @@ and
 |---|---|---|---|---|---|
 | 01 | shell-tracer | The page shell (bar, subject switch, subject nav, user corner) and its pure model with tests; the session's name and role; the corner's name; the 字庫 wears it | — | ✅ done | no |
 | 02 | chinese-screens | The other four 語文 screens wear the shell; the header links to other screens retire; the preview's shell is print-hidden; the /list skeleton carries the row | 01 | ✅ done | with 03, 06 |
-| 03 | math-screens | The 數學 screens and /admin wear the shell; the 列印練習 detail keeps its three actions in the bar; two content widths | 01 | ⬜ todo | with 02, 06 |
+| 03 | math-screens | The 數學 screens and /admin wear the shell; the 列印練習 detail keeps its three actions in the bar; two content widths | 01 | ✅ done | with 02, 06 |
 | 04 | one-name-and-palette | Tab titles through one template; Exam Champion on the 訂正單; the retired colours, radii and scrims replaced; a guard test | 02, 03 | ⬜ todo | with 06 |
 | 05 | plain-words | The strings of the Voice and Tone table on the 數學 screens | 04 | ⬜ todo | with 06 |
 | 06 | not-found-and-error | The root not-found page and error page, in Traditional Chinese | 01 | ⬜ todo | with 02–05 |

@@ -1,7 +1,12 @@
 import { headers } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 
-import { PrintDetailClient } from "@/features/print/components";
+import { AppHeader } from "@/app/_components/app-header";
+import {
+  PrintDetailActions,
+  PrintDetailBody,
+  PrintDetailProvider,
+} from "@/features/print/components";
 import { getSessionDetail } from "@/features/print";
 import { getLightsWindow } from "@/features/settings";
 import { recordAttempt } from "@/features/transitions";
@@ -46,7 +51,7 @@ export default async function PrintSessionPage({
   const lightsWindow = await getLightsWindow(userId);
 
   return (
-    <PrintDetailClient
+    <PrintDetailProvider
       session={{
         id: detail.id,
         title: detail.title,
@@ -60,6 +65,18 @@ export default async function PrintSessionPage({
       lightsWindow={lightsWindow}
       onlyOrdinal={onlyOrdinal}
       onGradeItem={recordAttempt}
-    />
+    >
+      {/* 頁面外殼與屏幕內容不上紙（phase 7 issue 03）；打印視圖由 provider 渲染在這個殼之外。 */}
+      <div className="min-h-screen bg-[#f6f7fb]">
+        <div className="print-hidden">
+          <AppHeader title={detail.title} user={session.user}>
+            <PrintDetailActions />
+          </AppHeader>
+        </div>
+        <div className="print-hidden">
+          <PrintDetailBody />
+        </div>
+      </div>
+    </PrintDetailProvider>
   );
 }

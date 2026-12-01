@@ -45,7 +45,7 @@ export function UserCorner({ user }: { user: ShellUser }) {
       <span
         data-testid="signed-in-name"
         title={name}
-        className="min-w-0 shrink truncate text-xs text-[#64748b] md:max-w-xs"
+        className="min-w-0 max-w-48 shrink truncate text-xs text-[#64748b] md:max-w-xs"
       >
         {name}
       </span>

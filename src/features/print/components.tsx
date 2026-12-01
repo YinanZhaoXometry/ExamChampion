@@ -1,6 +1,13 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+  type ReactNode,
+} from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
@@ -11,8 +18,9 @@ import type { PrintSessionDetailItem, PrintSessionStatus } from "./queries";
 
 /**
  * 列印詳情客戶端（ticket 02 / FR-30..32 / spec B3/B5/B6/B7）：
- * - 屏幕殼（print:hidden）：頭部（返回/顯示全部答案/合訂列印/完成練習）+
- *   批改進度條 + 逐題卡（題幹/答案 details/批改 對/錯 含改判/單題列印鏈接）。
+ * - 屏幕部分：頁面外殼的操作欄位（顯示全部答案/合訂列印/完成練習，phase 7
+ *   issue 03 起由頁面層的 AppHeader 承載）+ 批改進度條 + 逐題卡（題幹/答案
+ *   details/批改 對/錯 含改判/單題列印鏈接），兩者皆 print:hidden。
  * - 打印視圖 #print-sheet（hidden print:block）：每題一節 page-break——
  *   題頭（Math Champion · 第 N/M 題 · 日期）、題幹（QuestionMarkdown，
  *   AD-7 唯一渲染）、虛線大作答區、頁腳「家長批改 □對 □錯 簽名」。
@@ -84,13 +92,20 @@ function LightsRow({
   );
 }
 
-export function PrintDetailClient({
+/**
+ * 列印詳情 provider（phase 7 issue 03 起由頁面層渲染）：持有下列客戶端狀態與
+ * 動作，外殼操作行（PrintDetailActions）與屏幕內容（PrintDetailBody）各自
+ * 讀取；children 是頁面層傳入的頁面外殼與內容。打印視圖 #print-sheet 仍由
+ * provider 渲染在 children 之後、屏幕殼之外（spec B3/B7）。
+ */
+export function PrintDetailProvider({
   session,
   items,
   lightsWindow,
   onlyOrdinal,
   onGradeItem,
-}: PrintDetailClientProps) {
+  children,
+}: PrintDetailClientProps & { children: ReactNode }) {
   const router = useRouter();
   const [showAll, setShowAll] = useState(false);
   const [printAll, setPrintAll] = useState(false);
@@ -170,105 +185,27 @@ export function PrintDetailClient({
     })();
   };
 
+  const toggleShowAll = () => setShowAll((v) => !v);
+
+  const value: PrintDetailContextValue = {
+    session,
+    items,
+    lightsWindow,
+    showAll,
+    toggleShowAll,
+    printAllNow,
+    finish,
+    isFinishing,
+    done,
+    error,
+    pendingQuestion,
+    grade,
+    progressPct,
+  };
+
   return (
-    <>
-      {/* 屏幕 app 殼（@media print 整體隱藏，spec B7） */}
-      <div className="min-h-screen bg-[#f6f7fb] print:hidden">
-        <header className="border-b border-[#e2e8f0] bg-white">
-          <div className="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-3 px-6 py-4">
-            <div className="min-w-0">
-              <p className="text-xs font-semibold uppercase tracking-wide text-[#94a3b8]">
-                列印練習
-              </p>
-              <h1 className="truncate text-lg font-extrabold text-[#1e293b]">
-                {session.title}
-              </h1>
-            </div>
-            <div className="flex flex-wrap items-center gap-2">
-              <Link
-                href="/math/print"
-                className="rounded-lg border border-[#e2e8f0] bg-white px-3 py-1.5 text-xs font-semibold text-[#64748b] transition hover:border-[#cbd5e1] hover:text-[#1e293b]"
-              >
-                ← 返回列表
-              </Link>
-              <button
-                type="button"
-                onClick={() => setShowAll((v) => !v)}
-                className="rounded-lg border border-[#e2e8f0] bg-white px-3 py-1.5 text-xs font-semibold text-[#64748b] transition hover:border-[#cbd5e1] hover:text-[#1e293b]"
-              >
-                {showAll ? "🙈 收起全部答案" : "👁️ 顯示全部答案"}
-              </button>
-              <button
-                type="button"
-                onClick={printAllNow}
-                title="打印整份練習（每題一頁）"
-                className="rounded-lg bg-[#4f46e5] px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-[#4338ca]"
-              >
-                📚 合訂列印
-              </button>
-              {done ? (
-                <span className="inline-flex items-center rounded-full bg-[#dcfce7] px-3 py-1.5 text-xs font-semibold text-[#166534]">
-                  ✓ 已完成
-                </span>
-              ) : (
-                <button
-                  type="button"
-                  onClick={finish}
-                  disabled={isFinishing}
-                  title="標記本練習為已完成"
-                  className="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-emerald-500 disabled:opacity-50"
-                >
-                  {isFinishing ? "處理中…" : "完成練習"}
-                </button>
-              )}
-            </div>
-          </div>
-        </header>
-
-        <main className="mx-auto max-w-4xl space-y-4 px-6 py-8">
-          {/* 批改進度（ticket 02：答完題數/進度條） */}
-          <section className="rounded-2xl border border-[#e2e8f0] bg-white p-5 shadow-sm">
-            <div className="flex items-center justify-between text-sm font-bold text-[#1e293b]">
-              <span>家長批改進度</span>
-              <span className="text-[#64748b]">
-                已批改 {session.graded} / {session.total}
-              </span>
-            </div>
-            <div className="mt-3 h-2.5 w-full overflow-hidden rounded-full bg-slate-100">
-              <div
-                className="h-full rounded-full bg-emerald-400 transition-all"
-                style={{ width: `${progressPct}%` }}
-              />
-            </div>
-            {error ? (
-              <p className="mt-3 text-xs font-semibold text-rose-600">{error}</p>
-            ) : null}
-          </section>
-
-          {items.length === 0 ? (
-            <div className="rounded-2xl border border-dashed border-[#cbd5e1] bg-white/60 p-10 text-center text-sm text-[#64748b]">
-              這份練習還沒有題目。
-            </div>
-          ) : (
-            <ul className="space-y-4">
-              {items.map((item) => (
-                <PrintQuestionCard
-                  key={item.questionId}
-                  sessionId={session.id}
-                  item={item}
-                  total={items.length}
-                  lightsWindow={lightsWindow}
-                  showAll={showAll}
-                  pending={pendingQuestion === item.questionId}
-                  disabled={pendingQuestion !== null}
-                  onGrade={grade}
-                />
-              ))}
-            </ul>
-          )}
-        </main>
-      </div>
-
+    <PrintDetailContext.Provider value={value}>
+      {children}
       {/* 打印視圖（屏幕隱藏、@media print 僅渲染 #print-sheet，spec B3/B7） */}
       <div id="print-sheet" className="hidden print:block">
         {sheetItems.map((item, index) => (
@@ -281,7 +218,134 @@ export function PrintDetailClient({
           />
         ))}
       </div>
+    </PrintDetailContext.Provider>
+  );
+}
+
+/** provider 共享的狀態與動作（phase 7 issue 03）。 */
+type PrintDetailContextValue = {
+  session: PrintDetailClientProps["session"];
+  items: PrintSessionDetailItem[];
+  lightsWindow: number;
+  showAll: boolean;
+  toggleShowAll: () => void;
+  printAllNow: () => void;
+  finish: () => void;
+  isFinishing: boolean;
+  done: boolean;
+  error: string | null;
+  pendingQuestion: string | null;
+  grade: (questionId: string, result: "G" | "R") => void;
+  progressPct: number;
+};
+
+const PrintDetailContext = createContext<PrintDetailContextValue | null>(null);
+
+function usePrintDetail(): PrintDetailContextValue {
+  const value = useContext(PrintDetailContext);
+  if (!value) {
+    throw new Error("PrintDetailActions / PrintDetailBody 須在 PrintDetailProvider 內");
+  }
+  return value;
+}
+
+/** 外殼操作欄位：顯示全部答案 / 合訂列印 / 完成練習（頁面層放進頁面外殼）。 */
+export function PrintDetailActions() {
+  const { showAll, toggleShowAll, printAllNow, finish, isFinishing, done } =
+    usePrintDetail();
+
+  return (
+    <>
+      <button
+        type="button"
+        onClick={toggleShowAll}
+        className="rounded-lg border border-[#e2e8f0] bg-white px-3 py-1.5 text-xs font-semibold text-[#64748b] transition hover:border-[#cbd5e1] hover:text-[#1e293b]"
+      >
+        {showAll ? "🙈 收起全部答案" : "👁️ 顯示全部答案"}
+      </button>
+      <button
+        type="button"
+        onClick={printAllNow}
+        title="打印整份練習（每題一頁）"
+        className="rounded-lg bg-[#4f46e5] px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-[#4338ca]"
+      >
+        📚 合訂列印
+      </button>
+      {done ? (
+        <span className="inline-flex items-center rounded-full bg-[#dcfce7] px-3 py-1.5 text-xs font-semibold text-[#166534]">
+          ✓ 已完成
+        </span>
+      ) : (
+        <button
+          type="button"
+          onClick={finish}
+          disabled={isFinishing}
+          title="標記本練習為已完成"
+          className="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-emerald-500 disabled:opacity-50"
+        >
+          {isFinishing ? "處理中…" : "完成練習"}
+        </button>
+      )}
     </>
+  );
+}
+
+/** 屏幕內容（頁面外殼之下）：批改進度 + 逐題卡。 */
+export function PrintDetailBody() {
+  const {
+    session,
+    items,
+    lightsWindow,
+    showAll,
+    pendingQuestion,
+    grade,
+    error,
+    progressPct,
+  } = usePrintDetail();
+
+  return (
+    <main className="mx-auto max-w-4xl space-y-4 px-6 py-6">
+      {/* 批改進度（ticket 02：答完題數/進度條） */}
+      <section className="rounded-2xl border border-[#e2e8f0] bg-white p-5 shadow-sm">
+        <div className="flex items-center justify-between text-sm font-bold text-[#1e293b]">
+          <span>家長批改進度</span>
+          <span className="text-[#64748b]">
+            已批改 {session.graded} / {session.total}
+          </span>
+        </div>
+        <div className="mt-3 h-2.5 w-full overflow-hidden rounded-full bg-slate-100">
+          <div
+            className="h-full rounded-full bg-emerald-400 transition-all"
+            style={{ width: `${progressPct}%` }}
+          />
+        </div>
+        {error ? (
+          <p className="mt-3 text-xs font-semibold text-rose-600">{error}</p>
+        ) : null}
+      </section>
+
+      {items.length === 0 ? (
+        <div className="rounded-2xl border border-dashed border-[#cbd5e1] bg-white/60 p-10 text-center text-sm text-[#64748b]">
+          這份練習還沒有題目。
+        </div>
+      ) : (
+        <ul className="space-y-4">
+          {items.map((item) => (
+            <PrintQuestionCard
+              key={item.questionId}
+              sessionId={session.id}
+              item={item}
+              total={items.length}
+              lightsWindow={lightsWindow}
+              showAll={showAll}
+              pending={pendingQuestion === item.questionId}
+              disabled={pendingQuestion !== null}
+              onGrade={grade}
+            />
+          ))}
+        </ul>
+      )}
+    </main>
   );
 }
 

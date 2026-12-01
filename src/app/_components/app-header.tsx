@@ -12,9 +12,12 @@ import { UserCorner } from "./user-corner";
  * skeleton) the corner is left out.
  *
  * One grid lays both breakpoints out of one DOM, so the actions exist once:
- * wide, `name actions switch corner` over the row; under md, `name corner`,
- * then the switch beside the scrolling row, then the actions full-width on
- * the page color (EXPERIENCE.md, Responsive & Platform).
+ * wide, `name actions switch corner` over the row; under md, a row with the
+ * name and the corner, then the switch beside the scrolling row, then the
+ * actions full-width on the page color (EXPERIENCE.md, Responsive & Platform).
+ * The name-and-corner row is a flex row on a phone (an auto grid track would
+ * squeeze the name to nothing beside an admin's extra link) and `contents`
+ * from md, where its two children take their own grid areas.
  */
 export function AppHeader({
   title,
@@ -40,20 +43,22 @@ export function AppHeader({
           wide ? "mx-auto max-w-7xl" : "mx-auto max-w-4xl",
           "grid-cols-[auto_minmax(0,1fr)_auto]",
           hasActions
-            ? "[grid-template-areas:'title_title_corner'_'switch_nav_nav'_'actions_actions_actions']"
-            : "[grid-template-areas:'title_title_corner'_'switch_nav_nav']",
+            ? "[grid-template-areas:'top_top_top'_'switch_nav_nav'_'actions_actions_actions']"
+            : "[grid-template-areas:'top_top_top'_'switch_nav_nav']",
           "md:grid-cols-[minmax(0,1fr)_auto_auto_auto]",
           "md:[grid-template-areas:'title_actions_switch_corner'_'nav_nav_nav_nav']",
         ].join(" ")}
       >
-        <h1 className="[grid-area:title] min-w-0 truncate py-3 pr-3 text-lg font-extrabold text-[#1e293b] md:py-4">
-          {title}
-        </h1>
-        {user ? (
-          <div className="[grid-area:corner] max-w-[60%] py-3 md:max-w-none md:py-4 md:pl-2">
-            <UserCorner user={user} />
-          </div>
-        ) : null}
+        <div className="flex min-w-0 items-center justify-between gap-3 [grid-area:top] md:contents">
+          <h1 className="min-w-0 truncate py-3 pr-3 text-lg font-extrabold text-[#1e293b] md:[grid-area:title] md:py-4">
+            {title}
+          </h1>
+          {user ? (
+            <div className="min-w-0 py-3 md:[grid-area:corner] md:py-4 md:pl-2">
+              <UserCorner user={user} />
+            </div>
+          ) : null}
+        </div>
         <div className="[grid-area:switch] shrink-0 py-3 md:py-4 md:pl-2">
           <SubjectSwitch />
         </div>

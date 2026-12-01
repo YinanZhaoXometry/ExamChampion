@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { getUserSettings } from "@/features/settings";
 import { SettingsForm } from "@/features/settings/components";
 import { updateGuidance } from "@/features/transitions";
+import { AppHeader } from "@/app/_components/app-header";
 import { auth } from "@/features/auth";
 
 // 會話讀取頁按本倉現行約定聲明為可阻塞（見 src/app/page.tsx 同款註記）。
@@ -21,12 +22,14 @@ export default async function SettingsPage() {
   const settings = await getUserSettings(session.user.id);
 
   return (
-    <main className="mx-auto min-h-screen w-full max-w-2xl px-6 py-10">
-      <h1 className="mb-1 text-2xl font-extrabold text-[#1e293b]">設定</h1>
-      <p className="mb-6 text-sm text-[#64748b]">
-        年級與判定參數；消滅閾值變更時會在同一事務內重放作答軌跡，年級或閾值變更後自動更新首頁推薦。
-      </p>
-      <SettingsForm initial={settings} onUpdateGuidance={updateGuidance} />
-    </main>
+    <div className="min-h-screen bg-[#f6f7fb]">
+      <AppHeader title="設定" user={session.user} />
+      <main className="mx-auto max-w-4xl px-6 py-6">
+        <p className="mb-6 text-sm text-[#64748b]">
+          年級與判定參數；消滅閾值變更時會在同一事務內重放作答軌跡，年級或閾值變更後自動更新首頁推薦。
+        </p>
+        <SettingsForm initial={settings} onUpdateGuidance={updateGuidance} />
+      </main>
+    </div>
   );
 }

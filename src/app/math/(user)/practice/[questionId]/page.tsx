@@ -7,6 +7,7 @@ import { PracticeClient } from "@/features/practice/components";
 import { getLightsWindow, getMasteryThreshold } from "@/features/settings";
 import { recordAttempt } from "@/features/transitions";
 
+import { AppHeader } from "@/app/_components/app-header";
 import { auth } from "@/features/auth";
 
 export const instant = false;
@@ -40,20 +41,23 @@ export default async function PracticePage({
   const mastery = masteryRows.find((m) => m.questionId === questionId) ?? null;
 
   return (
-    <PracticeClient
-      question={{
-        id: question.id,
-        title: question.title,
-        bodyMd: question.bodyMd,
-        answerMd: question.answerMd,
-        analysisMd: question.analysisMd,
-      }}
-      streak={mastery?.streak ?? 0}
-      mastered={mastery?.mastered ?? false}
-      lights={lightsByQuestion[questionId] ?? []}
-      threshold={threshold}
-      lightsWindow={window}
-      onAttempt={recordAttempt}
-    />
+    <div className="min-h-screen bg-[#f6f7fb]">
+      <AppHeader title="練習" user={session.user} />
+      <PracticeClient
+        question={{
+          id: question.id,
+          title: question.title,
+          bodyMd: question.bodyMd,
+          answerMd: question.answerMd,
+          analysisMd: question.analysisMd,
+        }}
+        streak={mastery?.streak ?? 0}
+        mastered={mastery?.mastered ?? false}
+        lights={lightsByQuestion[questionId] ?? []}
+        threshold={threshold}
+        lightsWindow={window}
+        onAttempt={recordAttempt}
+      />
+    </div>
   );
 }

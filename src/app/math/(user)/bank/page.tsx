@@ -1,5 +1,4 @@
 import { headers } from "next/headers";
-import Link from "next/link";
 import { redirect } from "next/navigation";
 
 import { getUserDisplayNames } from "@/features/auth";
@@ -10,6 +9,7 @@ import { isInBook } from "@/features/book";
 import { AddToBookButton } from "@/features/book/components";
 import { QuickPrintButton } from "@/features/print/components";
 import { curateStudyBook } from "@/features/transitions";
+import { AppHeader } from "@/app/_components/app-header";
 import { auth } from "@/features/auth";
 
 // 讀會話與數據的頁面宣告為可阻塞（同 src/app/page.tsx 的 instant 約定）。
@@ -59,19 +59,9 @@ export default async function BankPage({
 
   return (
     <div className="min-h-screen bg-[#f6f7fb]">
-      <header className="border-b border-[#e2e8f0] bg-white">
-        <div className="mx-auto flex max-w-4xl items-center justify-between px-6 py-4">
-          <h1 className="text-lg font-extrabold text-[#1e293b]">題庫</h1>
-          <Link
-            href="/math"
-            className="text-sm text-[#64748b] transition-colors hover:text-[#1e293b]"
-          >
-            返回首頁
-          </Link>
-        </div>
-      </header>
+      <AppHeader title="題庫" user={session.user} />
 
-      <main className="mx-auto max-w-4xl space-y-6 px-6 py-8">
+      <main className="mx-auto max-w-4xl space-y-6 px-6 py-6">
         <p className="text-sm text-[#64748b]">
           瀏覽公開題庫，按年級與知識點篩選；點「＋匯入學習本」收進你的學習本。
         </p>

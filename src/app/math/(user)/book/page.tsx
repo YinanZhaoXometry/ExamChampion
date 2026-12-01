@@ -23,6 +23,7 @@ import {
   type CurateStudyBookAction,
 } from "@/features/transitions";
 
+import { AppHeader } from "@/app/_components/app-header";
 import { auth } from "@/features/auth";
 import { publicUrl } from "@/lib/storage";
 
@@ -127,19 +128,9 @@ export default async function BookPage({
   return (
     <BookPrintBatchProvider>
     <div className="min-h-screen bg-[#f6f7fb]">
-      <header className="border-b border-[#e2e8f0] bg-white">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-4">
-          <h1 className="text-lg font-extrabold text-[#1e293b]">學習本</h1>
-          <Link
-            href="/math"
-            className="text-sm text-[#64748b] transition-colors hover:text-[#1e293b]"
-          >
-            返回首頁
-          </Link>
-        </div>
-      </header>
+      <AppHeader title="學習本" user={session.user} wide />
 
-      <main className="mx-auto grid max-w-7xl grid-cols-1 gap-6 px-6 py-8 lg:grid-cols-[320px_minmax(0,1fr)_260px]">
+      <main className="mx-auto grid max-w-7xl grid-cols-1 gap-6 px-6 py-6 lg:grid-cols-[320px_minmax(0,1fr)_260px]">
         {/* 左列：默認本標題 + 進度 + 篩選 + 題卡 */}
         <aside className="space-y-4">
           <section className="rounded-2xl border border-[#e2e8f0] bg-white p-5 shadow-sm">
