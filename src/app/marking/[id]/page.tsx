@@ -58,7 +58,7 @@ export default async function MarkingSessionPage({
             <KindChip kind={session.kind} />
           </>
         }
-        email={user.email}
+        user={user}
       >
         <Link href="/marking" className="text-sm text-[#64748b] hover:text-[#1e293b]">
           返回批改列表

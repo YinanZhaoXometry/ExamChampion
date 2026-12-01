@@ -3,7 +3,17 @@ import { redirect } from "next/navigation";
 
 import { auth } from "./index";
 
-export type SignedInUser = { id: string; email: string };
+/**
+ * The signed-in user as the app's screens need them. The name and the role
+ * came with phase 7 (issue 01): the page shell's corner shows the name and
+ * offers the back office to an admin.
+ */
+export type SignedInUser = {
+  id: string;
+  email: string;
+  name: string;
+  role: string;
+};
 
 /**
  * The signed-in user of the current request, or null (stage-2 PRD FR-13).
@@ -17,7 +27,12 @@ export async function requireUser(): Promise<SignedInUser | null> {
   if (!session) {
     return null;
   }
-  return { id: session.user.id, email: session.user.email };
+  return {
+    id: session.user.id,
+    email: session.user.email,
+    name: session.user.name,
+    role: session.user.role,
+  };
 }
 
 /**

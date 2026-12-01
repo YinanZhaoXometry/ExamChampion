@@ -52,9 +52,7 @@ export default async function ListPage({
 
   return (
     <div className="min-h-screen bg-[#f6f7fb]">
-      <AppHeader title="字庫" email={user.email}>
-        <Link href="/marking" className="text-sm text-[#64748b] hover:text-[#1e293b]">✅ 批改</Link>
-        <Link href="/print" className="text-sm text-[#64748b] hover:text-[#1e293b]">🖨️ 列印</Link>
+      <AppHeader title="字庫" user={user}>
         <PasteBatchDialog />
         <AddSingleDialog />
       </AppHeader>

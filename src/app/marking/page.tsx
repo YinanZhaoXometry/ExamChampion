@@ -25,7 +25,7 @@ export default async function MarkingListPage() {
 
   return (
     <div className="min-h-screen bg-[#f6f7fb]">
-      <AppHeader title="批改" email={user.email}>
+      <AppHeader title="批改" user={user}>
         <Link href="/list" className="text-sm text-[#64748b] hover:text-[#1e293b]">
           返回字庫
         </Link>

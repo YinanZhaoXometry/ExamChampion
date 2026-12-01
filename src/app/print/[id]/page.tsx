@@ -68,7 +68,7 @@ export default async function PrintPreviewPage({
           </p>
         </div>
         <div className="print-hidden flex shrink-0 items-center gap-4">
-          <UserCorner email={user.email} />
+          <UserCorner user={user} />
           <PrintButton />
         </div>
       </div>

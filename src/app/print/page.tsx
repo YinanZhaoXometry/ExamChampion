@@ -24,7 +24,7 @@ export default async function PrintPickerPage() {
 
   return (
     <div className="min-h-screen bg-[#f6f7fb]">
-      <AppHeader title="列印練習紙" email={user.email}>
+      <AppHeader title="列印練習紙" user={user}>
         <Link href="/list" className="text-sm text-[#64748b] hover:text-[#1e293b]">
           返回字庫
         </Link>

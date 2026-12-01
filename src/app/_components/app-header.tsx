@@ -1,41 +1,72 @@
 import type { ReactNode } from "react";
-import Link from "next/link";
 
+import type { ShellUser } from "./shell-model";
+import { SubjectNav, SubjectSwitch } from "./subject-nav";
 import { UserCorner } from "./user-corner";
 
 /**
- * The one header of the signed-in screens (phase 5 issue 03; ux-users User
- * corner, DESIGN.md page-shell): the screen's title, its actions, then who is
- * signed in and the way out. Each screen keeps its own title and actions.
+ * The page shell (phase 7 issue 01; ux-app-shell DESIGN.md, Components): the
+ * bar every signed-in screen wears — the screen's name, the screen's own
+ * actions, the subject switch and the user corner — over the subject nav.
+ * A screen renders it and never hand-rolls a header. With no user (the /list
+ * skeleton) the corner is left out.
  *
- * 數學 is the way into the other subject of the merged app (phase 6; coach's
- * placement, pending the owner's UX read).
+ * One grid lays both breakpoints out of one DOM, so the actions exist once:
+ * wide, `name actions switch corner` over the row; under md, `name corner`,
+ * then the switch beside the scrolling row, then the actions full-width on
+ * the page color (EXPERIENCE.md, Responsive & Platform).
  */
 export function AppHeader({
   title,
-  email,
+  user,
+  wide = false,
   children,
 }: {
+  /** The screen's name: the page's one h1. */
   title: ReactNode;
-  email: string;
+  user?: ShellUser;
+  /** The two multi-column screens, 學習本 and 題庫管理後台, are 1280px wide. */
+  wide?: boolean;
+  /** Only what acts on this screen; a link to another screen is a nav item. */
   children?: ReactNode;
 }) {
+  const hasActions = children !== undefined && children !== null;
+
   return (
     <header className="border-b border-[#e2e8f0] bg-white">
-      <div className="mx-auto flex max-w-4xl items-center justify-between px-6 py-4">
-        <h1 className="flex items-center gap-3 text-lg font-extrabold text-[#1e293b]">
+      <div
+        className={[
+          "grid items-center px-6",
+          wide ? "mx-auto max-w-7xl" : "mx-auto max-w-4xl",
+          "grid-cols-[auto_minmax(0,1fr)_auto]",
+          hasActions
+            ? "[grid-template-areas:'title_title_corner'_'switch_nav_nav'_'actions_actions_actions']"
+            : "[grid-template-areas:'title_title_corner'_'switch_nav_nav']",
+          "md:grid-cols-[minmax(0,1fr)_auto_auto_auto]",
+          "md:[grid-template-areas:'title_actions_switch_corner'_'nav_nav_nav_nav']",
+        ].join(" ")}
+      >
+        <h1 className="[grid-area:title] min-w-0 truncate py-3 pr-3 text-lg font-extrabold text-[#1e293b] md:py-4">
           {title}
         </h1>
-        <div className="flex items-center gap-2">
-          {children}
-          <Link
-            href="/math"
-            className="text-sm font-semibold text-[#4f46e5] hover:underline"
-          >
-            數學
-          </Link>
-          <UserCorner email={email} />
+        {user ? (
+          <div className="[grid-area:corner] max-w-[60%] py-3 md:max-w-none md:py-4 md:pl-2">
+            <UserCorner user={user} />
+          </div>
+        ) : null}
+        <div className="[grid-area:switch] shrink-0 py-3 md:py-4 md:pl-2">
+          <SubjectSwitch />
         </div>
+        {/* A plain grid cell: the nav itself is SubjectNav's, and the cell
+            vanishes with it off both subjects, hairline included. */}
+        <div className="[grid-area:nav] min-w-0 [&:empty]:hidden md:border-t md:border-[#e2e8f0]">
+          <SubjectNav />
+        </div>
+        {hasActions ? (
+          <div className="-mx-6 [grid-area:actions] flex flex-wrap items-center gap-2 border-t border-[#e2e8f0] bg-[#f6f7fb] px-6 py-3 md:mx-0 md:border-t-0 md:bg-transparent md:px-0 md:py-4 md:pl-2">
+            {children}
+          </div>
+        ) : null}
       </div>
     </header>
   );
