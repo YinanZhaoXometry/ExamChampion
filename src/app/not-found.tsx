@@ -1,3 +1,5 @@
+import type { Metadata } from "next";
+
 import { requireUser } from "@/features/auth/session";
 
 import { AppHeader } from "./_components/app-header";
@@ -15,6 +17,9 @@ import { NotFoundCard } from "./_components/not-found-card";
 // whether to show the shell, so nothing can show before it is known.
 export const instant = false;
 
+// The tab names the page too (phase 7 issue 06).
+export const metadata: Metadata = { title: "找不到這一頁" };
+
 export default async function NotFoundPage() {
   const user = await requireUser();
 
@@ -22,7 +27,7 @@ export default async function NotFoundPage() {
     return (
       <main className="flex min-h-screen items-center justify-center bg-[#f6f7fb] px-6 py-10">
         <div className="w-full max-w-md">
-          <NotFoundCard heading="h1" />
+          <NotFoundCard bare />
         </div>
       </main>
     );
@@ -33,7 +38,7 @@ export default async function NotFoundPage() {
       <AppHeader title="找不到這一頁" user={user} />
       <main className="mx-auto max-w-4xl px-6 py-6">
         <div className="mx-auto max-w-md">
-          <NotFoundCard heading="h2" />
+          <NotFoundCard bare={false} />
         </div>
       </main>
     </div>

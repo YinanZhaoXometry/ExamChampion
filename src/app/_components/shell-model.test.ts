@@ -1,16 +1,16 @@
 import { describe, expect, it } from "vitest";
 
-import { SUBJECTS, currentNavHref, shellSubject } from "./shell-model";
+import { SUBJECTS, currentNavHref, isUnder, shellSubject } from "./shell-model";
 
 // Seam: the path → which subject is on screen, which nav row shows and which
 // item it marks (phase 7 issue 01; ux-app-shell EXPERIENCE.md, Information
 // Architecture). Pure: no React, no Next.
 describe("shellSubject (phase 7)", () => {
   it("names 語文 for its three screens and what lies below them", () => {
-    expect(shellSubject("/list")).toBe("chi");
-    expect(shellSubject("/print")).toBe("chi");
-    expect(shellSubject("/print/6f1a2c3e-0000-4000-8000-000000000001")).toBe("chi");
-    expect(shellSubject("/marking/6f1a2c3e-0000-4000-8000-000000000002")).toBe("chi");
+    expect(shellSubject("/list")).toBe("chinese");
+    expect(shellSubject("/print")).toBe("chinese");
+    expect(shellSubject("/print/6f1a2c3e-0000-4000-8000-000000000001")).toBe("chinese");
+    expect(shellSubject("/marking/6f1a2c3e-0000-4000-8000-000000000002")).toBe("chinese");
   });
 
   it("names 數學 for everything under /math", () => {
@@ -38,16 +38,16 @@ describe("shellSubject (phase 7)", () => {
   it("matches whole path segments and ignores a trailing slash", () => {
     expect(shellSubject("/mathematics")).toBe("none");
     expect(shellSubject("/printer")).toBe("none");
-    expect(shellSubject("/list/")).toBe("chi");
+    expect(shellSubject("/list/")).toBe("chinese");
     expect(shellSubject("/math/")).toBe("math");
   });
 });
 
 describe("the two nav rows (phase 7)", () => {
   it("語文: 字庫, 列印練習紙, 批改, and the switch goes to the 字庫", () => {
-    expect(SUBJECTS.chi.label).toBe("語文");
-    expect(SUBJECTS.chi.home).toBe("/list");
-    expect(SUBJECTS.chi.nav.map((item) => [item.href, item.label])).toEqual([
+    expect(SUBJECTS.chinese.label).toBe("語文");
+    expect(SUBJECTS.chinese.home).toBe("/list");
+    expect(SUBJECTS.chinese.nav.map((item) => [item.href, item.label])).toEqual([
       ["/list", "字庫"],
       ["/print", "列印練習紙"],
       ["/marking", "批改"],
@@ -69,16 +69,16 @@ describe("the two nav rows (phase 7)", () => {
 
 describe("currentNavHref (phase 7)", () => {
   it("marks the screen itself", () => {
-    expect(currentNavHref("chi", "/list")).toBe("/list");
-    expect(currentNavHref("chi", "/marking")).toBe("/marking");
+    expect(currentNavHref("chinese", "/list")).toBe("/list");
+    expect(currentNavHref("chinese", "/marking")).toBe("/marking");
     expect(currentNavHref("math", "/math")).toBe("/math");
     expect(currentNavHref("math", "/math/settings")).toBe("/math/settings");
   });
 
   it("marks a child screen's parent", () => {
     // A Sheet preview marks 列印練習紙; a marking view marks 批改.
-    expect(currentNavHref("chi", "/print/6f1a2c3e-0000-4000-8000-000000000001")).toBe("/print");
-    expect(currentNavHref("chi", "/marking/6f1a2c3e-0000-4000-8000-000000000002")).toBe("/marking");
+    expect(currentNavHref("chinese", "/print/6f1a2c3e-0000-4000-8000-000000000001")).toBe("/print");
+    expect(currentNavHref("chinese", "/marking/6f1a2c3e-0000-4000-8000-000000000002")).toBe("/marking");
     // 練習 marks 學習本, though it sits under /math like every 數學 screen.
     expect(currentNavHref("math", "/math/practice/6f1a2c3e-0000-4000-8000-000000000003")).toBe("/math/book");
     // A 列印練習 detail marks 列印練習.
@@ -87,10 +87,20 @@ describe("currentNavHref (phase 7)", () => {
 
   it("marks nothing on a screen outside the row", () => {
     expect(currentNavHref("math", "/math/dev/md")).toBeNull();
-    expect(currentNavHref("chi", "/nowhere")).toBeNull();
+    expect(currentNavHref("chinese", "/nowhere")).toBeNull();
   });
 
   it("ignores a trailing slash", () => {
-    expect(currentNavHref("chi", "/print/")).toBe("/print");
+    expect(currentNavHref("chinese", "/print/")).toBe("/print");
+  });
+});
+
+describe("isUnder (phase 7)", () => {
+  it("says whether a path is a prefix or continues after its slash", () => {
+    expect(isUnder("/math", "/math")).toBe(true);
+    expect(isUnder("/math/bank", "/math")).toBe(true);
+    expect(isUnder("/math/", "/math")).toBe(true);
+    expect(isUnder("/mathematics", "/math")).toBe(false);
+    expect(isUnder("/", "/math")).toBe(false);
   });
 });

@@ -105,7 +105,7 @@ export function AddToBookButton({
         {pending ? "加入中…" : label}
       </button>
       {state === "error" && error ? (
-        <span className="text-[10px] text-rose-600">{error}</span>
+        <span className="text-[10px] text-[#b91c1c]">{error}</span>
       ) : null}
     </span>
   );
@@ -160,11 +160,11 @@ export function RemoveFromBookButton({
         onClick={remove}
         disabled={pending}
         title="移出學習本（作答軌跡保留）"
-        className="rounded-full border border-[#e2e8f0] bg-white px-3 py-1 text-xs font-medium text-[#64748b] transition hover:border-rose-200 hover:text-rose-600 disabled:opacity-50"
+        className="rounded-full border border-[#e2e8f0] bg-white px-3 py-1 text-xs font-medium text-[#64748b] transition hover:border-[#b91c1c] hover:text-[#b91c1c] disabled:opacity-50"
       >
         {pending ? "移出中…" : "移出"}
       </button>
-      {error ? <span className="text-[10px] text-rose-600">{error}</span> : null}
+      {error ? <span className="text-[10px] text-[#b91c1c]">{error}</span> : null}
     </span>
   );
 }

@@ -193,7 +193,7 @@ export function PracticeClient({
       {toast && (
         <div
           role="status"
-          className={`fixed left-1/2 top-6 z-50 -translate-x-1/2 rounded-xl px-5 py-3 text-sm font-semibold shadow-lg ${
+          className={`fixed left-1/2 top-28 z-50 -translate-x-1/2 rounded-xl px-5 py-3 text-sm font-semibold shadow-lg ${
             toast.kind === "success"
               ? "bg-emerald-600 text-white"
               : toast.kind === "error"
@@ -256,7 +256,7 @@ export function PracticeClient({
                 <button
                   type="button"
                   onClick={() => generate(strategy)}
-                  className="rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-indigo-500"
+                  className="rounded-xl bg-[#4f46e5] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#4338ca]"
                 >
                   重試出題
                 </button>

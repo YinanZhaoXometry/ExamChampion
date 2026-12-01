@@ -26,11 +26,12 @@ import {
 } from "@/features/transitions";
 import { AppHeader } from "@/app/_components/app-header";
 import { auth } from "@/features/auth";
+import { signedInUserOf } from "@/features/auth/session";
 
 // 會話讀取頁按本倉現行約定聲明為可阻塞（見 src/app/page.tsx 同款註記）。
 export const instant = false;
 
-// The tab reads the screen's name under the root layout's template (phase 7 issue 04).
+// 分頁標題：本頁的名字套上根佈局的模板（phase 7 issue 04）。
 export const metadata: Metadata = { title: "數學" };
 
 /** 推薦卡的渲染投影：快照行（rank/reason/basis）× 題目內容（路由層組合）。 */
@@ -280,7 +281,7 @@ export default async function HomePage() {
 
   return (
     <div className="min-h-screen bg-[#f6f7fb]">
-      <AppHeader title="數學" user={session.user} />
+      <AppHeader title="數學" user={signedInUserOf(session.user)} />
       <main className="mx-auto max-w-4xl px-6 py-6">
         <GoalHero recent={recent} next={next} />
 

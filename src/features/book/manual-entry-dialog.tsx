@@ -256,7 +256,7 @@ export function ManualEntryDialog({
               </div>
 
               {error && (
-                <p className="text-sm font-semibold text-rose-600">{error}</p>
+                <p className="text-sm font-semibold text-[#b91c1c]">{error}</p>
               )}
 
               <div className="flex gap-3">

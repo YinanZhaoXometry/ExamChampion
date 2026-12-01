@@ -2,6 +2,7 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 
 import { auth } from "./index";
+import { toRole, type UserRole } from "./role";
 
 /**
  * The signed-in user as the app's screens need them. The name and the role
@@ -12,8 +13,23 @@ export type SignedInUser = {
   id: string;
   email: string;
   name: string;
-  role: string;
+  role: UserRole;
 };
+
+/** The app's view of a user the auth library returns: the same four fields, the role narrowed. */
+export function signedInUserOf(user: {
+  id: string;
+  email: string;
+  name: string;
+  role: string;
+}): SignedInUser {
+  return {
+    id: user.id,
+    email: user.email,
+    name: user.name,
+    role: toRole(user.role),
+  };
+}
 
 /**
  * The signed-in user of the current request, or null (stage-2 PRD FR-13).
@@ -27,12 +43,7 @@ export async function requireUser(): Promise<SignedInUser | null> {
   if (!session) {
     return null;
   }
-  return {
-    id: session.user.id,
-    email: session.user.email,
-    name: session.user.name,
-    role: session.user.role,
-  };
+  return signedInUserOf(session.user);
 }
 
 /**

@@ -10,10 +10,11 @@ import { recordAttempt } from "@/features/transitions";
 
 import { AppHeader } from "@/app/_components/app-header";
 import { auth } from "@/features/auth";
+import { signedInUserOf } from "@/features/auth/session";
 
 export const instant = false;
 
-// The tab reads the screen's name under the root layout's template (phase 7 issue 04).
+// 分頁標題：本頁的名字套上根佈局的模板（phase 7 issue 04）。
 export const metadata: Metadata = { title: "練習" };
 
 /**
@@ -46,7 +47,7 @@ export default async function PracticePage({
 
   return (
     <div className="min-h-screen bg-[#f6f7fb]">
-      <AppHeader title="練習" user={session.user} />
+      <AppHeader title="練習" user={signedInUserOf(session.user)} />
       <PracticeClient
         question={{
           id: question.id,

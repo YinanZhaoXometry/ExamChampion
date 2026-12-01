@@ -6,11 +6,14 @@ import { redirect } from "next/navigation";
 
 import { AppHeader } from "@/app/_components/app-header";
 import { auth } from "@/features/auth";
+import { signedInUserOf } from "@/features/auth/session";
+
+import { PRIMARY_BUTTON_CLASS } from "@/app/_components/button";
 
 // 讀會話的 layout 宣告為可阻塞（同 src/app/page.tsx 的 instant 約定）。
 export const instant = false;
 
-// The page title (phase 6): the root layout's default names the List.
+// 分頁標題：本頁的名字套上根佈局的模板（phase 6 立於此，phase 7 issue 04 改為短名）。
 export const metadata: Metadata = { title: "題庫管理後台" };
 
 /**
@@ -26,7 +29,7 @@ export default async function AdminLayout({ children }: { children: ReactNode })
   if (session.user.role !== "admin") {
     return (
       <div className="min-h-screen bg-[#f6f7fb]">
-        <AppHeader title="題庫管理後台" user={session.user} wide />
+        <AppHeader title="題庫管理後台" user={signedInUserOf(session.user)} />
         <main className="mx-auto max-w-4xl px-6 py-6">
           <div className="mx-auto max-w-md rounded-2xl border border-[#e2e8f0] bg-white p-8 text-center shadow-sm">
             <h2 className="text-lg font-extrabold text-[#1e293b]">無權限</h2>
@@ -35,7 +38,7 @@ export default async function AdminLayout({ children }: { children: ReactNode })
             </p>
             <Link
               href="/math"
-              className="mt-4 inline-block rounded-xl bg-[#4f46e5] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#4338ca]"
+              className={`mt-4 ${PRIMARY_BUTTON_CLASS}`}
             >
               返回首頁
             </Link>
@@ -48,7 +51,7 @@ export default async function AdminLayout({ children }: { children: ReactNode })
   return (
     <div className="min-h-screen bg-[#f6f7fb]">
       {/* Neither subject is current here and no row shows (phase 7 issue 03). */}
-      <AppHeader title="題庫管理後台" user={session.user} wide />
+      <AppHeader title="題庫管理後台" user={signedInUserOf(session.user)} wide />
       <main className="mx-auto max-w-7xl px-6 py-6">{children}</main>
     </div>
   );

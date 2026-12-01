@@ -6,16 +6,15 @@
  * that read the path and ask here; no screen passes its subject by hand.
  */
 
-export type Subject = "chi" | "math";
+import type { SignedInUser } from "@/features/auth/session";
+
+/** The app's two subjects, as the glossary names them: 語文 and 數學. */
+export type Subject = "chinese" | "math";
 /** `none` off both subjects: /admin, the sign-in page, an unknown path. */
 export type ShellSubject = Subject | "none";
 
-/**
- * Who is signed in, as the shell needs them: the corner shows the name
- * (Google's, else the email) and, for an admin, the way into the back office.
- * The role is the column's string: 'user' or 'admin'.
- */
-export type ShellUser = { name: string; email: string; role: string };
+/** Who is signed in, as the shell needs them: the corner shows the name and offers the back office to an admin. */
+export type ShellUser = Pick<SignedInUser, "name" | "email" | "role">;
 
 export type NavItem = { href: string; label: string };
 
@@ -31,7 +30,7 @@ export type SubjectShell = {
 };
 
 export const SUBJECTS: Readonly<Record<Subject, SubjectShell>> = {
-  chi: {
+  chinese: {
     label: "語文",
     home: "/list",
     navLabel: "科目導覽：語文",
@@ -55,18 +54,27 @@ export const SUBJECTS: Readonly<Record<Subject, SubjectShell>> = {
   },
 };
 
-/** A path is under a prefix when it is the prefix or continues after a slash. */
-function under(pathname: string, prefix: string): boolean {
+/** A path without its trailing slashes; the root stays `/`. */
+export function stripTrailingSlash(pathname: string): string {
+  return pathname.length > 1 ? pathname.replace(/\/+$/, "") : pathname;
+}
+
+/** Whether a path is the prefix itself or continues after its slash. */
+export function isUnder(pathname: string, prefix: string): boolean {
   return pathname === prefix || pathname.startsWith(`${prefix}/`);
 }
 
 /** The subject on screen; whole path segments only, a trailing slash ignored. */
-export function shellSubject(pathname: string): ShellSubject {
-  const path = pathname.length > 1 ? pathname.replace(/\/+$/, "") : pathname;
-  if (under(path, "/list") || under(path, "/print") || under(path, "/marking")) {
-    return "chi";
+export function shellSubject(rawPathname: string): ShellSubject {
+  const pathname = stripTrailingSlash(rawPathname);
+  if (
+    isUnder(pathname, "/list") ||
+    isUnder(pathname, "/print") ||
+    isUnder(pathname, "/marking")
+  ) {
+    return "chinese";
   }
-  if (under(path, "/math")) {
+  if (isUnder(pathname, "/math")) {
     return "math";
   }
   return "none";
@@ -89,15 +97,15 @@ const PARENT: ReadonlyArray<{ under: string; marks: string }> = [
  */
 export function currentNavHref(
   subject: Subject,
-  pathname: string,
+  rawPathname: string,
 ): string | null {
-  const path = pathname.length > 1 ? pathname.replace(/\/+$/, "") : pathname;
-  if (SUBJECTS[subject].nav.some((item) => item.href === path)) {
-    return path;
+  const pathname = stripTrailingSlash(rawPathname);
+  const nav = SUBJECTS[subject].nav;
+  if (nav.some((item) => item.href === pathname)) {
+    return pathname;
   }
-  const parent = PARENT.find((rule) => under(path, rule.under));
-  const marked = parent?.marks ?? null;
-  return marked !== null && SUBJECTS[subject].nav.some((item) => item.href === marked)
+  const marked = PARENT.find((rule) => isUnder(pathname, rule.under))?.marks;
+  return marked !== undefined && nav.some((item) => item.href === marked)
     ? marked
     : null;
 }

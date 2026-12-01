@@ -320,7 +320,7 @@ export function PrintDetailBody() {
           />
         </div>
         {error ? (
-          <p className="mt-3 text-xs font-semibold text-rose-600">{error}</p>
+          <p className="mt-3 text-xs font-semibold text-[#b91c1c]">{error}</p>
         ) : null}
       </section>
 
@@ -443,7 +443,7 @@ function PrintQuestionCard({
       <div className="mt-4 flex flex-wrap items-center gap-3 text-xs text-[#64748b]">
         <LightsRow lights={item.lights} window={lightsWindow} />
         {item.mastered ? (
-          <span className="font-semibold text-emerald-600">已消滅</span>
+          <span className="font-semibold text-[#166534]">已消滅</span>
         ) : (
           <span className="font-semibold text-[#1e293b]">
             連對 {item.streak} 次
@@ -581,7 +581,7 @@ export function QuickPrintButton({
         {pending ? "生成中…" : label}
       </button>
       {error ? (
-        <span className="text-[10px] text-rose-600">{error}</span>
+        <span className="text-[10px] text-[#b91c1c]">{error}</span>
       ) : null}
     </span>
   );
@@ -678,7 +678,7 @@ export function PrintQuestionPicker({ items }: { items: PrintPickerItem[] }) {
         </div>
       </div>
       {error ? (
-        <p className="mt-3 text-xs font-semibold text-rose-600">{error}</p>
+        <p className="mt-3 text-xs font-semibold text-[#b91c1c]">{error}</p>
       ) : null}
 
       {items.length === 0 ? (

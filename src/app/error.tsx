@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { startTransition } from "react";
 
+import { PRIMARY_BUTTON_CLASS } from "./_components/button";
+
 /**
  * The root error page (phase 7 issue 06; ux-app-shell EXPERIENCE.md,
  * Component Patterns, Error card): a render that fails answers in
@@ -19,7 +21,7 @@ export default function ErrorPage({ reset }: { error: Error & { digest?: string 
         <button
           type="button"
           onClick={() => startTransition(() => reset())}
-          className="mt-4 inline-block rounded-xl bg-[#4f46e5] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#4338ca]"
+          className={`mt-4 ${PRIMARY_BUTTON_CLASS}`}
         >
           重新載入
         </button>

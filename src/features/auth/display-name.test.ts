@@ -13,7 +13,7 @@ describe("shownName (phase 6)", () => {
   });
 });
 
-// Seam: the account → the name the user corner shows (phase 7 issue 01;
+// Seam: the signed-in user → the name the corner shows (phase 7 issue 01;
 // ux-app-shell User corner). It is the user's own corner, so the address is
 // fine there where the 題庫 would say 匿名.
 describe("cornerName (phase 7)", () => {
@@ -21,7 +21,7 @@ describe("cornerName (phase 7)", () => {
     expect(cornerName({ name: "陳大文", email: "family@example.com" })).toBe("陳大文");
   });
 
-  it("shows the address when the account has no name of its own", () => {
+  it("shows the address when the user has no name of their own", () => {
     expect(
       cornerName({ name: "dev@exam-champion.local", email: "dev@exam-champion.local" }),
     ).toBe("dev@exam-champion.local");

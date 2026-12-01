@@ -89,7 +89,7 @@ export function BookPrintBatchProvider({ children }: { children: ReactNode }) {
             已選 {selected.size} 題
           </span>
           {error ? (
-            <span className="text-xs font-semibold text-rose-600">{error}</span>
+            <span className="text-xs font-semibold text-[#b91c1c]">{error}</span>
           ) : null}
           <button
             type="button"

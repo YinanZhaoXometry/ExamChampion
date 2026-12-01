@@ -13,11 +13,12 @@ import { getLightsWindow } from "@/features/settings";
 import { recordAttempt } from "@/features/transitions";
 
 import { auth } from "@/features/auth";
+import { signedInUserOf } from "@/features/auth/session";
 
 // 讀會話與數據的頁面宣告為可阻塞（同 /book、/bank 約定）。
 export const instant = false;
 
-// The tab reads the screen's name under the root layout's template (phase 7 issue 04).
+// 分頁標題：本頁的名字套上根佈局的模板（phase 7 issue 04）。
 export const metadata: Metadata = { title: "列印練習" };
 
 /**
@@ -70,16 +71,13 @@ export default async function PrintSessionPage({
       onlyOrdinal={onlyOrdinal}
       onGradeItem={recordAttempt}
     >
-      {/* 頁面外殼與屏幕內容不上紙（phase 7 issue 03）；打印視圖由 provider 渲染在這個殼之外。 */}
-      <div className="min-h-screen bg-[#f6f7fb]">
-        <div className="print-hidden">
-          <AppHeader title={detail.title} user={session.user}>
-            <PrintDetailActions />
-          </AppHeader>
-        </div>
-        <div className="print-hidden">
-          <PrintDetailBody />
-        </div>
+      {/* 頁面外殼與屏幕內容不上紙（phase 7 issue 03；整個屏幕半邊 print:hidden，
+          紙上才有第一頁就是訂正單）；打印視圖由 provider 渲染在這個殼之外。 */}
+      <div className="min-h-screen bg-[#f6f7fb] print:hidden">
+        <AppHeader title={detail.title} user={signedInUserOf(session.user)}>
+          <PrintDetailActions />
+        </AppHeader>
+        <PrintDetailBody />
       </div>
     </PrintDetailProvider>
   );

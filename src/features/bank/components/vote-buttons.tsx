@@ -94,7 +94,7 @@ export function VoteButtons({
         👎 {counts.down}
       </button>
       {error ? (
-        <span className="text-xs font-semibold text-rose-600">{error}</span>
+        <span className="text-xs font-semibold text-[#b91c1c]">{error}</span>
       ) : null}
     </span>
   );

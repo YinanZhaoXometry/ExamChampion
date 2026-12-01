@@ -26,6 +26,7 @@ import {
 
 import { AppHeader } from "@/app/_components/app-header";
 import { auth } from "@/features/auth";
+import { signedInUserOf } from "@/features/auth/session";
 import { publicUrl } from "@/lib/storage";
 
 import {
@@ -37,7 +38,7 @@ import {
 // 讀會話與數據的頁面宣告為可阻塞（同 /math/bank、/math 約定）。
 export const instant = false;
 
-// The tab reads the screen's name under the root layout's template (phase 7 issue 04).
+// 分頁標題：本頁的名字套上根佈局的模板（phase 7 issue 04）。
 export const metadata: Metadata = { title: "學習本" };
 
 /** 篩選口徑（URL searchParams：?filter=，可分享、刷新穩定）。 */
@@ -132,7 +133,7 @@ export default async function BookPage({
   return (
     <BookPrintBatchProvider>
     <div className="min-h-screen bg-[#f6f7fb]">
-      <AppHeader title="學習本" user={session.user} wide />
+      <AppHeader title="學習本" user={signedInUserOf(session.user)} wide />
 
       <main className="mx-auto grid max-w-7xl grid-cols-1 gap-6 px-6 py-6 lg:grid-cols-[320px_minmax(0,1fr)_260px]">
         {/* 左列：默認本標題 + 進度 + 篩選 + 題卡 */}

@@ -238,10 +238,10 @@ export function AgentChatPane({
         </p>
       )}
       {extractNote && (
-        <p className="px-4 pb-1 text-xs text-amber-700">{extractNote}</p>
+        <p className="px-4 pb-1 text-xs text-[#92400e]">{extractNote}</p>
       )}
       {(extractError || error) && (
-        <p className="px-4 pb-1 text-xs font-semibold text-rose-600">
+        <p className="px-4 pb-1 text-xs font-semibold text-[#b91c1c]">
           {extractError ?? error}
         </p>
       )}

@@ -11,13 +11,14 @@ import { UserCorner } from "./user-corner";
  * A screen renders it and never hand-rolls a header. With no user (the /list
  * skeleton) the corner is left out.
  *
- * One grid lays both breakpoints out of one DOM, so the actions exist once:
- * wide, `name actions switch corner` over the row; under md, a row with the
- * name and the corner, then the switch beside the scrolling row, then the
- * actions full-width on the page color (EXPERIENCE.md, Responsive & Platform).
- * The name-and-corner row is a flex row on a phone (an auto grid track would
- * squeeze the name to nothing beside an admin's extra link) and `contents`
- * from md, where its two children take their own grid areas.
+ * The DOM order is the reading order of the accessibility floor: the name,
+ * the actions, the switch, the corner, the row. One grid places those five
+ * where each breakpoint wants them, so the actions exist once: wide, `name
+ * actions switch corner` over the row; under md, the name and the corner,
+ * then the switch beside the scrolling row, then the actions full-width on
+ * the page color (EXPERIENCE.md, Responsive & Platform). The corner cell is
+ * as wide as its content, capped on a phone: a grid track otherwise keeps
+ * only a shrinkable name's minimum, and an admin's name vanished.
  */
 export function AppHeader({
   title,
@@ -43,35 +44,33 @@ export function AppHeader({
           wide ? "mx-auto max-w-7xl" : "mx-auto max-w-4xl",
           "grid-cols-[auto_minmax(0,1fr)_auto]",
           hasActions
-            ? "[grid-template-areas:'top_top_top'_'switch_nav_nav'_'actions_actions_actions']"
-            : "[grid-template-areas:'top_top_top'_'switch_nav_nav']",
+            ? "[grid-template-areas:'title_title_corner'_'switch_nav_nav'_'actions_actions_actions']"
+            : "[grid-template-areas:'title_title_corner'_'switch_nav_nav']",
           "md:grid-cols-[minmax(0,1fr)_auto_auto_auto]",
           "md:[grid-template-areas:'title_actions_switch_corner'_'nav_nav_nav_nav']",
         ].join(" ")}
       >
-        <div className="flex min-w-0 items-center justify-between gap-3 [grid-area:top] md:contents">
-          <h1 className="min-w-0 truncate py-3 pr-3 text-lg font-extrabold text-[#1e293b] md:[grid-area:title] md:py-4">
-            {title}
-          </h1>
-          {user ? (
-            <div className="min-w-0 py-3 md:[grid-area:corner] md:py-4 md:pl-2">
-              <UserCorner user={user} />
-            </div>
-          ) : null}
-        </div>
-        <div className="[grid-area:switch] shrink-0 py-3 md:py-4 md:pl-2">
-          <SubjectSwitch />
-        </div>
-        {/* A plain grid cell: the nav itself is SubjectNav's, and the cell
-            vanishes with it off both subjects, hairline included. */}
-        <div className="[grid-area:nav] min-w-0 [&:empty]:hidden md:border-t md:border-[#e2e8f0]">
-          <SubjectNav />
-        </div>
+        <h1 className="min-w-0 truncate py-3 pr-3 text-lg font-extrabold text-[#1e293b] [grid-area:title] md:py-4">
+          {title}
+        </h1>
         {hasActions ? (
-          <div className="-mx-6 [grid-area:actions] flex flex-wrap items-center gap-2 border-t border-[#e2e8f0] bg-[#f6f7fb] px-6 py-3 md:mx-0 md:border-t-0 md:bg-transparent md:px-0 md:py-4 md:pl-2">
+          <div className="-mx-6 flex flex-wrap items-center gap-2 border-t border-[#e2e8f0] bg-[#f6f7fb] px-6 py-3 [grid-area:actions] md:mx-0 md:border-t-0 md:bg-transparent md:px-0 md:py-4 md:pl-2">
             {children}
           </div>
         ) : null}
+        <div className="shrink-0 py-3 [grid-area:switch] md:py-4 md:pl-2">
+          <SubjectSwitch />
+        </div>
+        {user ? (
+          <div className="w-max max-w-52 justify-self-end py-3 [grid-area:corner] md:max-w-none md:py-4 md:pl-2">
+            <UserCorner user={user} />
+          </div>
+        ) : null}
+        {/* A plain grid cell: the nav itself is SubjectNav's, and the cell
+            vanishes with it off both subjects, hairline included. */}
+        <div className="min-w-0 [grid-area:nav] [&:empty]:hidden md:border-t md:border-[#e2e8f0]">
+          <SubjectNav />
+        </div>
       </div>
     </header>
   );
