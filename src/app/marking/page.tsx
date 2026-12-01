@@ -25,11 +25,7 @@ export default async function MarkingListPage() {
 
   return (
     <div className="min-h-screen bg-[#f6f7fb]">
-      <AppHeader title="批改" user={user}>
-        <Link href="/list" className="text-sm text-[#64748b] hover:text-[#1e293b]">
-          返回字庫
-        </Link>
-      </AppHeader>
+      <AppHeader title="批改" user={user} />
       <main className="mx-auto max-w-4xl px-6 py-6">
         {sessions.length === 0 ? (
           <div className="rounded-2xl border border-dashed border-[#cbd5e1] bg-white/60 p-6 text-center">

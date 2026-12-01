@@ -1,11 +1,11 @@
 import Link from "next/link";
 
-import { requirePageUser } from "@/features/auth/session";
+import { requirePageUser, type SignedInUser } from "@/features/auth/session";
 import { CopyBlock, PrintButton, RecallBlock } from "@/features/sheet/components";
 import { layoutSheet } from "@/features/sheet/layout";
 import { getSession, getSessionItems } from "@/features/sheet/queries";
 
-import { UserCorner } from "../../_components/user-corner";
+import { AppHeader } from "../../_components/app-header";
 
 /**
  * The print preview (stage-1 issues 01/03/04; phase 4 issues 01–04): the
@@ -16,7 +16,8 @@ import { UserCorner } from "../../_components/user-corner";
  * asks for as □ (RULE-4), and four empty boxes — never the 生字詞 itself.
  * Print CSS lives in globals.css. A signed-out visitor is sent to /login
  * first (phase 5 issue 03, FR-13), and only the signed-in user's own Sheet
- * is found (phase 5 issue 04, FR-14).
+ * is found (phase 5 issue 04, FR-14). The page shell above the toolbar is
+ * screen-only (phase 7 issue 02): the paper is the Sheet alone.
  */
 const UUID_RE =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -40,13 +41,13 @@ export default async function PrintPreviewPage({
   const { id } = await params;
   const user = await requirePageUser(`/print/${id}`);
   if (!UUID_RE.test(id)) {
-    return <NotFound />;
+    return <NotFound user={user} />;
   }
 
   // Another user's Sheet reads as not found; nobody is told whose it is.
   const [session] = await getSession(id, user.id);
   if (!session) {
-    return <NotFound />;
+    return <NotFound user={user} />;
   }
 
   const items = await getSessionItems(id, user.id);
@@ -56,6 +57,9 @@ export default async function PrintPreviewPage({
 
   return (
     <div className="min-h-screen bg-[#f6f7fb]">
+      <div className="print-hidden">
+        <AppHeader title="練習紙預覽" user={user} />
+      </div>
       <div className="print-hidden mx-auto flex max-w-4xl items-end justify-between gap-6 px-6 py-4">
         <div>
           <Link href="/list" className="text-sm text-[#64748b] hover:text-[#1e293b]">
@@ -67,8 +71,7 @@ export default async function PrintPreviewPage({
               : "用瀏覽器的列印功能（⌘P）列印這張練習紙；A4、直向。拼音可直接改，離開欄位即保存。"}
           </p>
         </div>
-        <div className="print-hidden flex shrink-0 items-center gap-4">
-          <UserCorner user={user} />
+        <div className="flex shrink-0">
           <PrintButton />
         </div>
       </div>
@@ -104,13 +107,17 @@ export default async function PrintPreviewPage({
   );
 }
 
-function NotFound() {
+/** Another user's Sheet, or none: the line stays, inside the shell (phase 7). */
+function NotFound({ user }: { user: SignedInUser }) {
   return (
-    <div className="min-h-screen bg-[#f6f7fb] p-6">
-      <p className="text-sm text-[#64748b]">找不到這份練習紙</p>
-      <Link href="/list" className="text-sm text-[#4f46e5]">
-        返回字庫
-      </Link>
+    <div className="min-h-screen bg-[#f6f7fb]">
+      <AppHeader title="練習紙預覽" user={user} />
+      <main className="mx-auto max-w-4xl px-6 py-6">
+        <p className="text-sm text-[#64748b]">找不到這份練習紙</p>
+        <Link href="/list" className="mt-2 inline-block text-sm text-[#4f46e5]">
+          返回字庫
+        </Link>
+      </main>
     </div>
   );
 }

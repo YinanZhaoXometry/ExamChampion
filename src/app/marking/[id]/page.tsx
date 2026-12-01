@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-import { requirePageUser } from "@/features/auth/session";
+import { requirePageUser, type SignedInUser } from "@/features/auth/session";
 import { KindChip } from "@/features/sheet/components";
 import { MarkingView } from "@/features/sheet/marking-view";
 import { getSession, getSessionItems } from "@/features/sheet/queries";
@@ -30,24 +30,13 @@ export default async function MarkingSessionPage({
   // Another user's Sheet reads as not found; nobody is told whose it is.
   const [session] = await getSession(id, user.id);
   if (!session) {
-    return <NotFound />;
+    return <NotFound user={user} />;
   }
 
   const items = await getSessionItems(id, user.id);
   const markedAt = session.markedAt
     ? session.markedAt.toLocaleString("zh-HK")
     : null;
-
-  if (!session) {
-    return (
-      <div className="min-h-screen bg-[#f6f7fb] p-6">
-        <p className="text-sm text-[#64748b]">找不到這份練習記錄</p>
-        <Link href="/marking" className="text-sm text-[#4f46e5]">
-          返回批改
-        </Link>
-      </div>
-    );
-  }
 
   return (
     <div className="min-h-screen bg-[#f6f7fb]">
@@ -59,11 +48,7 @@ export default async function MarkingSessionPage({
           </>
         }
         user={user}
-      >
-        <Link href="/marking" className="text-sm text-[#64748b] hover:text-[#1e293b]">
-          返回批改列表
-        </Link>
-      </AppHeader>
+      />
       <main className="mx-auto max-w-4xl px-6 py-6">
         <MarkingView
           sessionId={session.id}
@@ -81,13 +66,17 @@ export default async function MarkingSessionPage({
   );
 }
 
-function NotFound() {
+/** Another user's Sheet, or none: the line stays, inside the shell (phase 7). */
+function NotFound({ user }: { user: SignedInUser }) {
   return (
-    <div className="min-h-screen bg-[#f6f7fb] p-6">
-      <p className="text-sm text-[#64748b]">找不到這份練習記錄</p>
-      <Link href="/marking" className="text-sm text-[#4f46e5]">
-        返回批改
-      </Link>
+    <div className="min-h-screen bg-[#f6f7fb]">
+      <AppHeader title="批改" user={user} />
+      <main className="mx-auto max-w-4xl px-6 py-6">
+        <p className="text-sm text-[#64748b]">找不到這份練習記錄</p>
+        <Link href="/marking" className="mt-2 inline-block text-sm text-[#4f46e5]">
+          返回批改
+        </Link>
+      </main>
     </div>
   );
 }

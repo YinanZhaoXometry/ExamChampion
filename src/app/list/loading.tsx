@@ -1,17 +1,16 @@
+import { AppHeader } from "../_components/app-header";
+
 /*
  * Loading state for /list (EXPERIENCE.md State Patterns): one skeleton card
- * per 年級, rows in the divider fill, resolving in place on data.
+ * per 年級, rows in the divider fill, resolving in place on data. The page
+ * shell is there without its corner, since no session is known yet (phase 7).
  */
 const GRADE_SKELETONS = ["小一", "小二", "小三", "小四", "小五", "小六"];
 
 export default function ListLoading() {
   return (
     <div className="min-h-screen bg-[#f6f7fb]">
-      <header className="border-b border-[#e2e8f0] bg-white">
-        <div className="mx-auto flex max-w-4xl items-center justify-between px-6 py-4">
-          <h1 className="text-lg font-extrabold text-[#1e293b]">字庫</h1>
-        </div>
-      </header>
+      <AppHeader title="字庫" />
       <main className="mx-auto max-w-4xl space-y-4 px-6 py-6" aria-busy>
         {GRADE_SKELETONS.map((label) => (
           <section
