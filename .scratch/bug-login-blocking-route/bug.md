@@ -1,6 +1,6 @@
 # Bug: the production build fails on /login
 
-Status: ready-for-agent
+Status: done
 
 **Found:** 2026-12-01, in the sweep of phase 7, running `pnpm build` in the
 phase worktree.
@@ -30,3 +30,14 @@ the `callbackURL` path.
 
 **Scope:** one line and a gotcha in CONTRIBUTING.md §6; the sign-in card is
 not touched. Its own worktree, per the repo's rule for a bugfix.
+
+## Comments
+
+- 2026-12-01, fixed on `fix/login-blocking-route`: `export const instant = false`
+  in `src/app/login/page.tsx`. `pnpm build` exits 0 (21 pages; `/login` and
+  `/_not-found` dynamic). On the dev server `/login` and `/login?mode=signup`
+  render, and signing in through the card from
+  `/login?callbackURL=%2Fmath%2Fbook` landed on `/math/book` (headless
+  Chrome, the form typed and submitted; a first attempt that clicked too
+  early, while the route was still compiling, stayed on the card — the
+  gotcha CONTRIBUTING §6 already has).

@@ -431,6 +431,15 @@ rule.>
   `"$(cat <<'EOF' … EOF)"`. And `sips -c` crops from the centre, not the
   top: read the whole screenshot.
 
+- **`pnpm build` stops on `/login` with "uncached or runtime data during
+  prerendering"** (2026-12-01; present since phase 5, found in phase 7's
+  sweep): the page awaited `searchParams` and was never made a blocking
+  route, so no production build had passed while the dev server — where the
+  route renders on request — showed nothing wrong. Any route that reads
+  request data, the sign-in page and the root `not-found.tsx` included,
+  declares `export const instant = false`. Run `pnpm build` before a merge
+  that adds or moves a route: the dev server does not catch this.
+
 ## 7. AI agent collaboration rules
 
 One owner, who plans and commits on the main checkout, plus agent sessions
