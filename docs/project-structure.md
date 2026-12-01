@@ -2,7 +2,7 @@
 
 > **Drift rule:** update this map in the same commit that adds or moves a directory.
 
-Legend: **exists** = on disk (2026-11-30) · **lazy** = created the first time
+Legend: **exists** = on disk (2026-12-01) · **lazy** = created the first time
 it is needed, by the tool named. Single repo, single context; no monorepo
 split.
 
@@ -163,14 +163,26 @@ exam-champion/
 │   │                                  and epic-*/ folders, each with its epic file (refined),
 │   │                                  .memlog.md, and its ux-<slug>/ run (shengzi-list,
 │   │                                  sheet-print, marking-loop; DESIGN + EXPERIENCE, final)
-│   └── initiative-exam-champion-stage-2/  exists  BMad ticket tree for stage 2, active per
-│                                       _bmad/custom/config.user.toml since 2026-11-27: the
-│                                       initiative file (R1-R8 lifted from the stage-2 PRD), its
-│                                       .memlog.md, and tickets/: tickets.toml (two epics in
-│                                       build order) and epic-recall-sheet/, epic-users/, each
-│                                       with its epic file (refined; the coach's defaults in
-│                                       Notes), .memlog.md, and its ux-<slug>/ run (recall-sheet,
-│                                       users; DESIGN + EXPERIENCE, final)
+│   ├── initiative-exam-champion-stage-2/  exists  BMad ticket tree for stage 2 (the active
+│   │                                  initiative 2026-11-27 to 2026-12-01): the initiative file
+│   │                                  (R1-R8 lifted from the stage-2 PRD), its .memlog.md, and
+│   │                                  tickets/: tickets.toml (two epics in build order) and
+│   │                                  epic-recall-sheet/, epic-users/, each with its epic file
+│   │                                  (refined; the coach's defaults in Notes), .memlog.md, and
+│   │                                  its ux-<slug>/ run (recall-sheet, users; DESIGN +
+│   │                                  EXPERIENCE, final)
+│   └── initiative-exam-champion-stage-3/  exists  BMad ticket tree for stage 3, the shell of the
+│                                       merged app, active per _bmad/custom/config.user.toml
+│                                       since 2026-12-01: the initiative file (R1-R11 lifted
+│                                       from the UX run, which led the stage; no PRD), its
+│                                       .memlog.md, and tickets/: tickets.toml (one epic) and
+│                                       epic-app-shell/ with its epic file (refined),
+│                                       .memlog.md, and its ux-<slug>/ run (ux-app-shell: DESIGN,
+│                                       the one token set of the app and the shell's components;
+│                                       EXPERIENCE, how 語文 and 數學 are entered, told apart
+│                                       and left; ux-app-shell.md, what the shell must do, the
+│                                       decisions taken, the fix list; mockups/, four HTML
+│                                       mocks; .memlog.md; .working/ and imports/ empty)
 ├── .scratch/                 exists  Local specs, epics, issues. The issue tracker:
 │   │                                 committed, never ignored; mapping to BMad epics
 │   │                                 recorded in docs/agents/issue-tracker.md
@@ -188,6 +200,11 @@ exam-champion/
 │   ├── phase-6-merge-math-champion/  done  Phase 6 (no BMad epic: repo engineering, 2026-11-30):
 │   │                                 epic-1-merge-math-champion/ with spec.md, epic.md (7 slices)
 │   │                                 and issues/01…07-*.md
+│   ├── phase-7-app-shell/      exists  Phase 7 (stage 3, epic 1, the shell; planned 2026-12-01):
+│   │                                 epic-1-app-shell/ with spec.md, epic.md (8 slices: shell-
+│   │                                 tracer, chinese-screens, math-screens, one-name-and-palette,
+│   │                                 plain-words, not-found-and-error, docs-and-spines, sweep)
+│   │                                 and issues/01…08-*.md
 │   ├── bug-marking-after-text-edit/  done  The standalone bug outside every Epic, fixed 2026-11-29
 │   │                                 (fix/marking-after-text-edit; migration 0006): marking missed a
 │   │                                 生字詞 whose text was edited after it was printed (bug.md)

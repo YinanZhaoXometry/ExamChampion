@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>Mock — 字庫 with the shell (ux-app-shell)</title>
+<style>
+/*
+ * Key-screen mock for docs/ux-app-shell. Governed by:
+ *   DESIGN.md — Components (Page shell, Subject switch, Subject nav, Screen actions,
+ *   User corner), Colors, Typography, Layout & Spacing;
+ *   EXPERIENCE.md — Information Architecture (the 語文 row), Component Patterns,
+ *   Key Flows 1 and 2.
+ * Every value is a token of DESIGN.md's frontmatter. The "today" strip above the
+ * screen reproduces the headers as built (memlog F3). Spines win on conflict.
+ */
+:root{--page:#f6f7fb;--surface:#fff;--border:#e2e8f0;--divider:#f1f5f9;--heading:#1e293b;--body:#475569;--body-strong:#334155;--muted:#64748b;--faint:#94a3b8;--primary:#4f46e5;--primary-soft:#eef2ff;--success-bg:#dcfce7;--success-text:#166534;--chip-bg:#dbeafe;--chip-text:#1e40af;--danger:#b91c1c}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:#e9ecf2;color:var(--body);font:14px/1.5 Arial,"PingFang TC","Microsoft JhengHei",sans-serif;padding:32px 24px 48px}
+h1,h2,h3,p{margin:0}
+.page{max-width:960px;margin:0 auto}
+.lead{color:#475569;font-size:13px;margin-bottom:20px}
+.lead b{color:#1e293b}
+.label{font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#64748b;margin:28px 0 8px}
+/* today, as built */
+.today{background:#fff;border:1px dashed #cbd5e1;border-radius:12px;padding:14px 16px}
+.today .t{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px;border:1px solid #e2e8f0;border-radius:8px;margin-top:8px;background:#fff}
+.today .t:first-of-type{margin-top:0}
+.today .t em{font-style:normal;font-size:11px;color:#94a3b8;margin-right:12px;white-space:nowrap}
+.today .t b{color:#1e293b;font-weight:800;font-size:15px}
+.today .t b.big{font-size:22px}
+.today .t .l{font-size:14px;color:#4f46e5;font-weight:600}
+.today .t .m{font-size:14px;color:#64748b}
+.today .t .btn{font-size:14px;font-weight:600;border-radius:12px;padding:8px 12px;white-space:nowrap}
+.today .t .btn.p{background:#4f46e5;color:#fff}
+.today .t .btn.s{border:1px solid #e2e8f0;color:#334155}
+.today .t .mail{font-size:12px;color:#64748b}
+.today .t .lf{display:flex;align-items:center;gap:12px;min-width:0}
+.today .t .r{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+.today .note{font-size:12px;color:#92400e;background:#fef3c7;border-radius:9999px;padding:2px 10px;display:inline-block;margin-top:10px}
+/* the browser window */
+.win{background:#fff;border:1px solid #cbd5e1;border-radius:14px;overflow:hidden;box-shadow:0 10px 30px rgba(15,23,42,.10)}
+.win .top{display:flex;align-items:center;gap:8px;padding:10px 12px 0;border-bottom:1px solid #e2e8f0;background:#f8fafc}
+.win .top i{width:10px;height:10px;border-radius:50%;background:#d5dbe5;display:block}
+.win .tab{margin-left:8px;margin-bottom:-1px;padding:6px 14px;font-size:12px;color:#475569;background:#fff;border:1px solid #e2e8f0;border-bottom-color:#fff;border-radius:8px 8px 0 0}
+.win .url{margin:8px 12px 10px;padding:5px 10px;font-size:12px;color:#64748b;background:#f1f5f9;border-radius:9999px}
+.screen{background:var(--page)}
+/* the shell */
+.bar{background:var(--surface);border-bottom:1px solid var(--border)}
+.in{max-width:896px;margin:0 auto;padding-left:24px;padding-right:24px}
+.bar .in{padding-top:16px;padding-bottom:16px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.bar h1{font-size:18px;font-weight:800;color:var(--heading)}
+.right{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.btn{display:inline-block;border-radius:12px;padding:8px 12px;font-size:14px;font-weight:600;border:1px solid transparent;white-space:nowrap}
+.btn.primary{background:var(--primary);color:#fff}
+.btn.secondary{background:#fff;border-color:var(--border);color:var(--body-strong)}
+.switch{display:flex;gap:4px;margin-left:8px}
+.pill{border-radius:9999px;padding:4px 12px;font-size:12px;font-weight:700}
+.pill.now{background:var(--primary);color:#fff}
+.pill.other{background:#fff;border:1px solid var(--border);color:var(--body)}
+.corner{display:flex;align-items:center;gap:8px;margin-left:8px}
+.corner .name{font-size:12px;color:var(--muted)}
+.corner .out{font-size:14px;color:var(--muted)}
+.nav{background:var(--surface);border-bottom:1px solid var(--border)}
+.nav .in{padding-top:8px;padding-bottom:8px;display:flex;gap:4px}
+.nav a{border-radius:9999px;padding:4px 12px;font-size:14px;color:var(--muted);text-decoration:none}
+.nav a.now{background:var(--primary-soft);color:var(--primary);font-weight:600}
+.main{padding-top:24px;padding-bottom:24px}
+/* the List's own content (ux-shengzi-list) */
+.filters{display:flex;flex-direction:column;gap:8px;margin-bottom:16px}
+.frow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.frow .lab{font-size:12px;font-weight:700;color:var(--faint)}
+.fp{border-radius:9999px;padding:4px 12px;font-size:12px;font-weight:700;border:1px solid var(--border);background:#fff;color:var(--body)}
+.fp.on{background:var(--primary);border-color:var(--primary);color:#fff}
+.card{background:#fff;border:1px solid var(--border);border-radius:16px;box-shadow:0 1px 2px rgba(15,23,42,.06);padding:16px;margin-bottom:12px}
+.card .head{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.chip{border-radius:9999px;padding:2px 10px;font-size:12px;font-weight:700;background:var(--chip-bg);color:var(--chip-text)}
+.count{font-size:12px;font-weight:700;color:var(--faint)}
+.row{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--divider)}
+.row .w{font-weight:700;color:var(--heading);min-width:120px}
+.badge{border-radius:9999px;padding:2px 10px;font-size:12px;font-weight:700}
+.badge.no{background:var(--divider);color:var(--body)}
+.badge.yes{background:var(--success-bg);color:var(--success-text)}
+.row .acts{margin-left:auto;display:flex;gap:12px}
+.row .acts a{font-size:14px;color:var(--muted);text-decoration:none}
+</style>
+</head>
+<body>
+<div class="page">
+  <p class="lead"><b>Mock:</b> 字庫 wearing the one shell — the bar (name, the screen's own two buttons, the subject switch, the corner) over the 語文 row. The dashed box above is what the header looks like today, in each of its three patterns.</p>
+
+  <div class="label">Today, as built</div>
+  <div class="today">
+    <div class="t"><span class="lf"><em>語文 · /list</em><b>字庫</b></span><span class="r"><span class="m">✅ 批改</span><span class="m">🖨️ 列印</span><span class="btn p">＋ 新增生字詞</span><span class="btn s">📋 批量貼上</span><span class="l">數學</span><span class="mail">family@example.com</span><span class="m">登出</span></span></div>
+    <div class="t"><span class="lf"><em>數學 · /math/bank</em><b>題庫</b></span><span class="m">返回首頁</span></div>
+    <div class="t"><span class="lf"><em>數學 · /math</em><b class="big">Math Champion</b></span><span class="r"><span class="l">語文</span><span class="l">學習本</span><span class="l">設定</span></span></div>
+    <span class="note">Three patterns; no 登出 on any 數學 screen; 題庫 and 列印練習 have no standing link in</span>
+  </div>
+
+  <div class="label">Proposed — the shell</div>
+  <div class="win">
+    <div class="top"><i></i><i></i><i></i><span class="tab">字庫 | Exam Champion</span></div>
+    <div class="url">localhost:3000/list</div>
+    <div class="screen">
+      <header class="bar">
+        <div class="in">
+          <h1>字庫</h1>
+          <div class="right">
+            <span class="btn primary">＋ 新增生字詞</span>
+            <span class="btn secondary">📋 批量貼上</span>
+            <nav class="switch" aria-label="科目"><span class="pill now">語文</span><span class="pill other">數學</span></nav>
+            <span class="corner"><span class="name">family@example.com</span><span class="out">登出</span></span>
+          </div>
+        </div>
+      </header>
+      <nav class="nav" aria-label="科目導覽：語文"><div class="in"><a class="now" aria-current="page">字庫</a><a>列印練習紙</a><a>批改</a></div></nav>
+      <main class="main in">
+        <div class="filters">
+          <div class="frow"><span class="lab">年級</span><span class="fp on">全部</span><span class="fp">小一</span><span class="fp">小二</span><span class="fp">小三</span><span class="fp">小四</span><span class="fp">小五</span><span class="fp">小六</span></div>
+          <div class="frow"><span class="lab">狀態</span><span class="fp on">全部</span><span class="fp">未會</span><span class="fp">已會</span></div>
+        </div>
+        <section class="card">
+          <div class="head"><span class="chip">小三</span><span class="count">共 4 個</span></div>
+          <div class="row"><span class="w">學校</span><span class="badge no">未會</span><span class="acts"><a>編輯</a><a>刪除</a></span></div>
+          <div class="row"><span class="w">朋友</span><span class="badge no">未會</span><span class="acts"><a>編輯</a><a>刪除</a></span></div>
+          <div class="row"><span class="w">友誼</span><span class="badge no">未會</span><span class="acts"><a>編輯</a><a>刪除</a></span></div>
+          <div class="row"><span class="w">老師</span><span class="badge yes">已會</span><span class="acts"><a>編輯</a><a>刪除</a></span></div>
+        </section>
+        <section class="card">
+          <div class="head"><span class="chip">小四</span><span class="count">共 0 個</span></div>
+          <div class="row"><span style="color:var(--faint);font-size:14px">暫無生字詞</span></div>
+        </section>
+      </main>
+    </div>
+  </div>
+</div>
+</body>
+</html>

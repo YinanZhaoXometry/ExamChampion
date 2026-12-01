@@ -76,6 +76,14 @@ phase 5 (`phase-5-users/epic-1-users` ↔
 build order. The epic's own Requirements restart at R1 inside each epic, so a
 spec cites the parent id too (`R2 (parent R6)`).
 
+**Led by a UX run (recorded 2026-12-01, stage 3):** the active initiative is
+`initiative-exam-champion-stage-3`, one epic, `epic-app-shell`, built as
+phase 7 (`phase-7-app-shell/epic-1-app-shell` ↔
+`docs/initiative-exam-champion-stage-3/tickets/epic-app-shell/`). No PRD was
+written for it: the `bmad-ux` run came first, so it sits beside the epic
+(`tickets/epic-app-shell/ux-app-shell/`) and its S1 to S11 are the
+initiative's R1 to R11. A spec cites both (`R5`, design `S5`).
+
 **A Phase without a BMad epic (recorded 2026-11-30, phase 6):** the merge
 with math-champion is repo engineering, not an epic of either PRD, so it has
 no ticket under `docs/initiative-*/`. It is tracked only in

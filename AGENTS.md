@@ -65,6 +65,17 @@ Google's or the email address and the 題庫 never shows an address; "Math
 Champion" stays as written inside two 數學 screens (its home header, its
 printed sheet).
 
+Stage 3 (opened 2026-12-01) is the shell of the merged app: every signed-in
+screen wears one header bar (its name, its own actions, a subject switch
+語文｜數學, the user corner) over a subject nav row, the app is Exam Champion
+in every tab title and on the 訂正單, and a missing or failed page answers in
+Traditional Chinese. It was led by a UX run, not a PRD
+(`docs/initiative-exam-champion-stage-3/tickets/epic-app-shell/ux-app-shell/`,
+whose S1-S11 are the initiative's R1-R11), on the owner's one word "开始".
+It takes up the last of phase 6's defaults above: the two "Math Champion"
+strings go. The landing stays `/list` (no door page) and no route changes.
+Phase 7 builds it: `.scratch/phase-7-app-shell/`.
+
 Application code exists since Phase 1 (2026-11-27): see Commands below for
 the stack and scripts, and docs/project-structure.md for the layout. The env
 vars are in §State truth. Repo shape: single repo, single context.

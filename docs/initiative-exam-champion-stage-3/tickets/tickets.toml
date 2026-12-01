@@ -1,0 +1,11 @@
+# Exam Champion stage 3 — the initiative's agreed children, in build order.
+# Drafted 2026-12-01 by SPEC (autonomous run) from the UX run ux-app-shell,
+# whose "What the shell must do" S1 to S11 are lifted into the initiative's
+# R1 to R11.
+
+[[epic]]
+id = 1
+slug = "epic-app-shell"
+title = "One shell for 語文 and 數學"
+description = "Every signed-in screen wears one shell: the screen's name, a subject switch and the user corner over a subject nav row. Either subject is one tap from any screen, every screen of a subject one tap from the others, 登出 one tap everywhere. The app is Exam Champion in every tab title and on paper, the colors one palette, and a missing or failed page answers in Traditional Chinese. Checks run on the deployed site once it is deployed, on the local build until then."
+covers = ["R1", "R2", "R3", "R4", "R5", "R6", "R7", "R8", "R9", "R10", "R11"]

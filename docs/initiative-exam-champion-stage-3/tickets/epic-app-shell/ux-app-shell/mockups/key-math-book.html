@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>Mock — 學習本 with the shell, wide (ux-app-shell)</title>
+<style>
+/*
+ * Key-screen mock for docs/ux-app-shell. Governed by:
+ *   DESIGN.md — Components (Page shell, Subject switch, Subject nav, User corner),
+ *   Colors (Traffic Lights, primary on a selected card), Layout & Spacing (wide-max
+ *   1280px, the three columns of the 數學 PRD NFR-1), Shapes;
+ *   EXPERIENCE.md — Information Architecture (學習本 marks the row; 練習 is its child),
+ *   Responsive & Platform.
+ * Every value is a token of DESIGN.md's frontmatter. The three columns are as built
+ * (src/app/math/(user)/book/page.tsx); the disabled 批量重練 placeholder is gone (S9).
+ * Spines win on conflict.
+ */
+:root{--page:#f6f7fb;--surface:#fff;--border:#e2e8f0;--divider:#f1f5f9;--heading:#1e293b;--body:#475569;--body-strong:#334155;--muted:#64748b;--faint:#94a3b8;--disabled:#cbd5e1;--primary:#4f46e5;--primary-soft:#eef2ff;--success-bg:#dcfce7;--success-text:#166534;--chip-bg:#dbeafe;--chip-text:#1e40af;--lg:#34d399;--lg-edge:#10b981;--lr:#fb7185;--lr-edge:#f43f5e}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:#e9ecf2;color:var(--body);font:14px/1.5 Arial,"PingFang TC","Microsoft JhengHei",sans-serif;padding:32px 24px 48px}
+h1,h2,h3,p,ul{margin:0;padding:0}
+ul{list-style:none}
+.page{max-width:1344px;margin:0 auto}
+.lead{color:#475569;font-size:13px;margin-bottom:20px}
+.lead b{color:#1e293b}
+.win{background:#fff;border:1px solid #cbd5e1;border-radius:14px;overflow:hidden;box-shadow:0 10px 30px rgba(15,23,42,.10)}
+.win .top{display:flex;align-items:center;gap:8px;padding:10px 12px 0;border-bottom:1px solid #e2e8f0;background:#f8fafc}
+.win .top i{width:10px;height:10px;border-radius:50%;background:#d5dbe5;display:block}
+.win .tab{margin-left:8px;margin-bottom:-1px;padding:6px 14px;font-size:12px;color:#475569;background:#fff;border:1px solid #e2e8f0;border-bottom-color:#fff;border-radius:8px 8px 0 0}
+.win .url{margin:8px 12px 10px;padding:5px 10px;font-size:12px;color:#64748b;background:#f1f5f9;border-radius:9999px}
+.screen{background:var(--page)}
+.bar{background:var(--surface);border-bottom:1px solid var(--border)}
+.in{max-width:1280px;margin:0 auto;padding-left:24px;padding-right:24px}
+.bar .in{padding-top:16px;padding-bottom:16px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.bar h1{font-size:18px;font-weight:800;color:var(--heading)}
+.right{display:flex;align-items:center;gap:8px}
+.switch{display:flex;gap:4px}
+.pill{border-radius:9999px;padding:4px 12px;font-size:12px;font-weight:700}
+.pill.now{background:var(--primary);color:#fff}
+.pill.other{background:#fff;border:1px solid var(--border);color:var(--body)}
+.corner{display:flex;align-items:center;gap:8px;margin-left:8px}
+.corner .name{font-size:12px;color:var(--muted)}
+.corner .out{font-size:14px;color:var(--muted)}
+.nav{background:var(--surface);border-bottom:1px solid var(--border)}
+.nav .in{padding-top:8px;padding-bottom:8px;display:flex;gap:4px}
+.nav a{border-radius:9999px;padding:4px 12px;font-size:14px;color:var(--muted);text-decoration:none}
+.nav a.now{background:var(--primary-soft);color:var(--primary);font-weight:600}
+.grid{display:grid;grid-template-columns:320px minmax(0,1fr) 260px;gap:24px;padding-top:24px;padding-bottom:24px}
+.card{background:#fff;border:1px solid var(--border);border-radius:16px;box-shadow:0 1px 2px rgba(15,23,42,.06);padding:20px}
+.card.sel{border-color:var(--primary);box-shadow:0 0 0 1px var(--primary)}
+.side{display:flex;flex-direction:column;gap:16px}
+.bh{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.bh h2{font-size:16px;font-weight:800;color:var(--heading)}
+.bh span{font-size:12px;font-weight:600;color:var(--muted)}
+.track{height:10px;border-radius:9999px;background:#f1f5f9;overflow:hidden;margin-top:12px}
+.track i{display:block;height:100%;background:var(--lg);border-radius:9999px}
+.hint{font-size:12px;color:var(--faint);margin-top:8px}
+.pills{display:flex;gap:8px;margin-top:16px}
+.pills span{border-radius:9999px;padding:4px 12px;font-size:12px;font-weight:600}
+.pills .on{background:var(--primary);color:#fff}
+.pills .off{background:var(--divider);color:var(--body)}
+.btn{display:inline-block;border-radius:12px;padding:6px 12px;font-size:12px;font-weight:600;text-align:center}
+.btn.p{background:var(--primary);color:#fff}
+.btn.s{border:1px solid var(--border);background:#fff;color:var(--body-strong)}
+.btn.dis{border:1px solid var(--border);background:#fff;color:var(--faint)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px}
+.wide1{margin-top:8px}
+.wide1 .btn{display:block}
+.q{display:flex;align-items:flex-start;gap:8px}
+.q i{width:16px;height:16px;border:1px solid var(--disabled);border-radius:4px;display:block;margin-top:2px;background:#fff;flex:none}
+.q .t{font-size:14px;font-weight:700;color:var(--heading);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.chips span{border-radius:9999px;padding:2px 8px;font-size:12px;font-weight:500}
+.chips .g{background:var(--chip-bg);color:var(--chip-text)}
+.chips .t{background:var(--divider);color:var(--body)}
+.lights{display:flex;align-items:center;gap:4px;margin-top:10px}
+.lights b{width:14px;height:14px;border-radius:50%;display:block}
+.lights b.g{background:var(--lg);border-color:var(--lg-edge)}
+.lights b.r{background:var(--lr);border-color:var(--lr-edge)}
+.lights b.e{background:var(--divider);border-color:var(--border)}
+.lights .done{margin-left:8px;border-radius:9999px;background:var(--success-bg);padding:2px 8px;font-size:12px;font-weight:600;color:var(--success-text)}
+article h2{font-size:20px;font-weight:800;color:var(--heading)}
+article .rm{float:right;font-size:12px;font-weight:600;color:#b91c1c;border:1px solid #fef2f2;border-radius:8px;padding:6px 10px}
+article .stem{margin-top:16px;color:#1e293b;line-height:1.7}
+article details{margin-top:24px;border:1px solid var(--border);border-radius:12px;background:#f8fafc;padding:16px}
+article summary{font-size:14px;font-weight:700;color:var(--heading);cursor:pointer}
+article summary i{font-style:normal;font-size:12px;font-weight:500;color:var(--faint);margin-left:8px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:24px}
+.mini{border:1px solid var(--border);border-radius:12px;background:#fff;padding:16px}
+.mini .k{font-size:12px;font-weight:700;letter-spacing:.04em;color:var(--faint)}
+.mini .n{font-size:14px;font-weight:600;color:var(--heading);margin-top:8px}
+article .go{display:block;margin-top:24px;border-radius:12px;background:var(--primary);color:#fff;padding:12px;text-align:center;font-size:14px;font-weight:700}
+.agent{border:1px solid var(--border);border-radius:16px;background:#fff;box-shadow:0 1px 2px rgba(15,23,42,.06);padding:16px;display:flex;flex-direction:column;gap:12px;min-height:420px}
+.agent h3{font-size:14px;font-weight:800;color:var(--heading)}
+.bub{border-radius:12px;padding:10px 12px;font-size:13px;line-height:1.6}
+.bub.u{background:var(--primary);color:#fff;align-self:flex-end}
+.bub.a{background:var(--divider);color:var(--body-strong);align-self:flex-start}
+.agent .box{margin-top:auto;border:1px solid var(--border);border-radius:12px;padding:10px 12px;font-size:13px;color:var(--faint)}
+</style>
+</head>
+<body>
+<div class="page">
+  <p class="lead"><b>Mock:</b> 學習本 — the wide screen (1280px) — wearing the same shell. Today its bar carries 返回首頁 and no corner; its own actions stay where they are, in the columns.</p>
+  <div class="win">
+    <div class="top"><i></i><i></i><i></i><span class="tab">學習本 | Exam Champion</span></div>
+    <div class="url">localhost:3000/math/book</div>
+    <div class="screen">
+      <header class="bar">
+        <div class="in">
+          <h1>學習本</h1>
+          <div class="right">
+            <nav class="switch" aria-label="科目"><span class="pill other">語文</span><span class="pill now">數學</span></nav>
+            <span class="corner"><span class="name">family@example.com</span><span class="out">登出</span></span>
+          </div>
+        </div>
+      </header>
+      <nav class="nav" aria-label="科目導覽：數學"><div class="in"><a>首頁</a><a>題庫</a><a class="now" aria-current="page">學習本</a><a>列印練習</a><a>設定</a></div></nav>
+      <main class="grid in">
+        <aside class="side">
+          <div class="card">
+            <div class="bh"><h2>我的學習本</h2><span>2 / 5 已消滅</span></div>
+            <div class="track"><i style="width:40%"></i></div>
+            <p class="hint">連續 3 次答對即消滅；答錯歸零</p>
+            <div class="pills"><span class="on">全部</span><span class="off">未掌握</span><span class="off">已消滅</span></div>
+            <div class="two"><span class="btn dis">🖨️ 列印練習</span><span class="btn s">＋ 手動錄入題目</span></div>
+          </div>
+          <div class="card sel"><div class="q"><i></i><div><p class="t">雞兔同籠：雞和兔共 35 隻</p><div class="chips"><span class="g">小學 P3</span><span class="t">雞兔同籠</span></div><div class="lights"><b class="g"></b><b class="r"></b><b class="e"></b><b class="e"></b><b class="e"></b><b class="e"></b><b class="e"></b><b class="e"></b></div></div></div></div>
+          <div class="card"><div class="q"><i></i><div><p class="t">植樹問題：兩端都種</p><div class="chips"><span class="g">小學 P3</span><span class="t">植樹問題</span></div><div class="lights"><b class="g"></b><b class="g"></b><b class="g"></b><b class="e"></b><b class="e"></b><b class="e"></b><b class="e"></b><b class="e"></b><span class="done">已消滅</span></div></div></div></div>
+          <div class="card"><div class="q"><i></i><div><p class="t">周期問題：第 50 顆珠子</p><div class="chips"><span class="g">小學 P3</span><span class="t">周期問題</span></div><div class="lights"><b class="e"></b><b class="e"></b><b class="e"></b><b class="e"></b><b class="e"></b><b class="e"></b><b class="e"></b><b class="e"></b></div></div></div></div>
+        </aside>
+        <section>
+          <article class="card">
+            <span class="rm">移出</span>
+            <h2>雞兔同籠：雞和兔共 35 隻</h2>
+            <div class="chips"><span class="g">小學 P3</span><span class="t">雞兔同籠</span></div>
+            <p class="stem">籠中有雞和兔共 35 隻，腳共 94 隻。問兔有多少隻？</p>
+            <details open><summary>答案與解析<i>建議先獨立完成再看</i></summary></details>
+            <div class="pair">
+              <div class="mini"><p class="k">最近作答</p><div class="lights"><b class="g"></b><b class="r"></b><b class="e"></b><b class="e"></b><b class="e"></b><b class="e"></b><b class="e"></b><b class="e"></b></div><p class="n" style="font-weight:500;color:#94a3b8">最近 8 次（含變式，新→舊）</p></div>
+              <div class="mini"><p class="k">連對進度</p><div class="track" style="height:10px"><i style="width:33%"></i></div><p class="n">1 / 3</p></div>
+            </div>
+            <span class="go">⚡ 單題死磕</span>
+          </article>
+        </section>
+        <aside class="agent">
+          <h3>💬 學習助理</h3>
+          <div class="bub u">這道題可以用畫圖法嗎？</div>
+          <div class="bub a">可以。先假設 35 隻全部是雞，畫出 70 隻腳，再把多出來的 24 隻腳每 2 隻換成一隻兔……</div>
+          <div class="box">輸入訊息，或貼上一張題目的照片</div>
+        </aside>
+      </main>
+    </div>
+  </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>Mock — 數學 home with the shell (ux-app-shell)</title>
+<style>
+/*
+ * Key-screen mock for docs/ux-app-shell. Governed by:
+ *   DESIGN.md — Components (Page shell, Subject switch, Subject nav, User corner),
+ *   Colors, Typography (countdown), Layout & Spacing (content-max 896px);
+ *   EXPERIENCE.md — Information Architecture (the 數學 row), Component Patterns,
+ *   Key Flows 3 and 4.
+ * Every value is a token of DESIGN.md's frontmatter. The home's own content is as
+ * built (src/app/math/(user)/page.tsx); this mock changes only its chrome and its h1.
+ * Spines win on conflict.
+ */
+:root{--page:#f6f7fb;--surface:#fff;--border:#e2e8f0;--divider:#f1f5f9;--heading:#1e293b;--body:#475569;--body-strong:#334155;--muted:#64748b;--faint:#94a3b8;--disabled:#cbd5e1;--primary:#4f46e5;--primary-soft:#eef2ff;--success-bg:#dcfce7;--success-text:#166534}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:#e9ecf2;color:var(--body);font:14px/1.5 Arial,"PingFang TC","Microsoft JhengHei",sans-serif;padding:32px 24px 48px}
+h1,h2,h3,p,ul{margin:0;padding:0}
+ul{list-style:none}
+.page{max-width:960px;margin:0 auto}
+.lead{color:#475569;font-size:13px;margin-bottom:20px}
+.lead b{color:#1e293b}
+.label{font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#64748b;margin:28px 0 8px}
+.today{background:#fff;border:1px dashed #cbd5e1;border-radius:12px;padding:14px 16px}
+.today .t{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px;border:1px solid #e2e8f0;border-radius:8px;background:#fff}
+.today .t em{font-style:normal;font-size:11px;color:#94a3b8;margin-right:12px;white-space:nowrap}
+.today .t b{color:#1e293b;font-weight:800;font-size:22px}
+.today .t .l{font-size:14px;color:#4f46e5;font-weight:600}
+.today .note{font-size:12px;color:#92400e;background:#fef3c7;border-radius:9999px;padding:2px 10px;display:inline-block;margin-top:10px}
+.win{background:#fff;border:1px solid #cbd5e1;border-radius:14px;overflow:hidden;box-shadow:0 10px 30px rgba(15,23,42,.10)}
+.win .top{display:flex;align-items:center;gap:8px;padding:10px 12px 0;border-bottom:1px solid #e2e8f0;background:#f8fafc}
+.win .top i{width:10px;height:10px;border-radius:50%;background:#d5dbe5;display:block}
+.win .tab{margin-left:8px;margin-bottom:-1px;padding:6px 14px;font-size:12px;color:#475569;background:#fff;border:1px solid #e2e8f0;border-bottom-color:#fff;border-radius:8px 8px 0 0}
+.win .url{margin:8px 12px 10px;padding:5px 10px;font-size:12px;color:#64748b;background:#f1f5f9;border-radius:9999px}
+.screen{background:var(--page)}
+.bar{background:var(--surface);border-bottom:1px solid var(--border)}
+.in{max-width:896px;margin:0 auto;padding-left:24px;padding-right:24px}
+.bar .in{padding-top:16px;padding-bottom:16px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.bar h1{font-size:18px;font-weight:800;color:var(--heading)}
+.right{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.switch{display:flex;gap:4px}
+.pill{border-radius:9999px;padding:4px 12px;font-size:12px;font-weight:700}
+.pill.now{background:var(--primary);color:#fff}
+.pill.other{background:#fff;border:1px solid var(--border);color:var(--body)}
+.corner{display:flex;align-items:center;gap:8px;margin-left:8px}
+.corner .name{font-size:12px;color:var(--muted)}
+.corner .out{font-size:14px;color:var(--muted)}
+.nav{background:var(--surface);border-bottom:1px solid var(--border)}
+.nav .in{padding-top:8px;padding-bottom:8px;display:flex;gap:4px}
+.nav a{border-radius:9999px;padding:4px 12px;font-size:14px;color:var(--muted);text-decoration:none}
+.nav a.now{background:var(--primary-soft);color:var(--primary);font-weight:600}
+.main{padding-top:24px;padding-bottom:24px}
+/* the home's content, as built */
+.hero{background:#fff;border:1px solid var(--border);border-radius:16px;box-shadow:0 1px 2px rgba(15,23,42,.06);padding:32px;text-align:center}
+.hero .k{font-size:14px;font-weight:600;color:var(--muted)}
+.hero .n{font-size:60px;font-weight:800;color:var(--primary);font-variant-numeric:tabular-nums;line-height:1.1;margin-top:8px}
+.hero .d{font-size:14px;color:var(--muted);margin-top:4px}
+.hero .next{display:inline-block;margin-top:16px;border-radius:9999px;background:var(--divider);padding:6px 16px;font-size:12px;color:var(--body)}
+section.blk{margin-top:32px}
+.blk h2{font-size:18px;font-weight:800;color:var(--heading)}
+.blk .sub{font-size:12px;color:var(--faint);margin-top:4px}
+.hrow{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.btn{display:inline-block;border-radius:12px;padding:8px 14px;font-size:14px;font-weight:600;background:var(--primary);color:#fff;white-space:nowrap}
+.reco{margin-top:16px;display:flex;flex-direction:column;gap:12px}
+.reco li{background:#fff;border:1px solid var(--border);border-radius:16px;box-shadow:0 1px 2px rgba(15,23,42,.06);padding:20px}
+.reco .stem{font-weight:600;color:var(--heading)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chips span{border-radius:9999px;padding:2px 10px;font-size:12px;font-weight:500}
+.chips .ai{background:var(--primary-soft);color:var(--primary);font-weight:600}
+.chips .g{background:var(--divider);color:var(--body)}
+.reco .why{font-size:12px;color:var(--muted);margin-top:8px}
+.reco .add{margin-top:12px;border:1px solid var(--border);border-radius:8px;padding:6px 12px;font-size:12px;font-weight:600;color:var(--body-strong);display:inline-block}
+.reco .inb{display:inline-flex;align-items:center;margin-top:12px;border-radius:9999px;background:var(--success-bg);padding:4px 12px;font-size:12px;font-weight:600;color:var(--success-text)}
+.goal{margin-top:16px;background:#fff;border:1px solid var(--border);border-radius:16px;box-shadow:0 1px 2px rgba(15,23,42,.06);padding:20px}
+.goal b{color:var(--heading)}
+.goal .l{font-size:12px;color:var(--muted);margin-top:4px}
+.goal .r{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.goal .small{border:1px solid var(--border);border-radius:8px;padding:6px 10px;font-size:12px;font-weight:600;color:var(--body-strong)}
+.book{margin-top:32px;background:#fff;border:1px solid var(--border);border-radius:16px;box-shadow:0 1px 2px rgba(15,23,42,.06);padding:24px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.book b{color:var(--body-strong)}
+.book .l{font-size:14px;color:var(--faint);margin-top:4px}
+</style>
+</head>
+<body>
+<div class="page">
+  <p class="lead"><b>Mock:</b> the 數學 home wearing the shell. Its h1 was <b>Math Champion</b> in text-2xl with three bare links and no 登出; it is now the bar, the row (five screens, each one tap) and the corner.</p>
+
+  <div class="label">Today, as built</div>
+  <div class="today">
+    <div class="t"><span class="lf"><em>數學 · /math</em><b>Math Champion</b></span><span><span class="l">語文</span>&nbsp;&nbsp;&nbsp;<span class="l">學習本</span>&nbsp;&nbsp;&nbsp;<span class="l">設定</span></span></div>
+    <span class="note">No 登出; no way to 題庫 or to the 列印練習 list; max-w-2xl</span>
+  </div>
+
+  <div class="label">Proposed — the shell</div>
+  <div class="win">
+    <div class="top"><i></i><i></i><i></i><span class="tab">數學 | Exam Champion</span></div>
+    <div class="url">localhost:3000/math</div>
+    <div class="screen">
+      <header class="bar">
+        <div class="in">
+          <h1>數學</h1>
+          <div class="right">
+            <nav class="switch" aria-label="科目"><span class="pill other">語文</span><span class="pill now">數學</span></nav>
+            <span class="corner"><span class="name">family@example.com</span><span class="out">登出</span></span>
+          </div>
+        </div>
+      </header>
+      <nav class="nav" aria-label="科目導覽：數學"><div class="in"><a class="now" aria-current="page">首頁</a><a>題庫</a><a>學習本</a><a>列印練習</a><a>設定</a></div></nav>
+      <main class="main in">
+        <section class="hero">
+          <p class="k">距離「全港小學數學挑戰賽」</p>
+          <p class="n">45</p>
+          <p class="d">還有 45 天 · 2027-01-15</p>
+          <span class="next">次近：下學期中期考（還有 98 天）</span>
+        </section>
+
+        <section class="blk">
+          <h2>為你推薦</h2>
+          <p class="sub">依年級、最近目標考點與掌握狀態預篩；AI 會為你重排並寫下推薦理由。</p>
+          <ul class="reco">
+            <li>
+              <p class="stem">雞兔同籠：籠中有雞和兔共 35 隻，腳共 94 隻，問兔有幾隻？</p>
+              <div class="chips"><span class="ai">AI 推薦</span><span class="g">小學 P3</span><span class="ai">雞兔同籠</span></div>
+              <p class="why">貼近「全港小學數學挑戰賽」的考點，你這類題連對 1 次。</p>
+              <span class="add">加入學習本</span>
+            </li>
+            <li>
+              <p class="stem">一條路線以「周期」規律排列珠子，第 50 顆是甚麼顏色？</p>
+              <div class="chips"><span class="ai">規則推薦</span><span class="g">小學 P3</span><span class="ai">周期問題</span></div>
+              <p class="why">未收錄，屬最近目標的考點。</p>
+              <span class="inb">✓ 已在學習本</span>
+            </li>
+          </ul>
+        </section>
+
+        <section class="blk">
+          <div class="hrow"><h2>目標管理</h2><span class="btn">新增目標</span></div>
+          <div class="goal">
+            <div class="r">
+              <div><b>全港小學數學挑戰賽</b> <span class="chips" style="display:inline-flex;margin:0 0 0 8px"><span class="ai">最近目標</span></span><p class="l">2027-01-15 · 還有 45 天</p><div class="chips"><span class="ai">雞兔同籠</span><span class="ai">周期問題</span></div></div>
+              <span style="display:flex;gap:8px"><span class="small">編輯</span><span class="small">刪除</span></span>
+            </div>
+          </div>
+        </section>
+
+        <section class="book">
+          <div><b>學習本</b><p class="l">收錄題目、紅綠燈軌跡與掌握進度都在這裡。</p></div>
+          <span class="btn">打開學習本</span>
+        </section>
+      </main>
+    </div>
+  </div>
+</div>
+</body>
+</html>

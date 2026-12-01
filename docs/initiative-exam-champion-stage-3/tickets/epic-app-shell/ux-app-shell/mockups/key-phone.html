@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>Mock — the shell on a phone (ux-app-shell)</title>
+<style>
+/*
+ * Key-screen mock for docs/ux-app-shell. Governed by:
+ *   EXPERIENCE.md — Responsive & Platform (under 768px: two rows), Component
+ *   Patterns (Subject switch, Subject nav, Screen actions), Accessibility Floor;
+ *   DESIGN.md — Layout & Spacing (under 768px), Components.
+ * Every value is a token of DESIGN.md's frontmatter. The two-row bar is the
+ * coach's assumption of 2026-12-01. Spines win on conflict.
+ */
+:root{--page:#f6f7fb;--surface:#fff;--border:#e2e8f0;--divider:#f1f5f9;--heading:#1e293b;--body:#475569;--body-strong:#334155;--muted:#64748b;--faint:#94a3b8;--primary:#4f46e5;--primary-soft:#eef2ff;--success-bg:#dcfce7;--success-text:#166534;--chip-bg:#dbeafe;--chip-text:#1e40af}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:#e9ecf2;color:var(--body);font:14px/1.5 Arial,"PingFang TC","Microsoft JhengHei",sans-serif;padding:32px 24px 48px}
+h1,h2,p{margin:0}
+.page{max-width:860px;margin:0 auto}
+.lead{color:#475569;font-size:13px;margin-bottom:24px}
+.lead b{color:#1e293b}
+.phones{display:flex;gap:32px;flex-wrap:wrap;justify-content:center}
+figure{margin:0;width:375px}
+figcaption{font-size:12px;color:#64748b;margin-bottom:10px;text-align:center}
+.phone{width:375px;border:8px solid #1e293b;border-radius:36px;background:var(--page);overflow:hidden;box-shadow:0 14px 34px rgba(15,23,42,.18)}
+.status{display:flex;justify-content:space-between;padding:8px 18px 4px;font-size:12px;font-weight:600;color:#1e293b;background:#fff}
+.bar{background:var(--surface);border-bottom:1px solid var(--border)}
+.r1{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px 8px}
+.r1 h1{font-size:18px;font-weight:800;color:var(--heading);white-space:nowrap}
+.r1 .corner{display:flex;align-items:center;gap:8px;min-width:0}
+.r1 .name{font-size:12px;color:var(--muted);max-width:96px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.r1 .out{font-size:14px;color:var(--muted)}
+.r2{display:flex;align-items:center;gap:8px;padding:4px 16px 10px}
+.switch{display:flex;gap:4px;flex:none}
+.pill{border-radius:9999px;padding:4px 12px;font-size:12px;font-weight:700}
+.pill.now{background:var(--primary);color:#fff}
+.pill.other{background:#fff;border:1px solid var(--border);color:var(--body)}
+.nav{display:flex;gap:4px;overflow:hidden;white-space:nowrap;flex:1;min-width:0;-webkit-mask-image:linear-gradient(90deg,#000 82%,transparent);mask-image:linear-gradient(90deg,#000 82%,transparent)}
+.nav a{border-radius:9999px;padding:4px 12px;font-size:14px;color:var(--muted);text-decoration:none}
+.nav a.now{background:var(--primary-soft);color:var(--primary);font-weight:600}
+.main{padding:16px}
+.entry{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px}
+.btn{display:inline-block;border-radius:12px;padding:10px 12px;font-size:14px;font-weight:600;text-align:center}
+.btn.p{background:var(--primary);color:#fff}
+.btn.s{background:#fff;border:1px solid var(--border);color:var(--body-strong)}
+.filters{display:flex;flex-direction:column;gap:8px;margin-bottom:16px}
+.frow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.frow .lab{font-size:12px;font-weight:700;color:var(--faint)}
+.fp{border-radius:9999px;padding:4px 12px;font-size:12px;font-weight:700;border:1px solid var(--border);background:#fff;color:var(--body)}
+.fp.on{background:var(--primary);border-color:var(--primary);color:#fff}
+.card{background:#fff;border:1px solid var(--border);border-radius:16px;box-shadow:0 1px 2px rgba(15,23,42,.06);padding:16px;margin-bottom:12px}
+.card .head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.chip{border-radius:9999px;padding:2px 10px;font-size:12px;font-weight:700;background:var(--chip-bg);color:var(--chip-text)}
+.count{font-size:12px;font-weight:700;color:var(--faint)}
+.row{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--divider)}
+.row .w{font-weight:700;color:var(--heading)}
+.badge{border-radius:9999px;padding:2px 10px;font-size:12px;font-weight:700}
+.badge.no{background:var(--divider);color:var(--body)}
+.hero{background:#fff;border:1px solid var(--border);border-radius:16px;box-shadow:0 1px 2px rgba(15,23,42,.06);padding:24px;text-align:center}
+.hero .k{font-size:14px;font-weight:600;color:var(--muted)}
+.hero .n{font-size:48px;font-weight:800;color:var(--primary);font-variant-numeric:tabular-nums;line-height:1.1;margin-top:6px}
+.hero .d{font-size:14px;color:var(--muted);margin-top:4px}
+section.blk{margin-top:24px}
+.blk h2{font-size:18px;font-weight:800;color:var(--heading)}
+.reco{margin-top:12px;background:#fff;border:1px solid var(--border);border-radius:16px;box-shadow:0 1px 2px rgba(15,23,42,.06);padding:16px}
+.reco .stem{font-weight:600;color:var(--heading)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chips span{border-radius:9999px;padding:2px 10px;font-size:12px;font-weight:600}
+.chips .ai{background:var(--primary-soft);color:var(--primary)}
+.chips .g{background:var(--divider);color:var(--body);font-weight:500}
+.reco .add{margin-top:12px;border:1px solid var(--border);border-radius:8px;padding:6px 12px;font-size:12px;font-weight:600;color:var(--body-strong);display:inline-block}
+</style>
+</head>
+<body>
+<div class="page">
+  <p class="lead"><b>Mock:</b> the shell under 768px — two rows: the name and the corner, then the switch beside a nav row that scrolls sideways (its end fades). The screen's own buttons leave the bar for the top of the content.</p>
+  <div class="phones">
+    <figure>
+      <figcaption>字庫 · 375px</figcaption>
+      <div class="phone">
+        <div class="status"><span>9:41</span><span>字庫 | Exam Champion</span></div>
+        <header class="bar">
+          <div class="r1"><h1>字庫</h1><span class="corner"><span class="name">family@example.com</span><span class="out">登出</span></span></div>
+          <div class="r2"><nav class="switch" aria-label="科目"><span class="pill now">語文</span><span class="pill other">數學</span></nav><nav class="nav" aria-label="科目導覽：語文"><a class="now" aria-current="page">字庫</a><a>列印練習紙</a><a>批改</a></nav></div>
+        </header>
+        <main class="main">
+          <div class="entry"><span class="btn p">＋ 新增生字詞</span><span class="btn s">📋 批量貼上</span></div>
+          <div class="filters">
+            <div class="frow"><span class="lab">年級</span><span class="fp on">全部</span><span class="fp">小一</span><span class="fp">小二</span><span class="fp">小三</span><span class="fp">小四</span></div>
+          </div>
+          <section class="card">
+            <div class="head"><span class="chip">小三</span><span class="count">共 4 個</span></div>
+            <div class="row"><span class="w">學校</span><span class="badge no">未會</span></div>
+            <div class="row"><span class="w">朋友</span><span class="badge no">未會</span></div>
+            <div class="row"><span class="w">友誼</span><span class="badge no">未會</span></div>
+            <div class="row"><span class="w">老師</span><span class="badge no" style="background:var(--success-bg);color:var(--success-text)">已會</span></div>
+          </section>
+        </main>
+      </div>
+    </figure>
+    <figure>
+      <figcaption>數學 首頁 · 375px</figcaption>
+      <div class="phone">
+        <div class="status"><span>9:41</span><span>數學 | Exam Champion</span></div>
+        <header class="bar">
+          <div class="r1"><h1>數學</h1><span class="corner"><span class="name">family@example.com</span><span class="out">登出</span></span></div>
+          <div class="r2"><nav class="switch" aria-label="科目"><span class="pill other">語文</span><span class="pill now">數學</span></nav><nav class="nav" aria-label="科目導覽：數學"><a class="now" aria-current="page">首頁</a><a>題庫</a><a>學習本</a><a>列印練習</a><a>設定</a></nav></div>
+        </header>
+        <main class="main">
+          <section class="hero">
+            <p class="k">距離「全港小學數學挑戰賽」</p>
+            <p class="n">45</p>
+            <p class="d">還有 45 天 · 2027-01-15</p>
+          </section>
+          <section class="blk">
+            <h2>為你推薦</h2>
+            <div class="reco">
+              <p class="stem">雞兔同籠：籠中有雞和兔共 35 隻，腳共 94 隻，問兔有幾隻？</p>
+              <div class="chips"><span class="ai">AI 推薦</span><span class="g">小學 P3</span><span class="ai">雞兔同籠</span></div>
+              <span class="add">加入學習本</span>
+            </div>
+          </section>
+        </main>
+      </div>
+    </figure>
+  </div>
+</div>
+</body>
+</html>
