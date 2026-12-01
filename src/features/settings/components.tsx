@@ -167,7 +167,7 @@ export function SettingsForm({
       <div className="divide-y divide-[#f1f5f9] border-t border-[#f1f5f9]">
         <div className="flex items-center justify-between py-3">
           <p className="text-sm font-semibold text-[#1e293b]">判分方式</p>
-          <p className="text-sm text-[#64748b]">自動判分（屏幕作答與紙本批改）</p>
+          <p className="text-sm text-[#64748b]">自己報 對 / 錯（屏幕作答與紙本批改）</p>
         </div>
         <div className="flex items-center justify-between py-3">
           <p className="text-sm font-semibold text-[#1e293b]">語言</p>

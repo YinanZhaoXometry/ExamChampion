@@ -30,7 +30,7 @@ export default async function SettingsPage() {
       <AppHeader title="設定" user={session.user} />
       <main className="mx-auto max-w-4xl px-6 py-6">
         <p className="mb-6 text-sm text-[#64748b]">
-          年級與判定參數；消滅閾值變更時會在同一事務內重放作答軌跡，年級或閾值變更後自動更新首頁推薦。
+          年級、消滅閾值與紅綠燈窗口；改動後首頁推薦會自動更新。
         </p>
         <SettingsForm initial={settings} onUpdateGuidance={updateGuidance} />
       </main>

@@ -228,7 +228,7 @@ export function GoalManager({
       {goals.length === 0 ? (
         <div className={`${cardBase} mt-4 text-center`}>
           <p className="text-sm text-[#64748b]">
-            還沒有考試目標——建立一個，首頁會開始倒計時（FR-7/8）。
+            還沒有考試目標——建立一個，首頁會開始倒計時。
           </p>
         </div>
       ) : (

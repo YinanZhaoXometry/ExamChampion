@@ -174,16 +174,10 @@ export default async function BookPage({
             </div>
 
             {/* 批量操作（spec B7 / FR-21）：列印練習已由 epic 07 激活（批量勾選
-                → 底部浮條 / 本按鈕生成，ticket 03）；批量重練仍為佔位。 */}
-            <div className="mt-4 grid grid-cols-2 gap-2">
-              <button
-                type="button"
-                disabled
-                title="批量重練仍在規劃中"
-                className="cursor-not-allowed rounded-lg border border-[#e2e8f0] bg-white px-3 py-1.5 text-xs font-semibold text-[#94a3b8]"
-              >
-                批量重練
-              </button>
+                → 底部浮條 / 本按鈕生成，ticket 03）。批量重練仍是佔位，其按鈕
+                不再顯示：一個功能建成之前，屏幕上不放替它站位的控件（phase 7
+                issue 05）。 */}
+            <div className="mt-4">
               <BookPrintPanelButton />
             </div>
 
@@ -247,7 +241,7 @@ export default async function BookPage({
             </div>
           ) : !detail ? (
             <div className="rounded-2xl border border-[#e2e8f0] bg-white p-10 text-center text-sm text-[#64748b] shadow-sm">
-              題目暫不可用（可能已下架）；移出後可重新導入可見的版本。
+              這道題已下架。移出後可以重新匯入。
             </div>
           ) : (
             <article className="rounded-2xl border border-[#e2e8f0] bg-white p-6 shadow-sm">

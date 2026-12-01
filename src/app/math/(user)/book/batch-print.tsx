@@ -153,7 +153,7 @@ export function BookPrintPanelButton() {
       onClick={create}
       disabled={empty || pending}
       title={empty ? "先勾選左列題目" : "用勾選的題目生成列印練習"}
-      className={`rounded-xl px-3 py-1.5 text-xs font-semibold transition ${
+      className={`w-full rounded-xl px-3 py-1.5 text-xs font-semibold transition ${
         empty
           ? "cursor-not-allowed border border-[#e2e8f0] bg-white text-[#94a3b8]"
           : "bg-[#4f46e5] text-white hover:bg-[#4338ca]"
