@@ -16,7 +16,7 @@ and
 | 03 | math-screens | The 數學 screens and /admin wear the shell; the 列印練習 detail keeps its three actions in the bar; two content widths | 01 | ✅ done | with 02, 06 |
 | 04 | one-name-and-palette | Tab titles through one template; Exam Champion on the 訂正單; the retired colours, radii and scrims replaced; a guard test | 02, 03 | ✅ done | with 06 |
 | 05 | plain-words | The strings of the Voice and Tone table on the 數學 screens | 04 | ✅ done | with 06 |
-| 06 | not-found-and-error | The root not-found page and error page, in Traditional Chinese | 01 | ⬜ todo | with 02–05 |
+| 06 | not-found-and-error | The root not-found page and error page, in Traditional Chinese | 01 | ✅ done | with 02–05 |
 | 07 | docs-and-spines | The five earlier spines get their line; the map, AGENTS.md, CONTRIBUTING.md and the tracker mapping carry phase 7 | 02–06 | ⬜ todo | no |
 | 08 | refactor-sweep | Cleanup only, waits on 01–07; the full verification once more | 01–07 | ⬜ todo | no |
 
