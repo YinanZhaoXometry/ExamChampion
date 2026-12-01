@@ -216,9 +216,10 @@ exam-champion/
 │   │                                 tracer, chinese-screens, math-screens, one-name-and-palette,
 │   │                                 plain-words, not-found-and-error, docs-and-spines, sweep)
 │   │                                 and issues/01…08-*.md
-│   ├── bug-login-blocking-route/  ready-for-agent  The production build fails on /login (found 2026-12-01, in
-│   │                                 phase 7's sweep; not phase 7's): it awaits searchParams and is not a
-│   │                                 blocking route. One line; its own worktree (bug.md)
+│   ├── bug-login-blocking-route/  done  The standalone bug outside every Epic, fixed 2026-12-01 (found in
+│   │                                 phase 7's sweep; there since phase 5): the production build failed on
+│   │                                 /login, which read searchParams without being a blocking route
+│   │                                 (fix/login-blocking-route; one line) (bug.md)
 │   ├── bug-marking-after-text-edit/  done  The standalone bug outside every Epic, fixed 2026-11-29
 │   │                                 (fix/marking-after-text-edit; migration 0006): marking missed a
 │   │                                 生字詞 whose text was edited after it was printed (bug.md)

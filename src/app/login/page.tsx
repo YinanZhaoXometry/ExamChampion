@@ -6,6 +6,11 @@ import { safeCallbackPath, type AuthMode } from "@/features/auth/forms";
 
 export const metadata: Metadata = { title: "登入" };
 
+// A blocking route (Cache Components): the mode and the page to come back to
+// are read from the URL, so nothing can show before they are known. Without
+// this the production build stopped on /login (bug-login-blocking-route).
+export const instant = false;
+
 /**
  * `/login` (phase 5 issue 02; FR-12): the one screen without a session. Its
  * mode — 登入 or 註冊 — lives in the URL, and so does the page to come back
