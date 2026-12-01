@@ -106,6 +106,7 @@ Cards `{rounded.2xl}`, buttons `{rounded.xl}`, chips and badges `{rounded.full}`
 - **Item row (marking view)** — checkbox-style tap: idle (white, body text) → tapped (danger-tinted, 生字詞 bold danger, suffix 仍未會). Tap again to untap.
 - **Marking bar** — sticky footer: 已標記未會 N 個 + ✅ 完成批改 primary (confirm dialog: 完成後其餘 N2 個將標記為已會，確定？).
 - **Result badge** — after marking: 已會 badges on the rows the child got right.
+- **Superseded in part: the page shell (phase 7, 2026-12-01).** The header bar of every signed-in screen is now the page shell of `docs/initiative-exam-champion-stage-3/tickets/epic-app-shell/ux-app-shell/DESIGN.md`: the screen's name, its own actions, the subject switch and the user corner over the subject nav, on 語文 and 數學 alike. Here that retires 返回字庫 from the sessions list's bar and 返回批改列表 from the marking view's; the view keeps its 抄寫 / 默寫 chip beside the name. Everything else in this file stands.
 
 ## Do's and Don'ts
 

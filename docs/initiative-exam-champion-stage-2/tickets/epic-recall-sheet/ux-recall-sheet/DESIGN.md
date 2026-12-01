@@ -159,6 +159,7 @@ Unchanged: cards `{rounded.2xl}`, buttons `{rounded.xl}`, chips `{rounded.full}`
 - **Printed-form line** — under the hint input, `print:hidden`, `{colors.muted}` micro text: 印出來會是：□校.
 - **Kind chip** — `{components.chip-kind}`, 抄寫 or 默寫, on a session row and in the marking view's header.
 - **提示 field** — the third field of the 單個錄入 dialog, under 年級: a text input, optional, placeholder 例如：學校.
+- **Superseded in part: the page shell (phase 7, 2026-12-01).** The header bar of every signed-in screen is now the page shell of `docs/initiative-exam-champion-stage-3/tickets/epic-app-shell/ux-app-shell/DESIGN.md`: the screen's name, its own actions, the subject switch and the user corner over the subject nav, on 語文 and 數學 alike. Here it changes no component; the four screens this spine shares with stage 1 wear it (ux-shengzi-list, ux-sheet-print and ux-marking-loop say what retired there). Everything else in this file stands.
 
 ## Do's and Don'ts
 

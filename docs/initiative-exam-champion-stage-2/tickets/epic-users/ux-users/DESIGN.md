@@ -126,6 +126,7 @@ Unchanged: cards `{rounded.2xl}`, buttons `{rounded.xl}`, inputs `{rounded.lg}` 
 - **Field group** — label above the input in `{components.field-label}`; an error line under the input in `{components.form-error}`; a hint line in `{components.form-hint}`.
 - **Mode link** — a quiet text button under the form: 沒有帳號？註冊 / 已有帳號？登入.
 - **User corner** — `{components.user-corner}`: the email, then a `{components.button-quiet}` 登出.
+- **Superseded in part: the page shell (phase 7, 2026-12-01).** The header bar of every signed-in screen is now the page shell of `docs/initiative-exam-champion-stage-3/tickets/epic-app-shell/ux-app-shell/DESIGN.md`: the screen's name, its own actions, the subject switch and the user corner over the subject nav, on 語文 and 數學 alike. The corner now shows the name Google sent, else the address, on every signed-in screen of both subjects, and for an admin carries 題庫管理後台; the Do-not "Do not restyle the List, the picker, the preview or the marking screens beyond the user corner" is answered by that spine's shell, and the sign-in card is unchanged. Everything else in this file stands.
 
 ## Do's and Don'ts
 

@@ -115,3 +115,29 @@ _Avoid_: Feed, suggestion cache
 **Learning Transition（學習狀態變更）**:
 Any student action that advances or reshapes learning state—recording an attempt, grading a Print Session item, updating grade or Mastery threshold, changing Study Book membership, or modifying Exam Goals—along with its resulting Mastery and Recommendation Snapshot updates.
 _Avoid_: Post-mutation hook, route wrapper, side-effect handler
+
+## The shell
+
+The terms of the page shell every signed-in screen wears (phase 7, 2026-12-01;
+the contract is `docs/initiative-exam-champion-stage-3/tickets/epic-app-shell/ux-app-shell/EXPERIENCE.md`).
+
+**Subject (科目)**:
+One of the app's two halves, 語文 or 數學. Each has its own screens and a first
+screen: the 字庫 for 語文, the 數學 home for 數學.
+_Avoid_: module, section, app (each subject is not an app of its own)
+
+**Page shell**:
+The chrome of every signed-in screen: the header bar — the screen's name, the
+screen's own actions, the subject switch and the user corner — over the
+subject nav. Not printed; two rows under 768px.
+_Avoid_: layout, navbar, header component
+
+**Subject switch (科目切換)**:
+The two pills, 語文 then 數學, in the bar. Each goes to its subject's first
+screen, never to the last one visited.
+_Avoid_: tab, toggle, language switch
+
+**Subject nav (科目導覽)**:
+The row under the bar that names the screens of the subject on screen, in
+working order. A child screen marks its parent's item.
+_Avoid_: menu, breadcrumb, tab bar

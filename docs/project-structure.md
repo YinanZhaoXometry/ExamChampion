@@ -38,7 +38,9 @@ exam-champion/
 │   ├── proxy.ts              exists  Next 16's middleware: a cookie-less visit to /list, /print,
 │   │                             /marking, /math or /admin goes to /login?callbackURL=…; server
 │   │                             actions pass through
-│   ├── app/                  exists  Route shells: layout (lang zh-Hant), page (redirect),
+│   ├── app/                  exists  Route shells: layout (lang zh-Hant; the title template
+│   │   │                             `<name> | Exam Champion`), page (redirect), not-found.tsx and
+│   │   │                             error.tsx (the root pages, in Traditional Chinese; phase 7),
 │   │   │                             list/ (the 字庫 screen, loading skeleton), print/ (picker)
 │   │   │                             and print/[id] (preview: copy or recall blocks), marking/ (list
 │   │   │                             and view), login/ (the sign-in and sign-up card, Google when
@@ -46,7 +48,7 @@ exam-champion/
 │   │   │                             one HTTP entry; not a page), api/agent/chat/route.ts and
 │   │   │                             api/uploads/presign/route.ts (the 數學 agent's chat and its
 │   │   │                             image uploads), math/ (the 數學 screens since phase 6:
-│   │   │                             layout (the page title) and (user)/ with page (the home:
+│   │   │                             layout (children only) and (user)/ with page (the home:
 │   │   │                             Exam Goal, countdown, recommendations), bank/ (題庫), book/
 │   │   │                             (學習本, with the agent dock), practice/[questionId] (a Mother
 │   │   │                             Question and its Variants), print/ (Print Session list) and
@@ -54,9 +56,16 @@ exam-champion/
 │   │   │                             settings/ (grade, Mastery threshold), dev/md (a
 │   │   │                             dev page for the Markdown renderer)), (admin)/admin/ (題庫管
 │   │   │                             理後台: the layout re-checks the role and shows 無權限 otherwise)
-│   │   ├── _components/              The one header of the signed-in 語文 screens (AppHeader, with
-│   │   │                             the way into 數學) and the user corner (UserCorner: email,
-│   │   │                             登出); not routes
+│   │   ├── _components/              The page shell (phase 7), not routes: shell-model (the pure
+│   │   │                             seam: which subject a path belongs to, the two nav rows, the
+│   │   │                             item a screen marks; tested), app-header (the bar — the
+│   │   │                             screen's name, its own actions, the subject switch, the user
+│   │   │                             corner — over the subject nav, on every signed-in screen),
+│   │   │                             subject-nav (client: the switch and the row), user-corner (the
+│   │   │                             name Google sent or the address, 題庫管理後台 for an admin,
+│   │   │                             登出), not-found-card. Beside layout.tsx,
+│   │   │                             retired-values.test.ts reads the source for the colors and the
+│   │   │                             name the design retired
 │   │   └── globals.css               Tailwind import; Arial + system CJK body; light only
 │   ├── db/                   exists  index.ts: the single postgres.js + drizzle client and the
 │   │   │                             DbClient / DbTx / DbExecutor types; schema.ts aggregates
@@ -87,12 +96,14 @@ exam-champion/
 │       │                           session, account, verification; user.role), index (the auth instance:
 │       │                           email + password, Google when its two keys are set; name = what the
 │       │                           provider sends; image never stored; no IP or user agent
-│       │                           stored), session (requireUser: the signed-in user or null;
-│       │                           requirePageUser: or a redirect to /login), client (the browser
+│       │                           stored), session (requireUser: the signed-in user — id, email,
+│       │                           name and role — or null; requirePageUser: or a redirect to
+│       │                           /login), client (the browser
 │       │                           auth client; goToSignIn for an action that refused), forms
 │       │                           (pure seams: the form
-│       │                           check, the error wording, the callback path), display-name (pure seam: an
-│       │                           email address is never shown as a name), queries (getUserRole,
+│       │                           check, the error wording, the callback path), display-name (pure
+│       │                           seams: an email address is never shown as a name in the 題庫;
+│       │                           the corner's name is Google's, else the address), queries (getUserRole,
 │       │                           getUserDisplayNames for the 題庫), login-card (the Google button)
 │       ├── sheet/            exists  The Sheet domain (phases 2-4; tables `sheets` and `sheet_items`
 │                                   since phase 6): schema (a Sheet
@@ -200,7 +211,7 @@ exam-champion/
 │   ├── phase-6-merge-math-champion/  done  Phase 6 (no BMad epic: repo engineering, 2026-11-30):
 │   │                                 epic-1-merge-math-champion/ with spec.md, epic.md (7 slices)
 │   │                                 and issues/01…07-*.md
-│   ├── phase-7-app-shell/      exists  Phase 7 (stage 3, epic 1, the shell; planned 2026-12-01):
+│   ├── phase-7-app-shell/      done    Phase 7 (stage 3, epic 1, the shell; built 2026-12-01):
 │   │                                 epic-1-app-shell/ with spec.md, epic.md (8 slices: shell-
 │   │                                 tracer, chinese-screens, math-screens, one-name-and-palette,
 │   │                                 plain-words, not-found-and-error, docs-and-spines, sweep)

@@ -14,6 +14,8 @@ updated: "2026-11-26"
 
 Responsive web, desktop-first, phone-usable. The screen lives at `/list`. The owner (a parent in Hong Kong) works at a desk and checks the list on a phone. No UI system — no shadcn, no component library. The surface is hand-rolled Tailwind utility classes specified by `DESIGN.md`; at one screen and a few dialogs, a library would cost more than it saves. math-champion is the cited pattern source: the header-bar shell is its bank-page shell, the loading state is its table skeleton, the dialogs are its modal forms, and the feedback discipline (inline errors, refresh on success, no toasts) is its feedback pattern — minus its second accent. zh-Hant only. Print and sheet compile belong to epic-sheet-print and are out of scope here. [ASSUMPTION: the two entry buttons sit at the right end of the header bar, following the bank-page shell; placement is not stated in the memlog]
 
+Superseded in part by `docs/initiative-exam-champion-stage-3/tickets/epic-app-shell/ux-app-shell/EXPERIENCE.md` (phase 7, 2026-12-01): the header bar row of Information Architecture (the 字庫 keeps its name and its two entry buttons; ✅ 批改 and 🖨️ 列印 are the subject nav's) and the phone rule for the bar (the shell's own two-row layout replaces it). Everything else here stands.
+
 ## Information Architecture
 
 | Element | Reached from | Purpose |
