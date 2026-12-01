@@ -132,7 +132,7 @@ export function ExtractionCard({
 
       {/* 未知標籤置空提示（spec B6：不靜默造新標籤） */}
       {candidate.tagNote ? (
-        <p className="mt-1.5 text-xs text-amber-700">{candidate.tagNote}</p>
+        <p className="mt-1.5 text-xs text-[#92400e]">{candidate.tagNote}</p>
       ) : null}
 
       {editing ? (
@@ -215,7 +215,7 @@ export function ExtractionCard({
         </div>
       )}
 
-      {error ? <p className="mt-1.5 text-xs text-rose-600">{error}</p> : null}
+      {error ? <p className="mt-1.5 text-xs text-[#b91c1c]">{error}</p> : null}
 
       {/* 私人/公開 mini-toggle（FR-34 / spec B3）：確認時透傳 share，默認私人 */}
       <div className="mt-2.5 flex items-center gap-2">
@@ -256,7 +256,7 @@ export function ExtractionCard({
           type="button"
           onClick={confirm}
           disabled={pending}
-          className="flex-1 rounded-lg bg-[#4f46e5] py-1.5 text-xs font-bold text-white transition hover:bg-[#4338ca] disabled:opacity-50"
+          className="flex-1 rounded-xl bg-[#4f46e5] py-1.5 text-xs font-bold text-white transition hover:bg-[#4338ca] disabled:opacity-50"
         >
           {pending ? "收錄中…" : "確認添加"}
         </button>
@@ -264,7 +264,7 @@ export function ExtractionCard({
           type="button"
           onClick={discard}
           disabled={pending}
-          className="rounded-lg border border-[#e2e8f0] bg-white px-3 py-1.5 text-xs font-semibold text-[#64748b] transition hover:border-rose-200 hover:text-rose-600 disabled:opacity-50"
+          className="rounded-xl border border-[#e2e8f0] bg-white px-3 py-1.5 text-xs font-semibold text-[#64748b] transition hover:border-[#b91c1c] hover:text-[#b91c1c] disabled:opacity-50"
         >
           捨棄
         </button>

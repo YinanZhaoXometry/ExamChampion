@@ -4,7 +4,7 @@ import { GOOGLE_SIGN_IN } from "@/features/auth";
 import { LoginCard } from "@/features/auth/login-card";
 import { safeCallbackPath, type AuthMode } from "@/features/auth/forms";
 
-export const metadata: Metadata = { title: "登入 | Exam Champion" };
+export const metadata: Metadata = { title: "登入" };
 
 /**
  * `/login` (phase 5 issue 02; FR-12): the one screen without a session. Its

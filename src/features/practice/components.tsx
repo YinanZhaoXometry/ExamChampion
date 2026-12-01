@@ -189,11 +189,11 @@ export function PracticeClient({
   };
 
   return (
-    <div className="mx-auto min-h-screen w-full max-w-6xl px-6 py-10">
+    <div className="mx-auto w-full max-w-4xl px-6 py-6">
       {toast && (
         <div
           role="status"
-          className={`fixed left-1/2 top-6 z-50 -translate-x-1/2 rounded-xl px-5 py-3 text-sm font-semibold shadow-lg ${
+          className={`fixed left-1/2 top-28 z-50 -translate-x-1/2 rounded-xl px-5 py-3 text-sm font-semibold shadow-lg ${
             toast.kind === "success"
               ? "bg-emerald-600 text-white"
               : toast.kind === "error"
@@ -205,15 +205,12 @@ export function PracticeClient({
         </div>
       )}
 
-      <div className="mb-6 flex items-center justify-between">
-        <div>
-          <p className="text-xs font-semibold uppercase tracking-wide text-[#94a3b8]">
-            單題死磕
-          </p>
-          <h1 className="text-2xl font-extrabold text-[#1e293b]">
-            {question.title}
-          </h1>
-        </div>
+      {/* 頁面外殼持有本頁的 h1（phase 7 issue 03）；題目標題是內容的 h2。 */}
+      <div className="mb-6">
+        <p className="text-xs font-semibold uppercase tracking-wide text-[#94a3b8]">
+          單題死磕
+        </p>
+        <h2 className="text-xl font-extrabold text-[#1e293b]">{question.title}</h2>
       </div>
 
       <div className="grid grid-cols-1 gap-6 md:grid-cols-[1fr_280px]">
@@ -259,7 +256,7 @@ export function PracticeClient({
                 <button
                   type="button"
                   onClick={() => generate(strategy)}
-                  className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-indigo-500"
+                  className="rounded-xl bg-[#4f46e5] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#4338ca]"
                 >
                   重試出題
                 </button>
@@ -308,7 +305,7 @@ export function PracticeClient({
                       type="button"
                       onClick={() => report("G")}
                       disabled={isReporting}
-                      className="rounded-xl bg-emerald-600 py-4 text-base font-extrabold text-white transition hover:bg-emerald-500 disabled:opacity-50"
+                      className="rounded-xl bg-[#047857] py-4 text-base font-extrabold text-white transition hover:bg-[#059669] disabled:opacity-50"
                     >
                       對
                     </button>
@@ -316,7 +313,7 @@ export function PracticeClient({
                       type="button"
                       onClick={() => report("R")}
                       disabled={isReporting}
-                      className="rounded-xl bg-rose-600 py-4 text-base font-extrabold text-white transition hover:bg-rose-500 disabled:opacity-50"
+                      className="rounded-xl bg-[#e11d48] py-4 text-base font-extrabold text-white transition hover:bg-[#f43f5e] disabled:opacity-50"
                     >
                       錯
                     </button>
@@ -365,7 +362,7 @@ export function PracticeClient({
               連對進度
             </p>
             {cleared || mastered ? (
-              <p className="text-sm font-extrabold text-emerald-600">
+              <p className="text-sm font-extrabold text-[#166534]">
                 已消滅{cleared && !mastered ? "（剛剛）" : ""}
               </p>
             ) : (

@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { headers } from "next/headers";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -23,7 +24,9 @@ import {
   type CurateStudyBookAction,
 } from "@/features/transitions";
 
+import { AppHeader } from "@/app/_components/app-header";
 import { auth } from "@/features/auth";
+import { signedInUserOf } from "@/features/auth/session";
 import { publicUrl } from "@/lib/storage";
 
 import {
@@ -34,6 +37,9 @@ import {
 
 // 讀會話與數據的頁面宣告為可阻塞（同 /math/bank、/math 約定）。
 export const instant = false;
+
+// 分頁標題：本頁的名字套上根佈局的模板（phase 7 issue 04）。
+export const metadata: Metadata = { title: "學習本" };
 
 /** 篩選口徑（URL searchParams：?filter=，可分享、刷新穩定）。 */
 type BookFilter = "all" | "unmastered" | "mastered";
@@ -127,19 +133,9 @@ export default async function BookPage({
   return (
     <BookPrintBatchProvider>
     <div className="min-h-screen bg-[#f6f7fb]">
-      <header className="border-b border-[#e2e8f0] bg-white">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-4">
-          <h1 className="text-lg font-extrabold text-[#1e293b]">學習本</h1>
-          <Link
-            href="/math"
-            className="text-sm text-[#64748b] transition-colors hover:text-[#1e293b]"
-          >
-            返回首頁
-          </Link>
-        </div>
-      </header>
+      <AppHeader title="學習本" user={signedInUserOf(session.user)} wide />
 
-      <main className="mx-auto grid max-w-7xl grid-cols-1 gap-6 px-6 py-8 lg:grid-cols-[320px_minmax(0,1fr)_260px]">
+      <main className="mx-auto grid max-w-7xl grid-cols-1 gap-6 px-6 py-6 lg:grid-cols-[320px_minmax(0,1fr)_260px]">
         {/* 左列：默認本標題 + 進度 + 篩選 + 題卡 */}
         <aside className="space-y-4">
           <section className="rounded-2xl border border-[#e2e8f0] bg-white p-5 shadow-sm">
@@ -179,16 +175,10 @@ export default async function BookPage({
             </div>
 
             {/* 批量操作（spec B7 / FR-21）：列印練習已由 epic 07 激活（批量勾選
-                → 底部浮條 / 本按鈕生成，ticket 03）；批量重練仍為佔位。 */}
-            <div className="mt-4 grid grid-cols-2 gap-2">
-              <button
-                type="button"
-                disabled
-                title="批量重練仍在規劃中"
-                className="cursor-not-allowed rounded-lg border border-[#e2e8f0] bg-white px-3 py-1.5 text-xs font-semibold text-[#94a3b8]"
-              >
-                批量重練
-              </button>
+                → 底部浮條 / 本按鈕生成，ticket 03）。批量重練仍是佔位，其按鈕
+                不再顯示：一個功能建成之前，屏幕上不放替它站位的控件（phase 7
+                issue 05）。 */}
+            <div className="mt-4">
               <BookPrintPanelButton />
             </div>
 
@@ -213,7 +203,7 @@ export default async function BookPage({
                   </p>
                   <Link
                     href="/math/bank"
-                    className="mt-3 inline-block rounded-lg bg-[#4f46e5] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#4338ca]"
+                    className="mt-3 inline-block rounded-xl bg-[#4f46e5] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#4338ca]"
                   >
                     去題庫逛逛
                   </Link>
@@ -252,7 +242,7 @@ export default async function BookPage({
             </div>
           ) : !detail ? (
             <div className="rounded-2xl border border-[#e2e8f0] bg-white p-10 text-center text-sm text-[#64748b] shadow-sm">
-              題目暫不可用（可能已下架）；移出後可重新導入可見的版本。
+              這道題已下架。移出後可以重新匯入。
             </div>
           ) : (
             <article className="rounded-2xl border border-[#e2e8f0] bg-white p-6 shadow-sm">
@@ -330,7 +320,7 @@ export default async function BookPage({
                     連對進度
                   </p>
                   {selected.mastered ? (
-                    <p className="text-sm font-extrabold text-emerald-600">
+                    <p className="text-sm font-extrabold text-[#166534]">
                       已消滅
                     </p>
                   ) : (
@@ -424,7 +414,7 @@ function BookCard({
           >
             {item.title}
             {isNew ? (
-              <span className="ml-2 inline-flex items-center rounded-full bg-[#fef9c3] px-2 py-0.5 text-xs font-semibold text-[#854d0e] align-middle">
+              <span className="ml-2 inline-flex items-center rounded-full bg-[#fef3c7] px-2 py-0.5 text-xs font-semibold text-[#92400e] align-middle">
                 新收錄
               </span>
             ) : null}

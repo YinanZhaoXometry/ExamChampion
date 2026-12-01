@@ -14,6 +14,8 @@ updated: "2026-11-27"
 
 Responsive web, desktop-first, as stage 1. The screens are the same four — the picker at `/print`, the preview at `/print/[id]`, the sessions list at `/marking`, the marking view at `/marking/[id]` — plus the 單個錄入 dialog on the List, which gains one field. The Sheet prints through the browser. No UI system; hand-rolled Tailwind per `DESIGN.md`. The child never sees a screen: the printed paper is the child's only surface, and on a recall Sheet it shows no character that an item asks for (RULE-4).
 
+Superseded in part by `docs/initiative-exam-champion-stage-3/tickets/epic-app-shell/ux-app-shell/EXPERIENCE.md` (phase 7, 2026-12-01): nothing in this file; the picker, the preview and the marking screens it shares with stage 1 wear the page shell (ux-sheet-print and ux-marking-loop say what retired there). Everything else here stands.
+
 ## Information Architecture
 
 | Element | Reached from | Purpose |

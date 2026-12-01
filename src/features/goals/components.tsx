@@ -62,9 +62,9 @@ const cardBase =
 const chipBase =
   "inline-block rounded-full bg-[#eef2ff] px-2.5 py-0.5 text-xs font-medium text-[#4f46e5]";
 const smallBtn =
-  "rounded-lg border border-[#e2e8f0] px-3 py-1.5 text-xs font-semibold text-[#334155] transition hover:bg-[#f1f5f9] disabled:opacity-50";
+  "rounded-xl border border-[#e2e8f0] px-3 py-1.5 text-xs font-semibold text-[#334155] transition hover:bg-[#f1f5f9] disabled:opacity-50";
 const dangerBtn =
-  "rounded-lg border border-[#fecaca] px-3 py-1.5 text-xs font-semibold text-[#dc2626] transition hover:bg-[#fef2f2] disabled:opacity-50";
+  "rounded-xl border border-[#fef2f2] px-3 py-1.5 text-xs font-semibold text-[#b91c1c] transition hover:bg-[#fef2f2] disabled:opacity-50";
 
 /** 新增 / 編輯目標的彈窗表單（FR-7：名稱 + 日期 + 考點標籤多選，標籤可選）。 */
 function GoalForm({
@@ -114,7 +114,7 @@ function GoalForm({
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-4">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 px-4">
       <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl">
         <h3 className="text-lg font-extrabold text-[#1e293b]">
           {goal ? "編輯目標" : "新增目標"}
@@ -166,7 +166,7 @@ function GoalForm({
           )}
         </div>
 
-        {error && <p className="mt-3 text-sm text-[#dc2626]">{error}</p>}
+        {error && <p className="mt-3 text-sm text-[#b91c1c]">{error}</p>}
 
         <div className="mt-5 flex justify-end gap-2">
           <button type="button" onClick={onClose} className={smallBtn}>
@@ -176,7 +176,7 @@ function GoalForm({
             type="button"
             onClick={submit}
             disabled={pending || name.trim() === "" || date === ""}
-            className="rounded-lg bg-[#4f46e5] px-4 py-1.5 text-xs font-semibold text-white transition hover:bg-[#4338ca] disabled:opacity-50"
+            className="rounded-xl bg-[#4f46e5] px-4 py-1.5 text-xs font-semibold text-white transition hover:bg-[#4338ca] disabled:opacity-50"
           >
             {pending ? "儲存中…" : goal ? "儲存變更" : "建立目標"}
           </button>
@@ -223,12 +223,12 @@ export function GoalManager({
         </button>
       </div>
 
-      {notice && <p className="mt-2 text-sm text-[#16a34a]">{notice}</p>}
+      {notice && <p className="mt-2 text-sm text-[#166534]">{notice}</p>}
 
       {goals.length === 0 ? (
         <div className={`${cardBase} mt-4 text-center`}>
           <p className="text-sm text-[#64748b]">
-            還沒有考試目標——建立一個，首頁會開始倒計時（FR-7/8）。
+            還沒有考試目標——建立一個，首頁會開始倒計時。
           </p>
         </div>
       ) : (

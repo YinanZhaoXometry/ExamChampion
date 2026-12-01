@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 
 import { requirePageUser } from "@/features/auth/session";
@@ -13,6 +14,9 @@ import { AppHeader } from "../_components/app-header";
 // prerendering on every request.
 export const instant = false;
 
+// The tab reads the screen's name under the root layout's template (phase 7 issue 04).
+export const metadata: Metadata = { title: "批改" };
+
 /**
  * The sessions list (stage-1 slice 01; phase 4 issue 02 adds the kind chip):
  * every print session with date, kind, count, and status; each card links to
@@ -25,11 +29,7 @@ export default async function MarkingListPage() {
 
   return (
     <div className="min-h-screen bg-[#f6f7fb]">
-      <AppHeader title="批改" email={user.email}>
-        <Link href="/list" className="text-sm text-[#64748b] hover:text-[#1e293b]">
-          返回字庫
-        </Link>
-      </AppHeader>
+      <AppHeader title="批改" user={user} />
       <main className="mx-auto max-w-4xl px-6 py-6">
         {sessions.length === 0 ? (
           <div className="rounded-2xl border border-dashed border-[#cbd5e1] bg-white/60 p-6 text-center">

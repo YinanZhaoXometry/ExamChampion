@@ -168,8 +168,22 @@ git worktree add ../exam-champion-phase-<N>-<lane> -b phase/<N>-<slug>/<lane> ph
 git worktree remove ../exam-champion-phase-<N> && git branch -d phase/<N>-<slug>
 ```
 
-## 4. Current state (2026-11-30)
+## 4. Current state (2026-12-01)
 
+- **Phase 7 built (2026-12-01).** Stage 3, the shell of the merged app, is
+  merged on `main`: every signed-in screen of 語文 and 數學 wears one header
+  bar — the screen's name, its own actions, the subject switch 語文｜數學,
+  the user corner with the name and 登出 — over a subject nav row, so 題庫
+  and the 列印練習 list are one tap from every 數學 screen and 登出 is on
+  every screen; the app is Exam Champion in every tab title and on the
+  訂正單; the colors the design retired are replaced (a unit test guards
+  them); the strings on the 數學 screens name no requirement and no
+  transaction; a missing or failed page answers in Traditional Chinese.
+  Routes, the landing (`/list`) and everything below the shell are unchanged.
+  Spec and issues: `.scratch/phase-7-app-shell/`. Left for a 數學 spine: the
+  Traffic Lights are told by color alone, the 練習 toast overlaps the bar for
+  its few seconds; the developer page `/math/dev/md` stays until the owner
+  decides.
 - **Phase 6 built (2026-11-30).** The owner's earlier app math-champion is
   merged in: its `main` plus its working tree as found, as one commit; that
   repo was not written to. The 數學 features (題庫, 學習本, practice and
@@ -184,7 +198,8 @@ git worktree remove ../exam-champion-phase-<N> && git branch -d phase/<N>-<slug>
   `.scratch/phase-6-merge-math-champion/`. Found on the way and left for the
   owner: "Math Champion" is still written inside two 數學 screens (its home
   header, its printed sheet), and the landing page after sign-in is 語文's
-  for everyone.
+  for everyone. Stage 3 settled both: the strings are gone, and the landing
+  stays `/list` by decision (no door page).
 - **Phase 5 built (2026-11-28).** Sign-in and ownership are merged on
   `main`: `/login` (登入 and 註冊 in one card), a session on every screen and
   action, one List per user, the 生字詞's text unique within a user. The
@@ -231,17 +246,18 @@ git worktree remove ../exam-champion-phase-<N> && git branch -d phase/<N>-<slug>
 - **First commit landed 2026-11-24.** The workflow setup is committed on
   `main` (`41651bc`).
 - **BMad writes to `docs/`;** the active initiative is
-  `initiative-exam-champion-stage-2` (`_bmad/custom/config.user.toml`) since
-  2026-11-27; stage 1's is closed.
+  `initiative-exam-champion-stage-3` (`_bmad/custom/config.user.toml`) since
+  2026-12-01; it was led by a UX run, not a PRD (stage 3 opened 2026-12-01 on
+  the owner's "开始"). Stage 1's initiative is closed; stage 2's is built.
 
 ## 5. Code boundaries
 
 | Module | Owns | Writes | Governed by |
 | --- | --- | --- | --- |
-| `src/features/auth/` | sign-in: the auth library's four tables (schema, `user.role`), the auth instance (email + password, and Google when its keys are set; no image, no IP address, no user agent stored), the session read (`requireUser`, and `requirePageUser` for pages), the browser client, the /login card and its pure form seams, the name shown in the 題庫 | writes only its own tables; sets no other domain's data | stage-2 PRD FR-12, RULE-5, RULE-6 (the provider widened by the owner, 2026-11-30); UX spines `ux-users/`; math-champion AD-4 |
+| `src/features/auth/` | sign-in: the auth library's four tables (schema, `user.role`), the auth instance (email + password, and Google when its keys are set; no image, no IP address, no user agent stored), the session read (`requireUser`, and `requirePageUser` for pages; the user's id, email, name and role), the browser client, the /login card and its pure form seams, the names shown for a user (the 題庫's; the page shell's corner) | writes only its own tables; sets no other domain's data | stage-2 PRD FR-12, RULE-5, RULE-6 (the provider widened by the owner, 2026-11-30); UX spines `ux-users/`; math-champion AD-4 |
 | `src/features/list/` | the 生字詞 record: schema, queries, entry and hint validation/parse (pure seam), view/filters, dialogs and pills | the only write path to a 生字詞's text, 年級 and hint outside the Sheet preview (server actions: add single/batch, update, remove) | PRD FR-1 to FR-3, RULE-1 to RULE-3; stage-2 PRD FR-10; UX spines `ux-shengzi-list/`, `ux-recall-sheet/`; glossary |
 | `src/features/sheet/` | the Sheet: print-session schema (kind, status), the printed hint (`printedHint`, flags; pure seams), session planning, layout, pinyin, marking seam (`applyMarking`), picker, preview blocks and marking view | print sessions and items (create, pinyin, kind); a 生字詞's hint from the preview only; its state (marking, RULE-3) | PRD FR-4 to FR-7; stage-2 PRD FR-8 to FR-11, RULE-4; UX spines `ux-sheet-print/`, `ux-marking-loop/`, `ux-recall-sheet/` |
-| `src/app/` | route shells (`/login`, `/list`, `/print`, `/print/[id]`, `/marking`, `/marking/[id]`, redirect, loading skeleton), `api/auth/[...all]` (the library's one HTTP entry), `proxy.ts` (the cookie glance), the shared header and user corner, global layout; the 數學 shells that came with phase 6: `math/` (`/math`, `/math/book`, `/math/bank`, `/math/practice/[questionId]`, `/math/print`, `/math/print/[sessionId]`, `/math/settings`), `(admin)/admin`, `api/agent/chat`, `api/uploads/presign` | — | UX spines (DESIGN.md tokens); RULE-2; math-champion AD-4 for `/admin` |
+| `src/app/` | route shells (`/login`, `/list`, `/print`, `/print/[id]`, `/marking`, `/marking/[id]`, redirect, loading skeleton), `api/auth/[...all]` (the library's one HTTP entry), `proxy.ts` (the cookie glance), the page shell and its pure model (the bar with the subject switch and the user corner, the subject nav, on every signed-in screen), the root not-found and error pages, `retired-values.test.ts`, global layout; the 數學 shells that came with phase 6: `math/` (`/math`, `/math/book`, `/math/bank`, `/math/practice/[questionId]`, `/math/print`, `/math/print/[sessionId]`, `/math/settings`), `(admin)/admin`, `api/agent/chat`, `api/uploads/presign` | — | UX spines (DESIGN.md tokens; `ux-app-shell/` for the shell); RULE-2; math-champion AD-4 for `/admin` |
 | `src/features/bank/`, `book/`, `practice/`, `print/`, `goals/`, `settings/`, `agent/`, `transitions/`, with `src/lib/` and `src/components/` | 數學, as math-champion built it: its tables, its server actions and writers, the Learning Transition seam each change goes through, the AI and storage seams, the Markdown and diagram renderers | its own tables only; reads the user through `@/features/auth` | Math Champion's PRD and spine, archived under `docs/math-champion/` (`FR-n`, `AD-n`, `B-n`) |
 
 The rules bind from the first line of code (they did: PRD RULE-1 to RULE-3
@@ -380,6 +396,40 @@ rule.>
   (2026-11-30): during a merge the paths still read as unmerged, so the
   working file kept both sides. Write the resolved file, or take the stage
   you want with `git show :2:<path>` / `:3:<path>`, and `git add` it.
+
+- **A Chinese pill in an `auto` grid track collapses to one character a line**
+  (2026-12-01): when a grid row is over-constrained, an `auto` track shrinks
+  to its min-content — and Chinese text breaks between any two characters, so
+  the 語文 and 數學 pills of the page shell went vertical on a phone. Put
+  `whitespace-nowrap` on anything that must not break, and `min-w-0` on the
+  neighbour that should scroll instead.
+- **An item with room to spare still vanished from a grid row** (2026-12-01):
+  the user corner's `auto` column kept only the corner's min-content (a name
+  that may shrink contributes zero), so an admin's name disappeared beside the
+  extra link while the free space went to the `1fr` track. When two things
+  share a row and the right one must size to its content, lay that row out as
+  a flex row (`justify-between`) and flatten it into the grid from the wider
+  breakpoint with `md:contents`.
+- **A root `not-found.tsx` that reads the session logs "runtime data during
+  prerendering"** (2026-12-01): `/_not-found` is prerendered like a page.
+  `export const instant = false` is honoured there too, as on the signed-in
+  screens, and the warning goes. Read the log a minute after the edit: the
+  first request still shows the old one.
+- **A root title template doubles every literal title** (2026-12-01): with
+  `title: { template: "%s | Exam Champion" }` in the root layout, a page that
+  still says `title: "登入 | Exam Champion"` renders the suffix twice. A page
+  sets its short name; one that must not take the template (the 語文 Sheet
+  preview's ASCII title, RULE-4) sets `{ absolute: "Exam Champion" }`.
+- **A signed-in screen in headless Chrome needs the cookie, not the form**
+  (2026-12-01): sign in through the library's own HTTP entry
+  (`POST /api/auth/sign-in/email` with an `origin` header), take the cookie
+  from `set-cookie`, and set it over the DevTools protocol
+  (`Network.setCookie`, domain `localhost`) before the first navigation.
+  Then open `http://localhost:<port>` so the page hydrates, wait about two
+  seconds, and click through `Runtime.evaluate`. A step list with single
+  quotes inside does not survive zsh on a command line: pass it as
+  `"$(cat <<'EOF' … EOF)"`. And `sips -c` crops from the centre, not the
+  top: read the whole screenshot.
 
 ## 7. AI agent collaboration rules
 

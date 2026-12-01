@@ -62,8 +62,8 @@ Coach defaults of the same day, open to the owner's veto: the 數學 screens sit
 under `/math` so that `/print` stays 語文's; the Sheet's tables are `sheets`
 and `sheet_items`; the app boots without the 數學 keys; a user's name is
 Google's or the email address and the 題庫 never shows an address; "Math
-Champion" stays as written inside two 數學 screens (its home header, its
-printed sheet).
+Champion" stayed as written inside two 數學 screens (its home header, its
+printed sheet) until stage 3 took it up.
 
 Stage 3 (opened 2026-12-01) is the shell of the merged app: every signed-in
 screen wears one header bar (its name, its own actions, a subject switch
@@ -74,7 +74,12 @@ Traditional Chinese. It was led by a UX run, not a PRD
 whose S1-S11 are the initiative's R1-R11), on the owner's one word "开始".
 It takes up the last of phase 6's defaults above: the two "Math Champion"
 strings go. The landing stays `/list` (no door page) and no route changes.
-Phase 7 builds it: `.scratch/phase-7-app-shell/`.
+Phase 7 (2026-12-01) built it and merged it to `main` the same day:
+`.scratch/phase-7-app-shell/`. The page shell is `src/app/_components/`
+(its pure model, which subject a path belongs to and which nav item a screen
+marks, is unit-tested); `src/app/retired-values.test.ts` reads `src` for the
+colors and the name the design retired. The inside of the 數學 screens still
+has no spine: their Traffic Lights are told by color alone.
 
 Application code exists since Phase 1 (2026-11-27): see Commands below for
 the stack and scripts, and docs/project-structure.md for the layout. The env

@@ -125,7 +125,9 @@ table of `EXPERIENCE.md`, Voice and Tone:
 | 目標管理 | notice `#16a34a`; 刪除 `#dc2626` on `#fecaca` | `success-text`; `danger` on `danger-bg` |
 | 列印練習 list, 學習本 cards | 進行中, 新收錄 in `#fef9c3` / `#854d0e` | `warning-bg` / `warning-text` |
 | 題庫, filter chips | active `#2563eb` | `primary` |
-| 練習, 學習本 | standalone 已消滅 in `#059669` | `success-text` |
+| 練習, 學習本, 列印練習 detail | standalone 已消滅 in `#059669` | `success-text` |
+| Every 數學 screen | error lines in the rose red (`text-rose-600`), notes in `text-amber-700` | `danger`, `warning-text` |
+| 題庫管理後台, 題目列表 | greyed 編輯 and 🖨️ 列印, placeholders titled 即將上線 and 隨列印 epic 上線 | removed until they exist; 下架 stays |
 | 列印練習 detail, 練習 | 完成練習 and 對 in `#059669`; 錯 in `#e11d48` | `correct`; `wrong` |
 | Printed 訂正單 header | Math Champion | Exam Champion |
 | 題庫管理後台 | 無權限 card button, 新增題目 dialog, tag manager in `#2563eb` | `primary` |

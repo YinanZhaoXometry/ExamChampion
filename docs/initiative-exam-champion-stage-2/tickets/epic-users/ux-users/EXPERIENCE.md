@@ -14,6 +14,8 @@ updated: "2026-11-27"
 
 Responsive web, desktop-first, phone-usable, as stage 1. One new screen at `/login`; every other screen gains the user corner. No UI system; hand-rolled Tailwind per `DESIGN.md`. The child has no account and never sees `/login`: the parent operates everything (RULE-1). The app sends no email, so the page verifies nothing by mail and resets nothing by mail.
 
+Superseded in part by `docs/initiative-exam-champion-stage-3/tickets/epic-app-shell/ux-app-shell/EXPERIENCE.md` (phase 7, 2026-12-01): three lines that phase 6 had made stale: "There is no settings screen" (設定 is a 數學 screen, in the 數學 row), "No social sign-in buttons" (Google is offered when its two keys are set, the owner 2026-11-30), and the User corner row's five 語文 headers (every signed-in screen of both subjects now). Everything else here stands.
+
 ## Information Architecture
 
 | Element | Reached from | Purpose |

@@ -42,6 +42,9 @@ colors:
   correct-hover: '#059669'
   wrong: '#e11d48'
   wrong-hover: '#f43f5e'
+  # The pressed state: a 對 or 錯 already marked that way, one step darker.
+  correct-pressed: '#065f46'
+  wrong-pressed: '#be123c'
   light-green: '#34d399'
   light-green-edge: '#10b981'
   light-red: '#fb7185'
@@ -160,7 +163,7 @@ Every call in this file was the coach's default of 2026-12-01, made on the fast 
 - **Success pair (`{colors.success-bg}` / `{colors.success-text}`)** — 已會, 已消滅, ✓ 已完成, ✓ 已在學習本, and every line that says something was saved (已儲存設定, 已建立目標, 已刪除目標) in `{colors.success-text}` (it replaces `#16a34a` on 設定 and 目標管理).
 - **Danger (`{colors.danger}` on `{colors.danger-bg}`)** — inline errors, the delete confirm, and the 刪除 button of 目標管理 (border `{colors.danger-bg}`, text `{colors.danger}`; they replace `#dc2626` on `#fecaca`). 未會 is to-do, not failure, so danger never touches it.
 - **Warning pair (`{colors.warning-bg}` / `{colors.warning-text}`)** — what to look at before going on: a recall Sheet's amber flags, and on 數學 the badges 進行中 and 新收錄 (one amber; they replace `#fef9c3` / `#854d0e`).
-- **Correct and wrong (`{colors.correct}`, `{colors.wrong}`)** — the 對 and 錯 buttons of 數學, white label on the fill. They are outcomes the student reports, not errors: `{colors.danger}` is for what went wrong with the app, `{colors.wrong}` for a red light. 對 sits at 5.5:1 with its label, one step darker than as built (`#059669`, 3.8:1, below AA); 錯 at 4.7:1 as built.
+- **Correct and wrong (`{colors.correct}`, `{colors.wrong}`)** — the 對 and 錯 buttons of 數學, white label on the fill. They are outcomes the student reports, not errors: `{colors.danger}` is for what went wrong with the app, `{colors.wrong}` for a red light. 對 sits at 5.5:1 with its label, one step darker than as built (`#059669`, 3.8:1, below AA); 錯 at 4.7:1 as built. A 對 or a 錯 already marked that way is one step darker still, `{colors.correct-pressed}` and `{colors.wrong-pressed}`, as built.
 - **Traffic Lights** — a green light `{colors.light-green}` edged `{colors.light-green-edge}`; a red light `{colors.light-red}` edged `{colors.light-red-edge}`; one not yet answered `{colors.divider}` edged `{colors.border}`.
 - **Grade chip pair (`{colors.chip-grade-bg}` / `{colors.chip-grade-text}`)** — 年級 chips in 語文 and grade tags in 數學. Topic tags stay `{colors.divider}` on `{colors.body}`.
 - **Grid line (`{colors.grid-line}`)** — the 田字格 of the Sheet, dark enough to survive printing.

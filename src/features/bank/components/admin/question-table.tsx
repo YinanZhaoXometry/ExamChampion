@@ -4,8 +4,8 @@ import { TagChip } from "../tag-chip";
 import { RemoveQuestionButton } from "./remove-question-button";
 
 /**
- * 管理端題目表格（FR-3/FR-37）：標題／年級／知識點／來源／操作。
- * 編輯與列印為佔位按鈕（隨後續 epic 落地）；下架＝軟刪（spec B6）。
+ * 管理端題目表格（FR-3/FR-37）：標題／年級／知識點／來源／操作（下架＝軟刪，
+ * spec B6）。編輯與列印尚未建成，屏幕上不放替它們站位的控件（phase 7，R9）。
  */
 export function AdminQuestionTable({
   questions,
@@ -82,22 +82,6 @@ export function AdminQuestionTable({
                 </td>
                 <td className="px-4 py-3">
                   <div className="flex flex-wrap items-start gap-2">
-                    <button
-                      type="button"
-                      disabled
-                      title="編輯功能即將上線"
-                      className="cursor-not-allowed rounded-full border border-[#e2e8f0] bg-white px-3 py-1 text-xs font-medium text-[#94a3b8]"
-                    >
-                      編輯
-                    </button>
-                    <button
-                      type="button"
-                      disabled
-                      title="列印功能隨列印 epic 上線"
-                      className="cursor-not-allowed rounded-full border border-[#e2e8f0] bg-white px-3 py-1 text-xs font-medium text-[#94a3b8]"
-                    >
-                      🖨️ 列印
-                    </button>
                     {removed ? null : (
                       <RemoveQuestionButton questionId={question.id} />
                     )}

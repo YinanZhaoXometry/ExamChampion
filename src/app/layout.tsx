@@ -1,8 +1,11 @@
 import type { Metadata } from "next";
 import "./globals.css";
 
+// Every screen's tab reads "<its name> | Exam Champion"; a page sets its own
+// name, and the 語文 Sheet preview opts out with an absolute title (phase 7
+// issue 04; ux-app-shell DESIGN.md, Typography).
 export const metadata: Metadata = {
-  title: "字庫 | Exam Champion",
+  title: { default: "Exam Champion", template: "%s | Exam Champion" },
   description: "香港小學生字練習：生字詞字庫",
 };
 

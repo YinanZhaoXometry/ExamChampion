@@ -41,7 +41,7 @@ export function TagManager({ tags }: { tags: TagRecord[] }) {
       >
         <select
           name="kind"
-          className="rounded-xl border border-[#e2e8f0] bg-white px-3 py-2 text-sm outline-none focus:border-[#2563eb]"
+          className="rounded-xl border border-[#e2e8f0] bg-white px-3 py-2 text-sm outline-none focus:border-[#4f46e5]"
           aria-label="標籤類型"
         >
           <option value="grade">年級</option>
@@ -52,13 +52,13 @@ export function TagManager({ tags }: { tags: TagRecord[] }) {
           required
           maxLength={60}
           placeholder="例：P4 或 分數比較"
-          className="min-w-40 flex-1 rounded-xl border border-[#e2e8f0] px-3 py-2 text-sm outline-none focus:border-[#2563eb]"
+          className="min-w-40 flex-1 rounded-xl border border-[#e2e8f0] px-3 py-2 text-sm outline-none focus:border-[#4f46e5]"
           aria-label="標籤名稱"
         />
         <button
           type="submit"
           disabled={pending}
-          className="rounded-full bg-[#2563eb] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#1d4ed8] disabled:cursor-not-allowed disabled:opacity-50"
+          className="rounded-full bg-[#4f46e5] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#4338ca] disabled:cursor-not-allowed disabled:opacity-50"
         >
           {pending ? "新增中…" : "新增標籤"}
         </button>

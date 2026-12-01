@@ -14,6 +14,8 @@ updated: "2026-11-27"
 
 Responsive web, desktop or phone (the owner marks right after the child finishes, often at the kitchen table on the phone). Rows are full-width tap targets. No UI system; hand-rolled Tailwind per `DESIGN.md`. zh-Hant only. The child never sees these screens (RULE-1).
 
+Superseded in part by `docs/initiative-exam-champion-stage-3/tickets/epic-app-shell/ux-app-shell/EXPERIENCE.md` (phase 7, 2026-12-01): the "reached from" of the sessions list (Header link 批改 in the list's header bar is now the subject nav). Everything else here stands.
+
 ## Information Architecture
 
 | Element | Reached from | Purpose |

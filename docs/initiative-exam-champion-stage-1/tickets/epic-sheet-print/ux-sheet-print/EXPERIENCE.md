@@ -14,6 +14,8 @@ updated: "2026-11-27"
 
 Responsive web, desktop-first (printing happens from a desktop browser). Two screens: the picker at `/print`, the preview at `/print/[id]` where `[id]` is a saved print session. Print happens through the browser's print dialog — the preview page is the printable artifact (`@page` A4, 14mm margins, `print:hidden` toolbars). No UI system; hand-rolled Tailwind per `DESIGN.md`. zh-Hant only. The child never sees either screen (RULE-1) — the printed paper is the child's only surface.
 
+Superseded in part by `docs/initiative-exam-champion-stage-3/tickets/epic-app-shell/ux-app-shell/EXPERIENCE.md` (phase 7, 2026-12-01): the "reached from" of the picker (Header link 列印 in the list's header bar is now the subject nav) and of the preview (it wears the shell above its print toolbar). Everything else here stands.
+
 ## Information Architecture
 
 | Element | Reached from | Purpose |

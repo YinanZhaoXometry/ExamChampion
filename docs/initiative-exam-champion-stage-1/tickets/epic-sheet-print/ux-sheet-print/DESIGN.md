@@ -121,6 +121,7 @@ Cards and dialog panels `{rounded.2xl}`; buttons `{rounded.xl}`; chips and pills
 - **Print toolbar** — 返回字庫 secondary + 列印 primary, `print:hidden`.
 - **Sheet block** — pinyin line (editable on the preview before printing), then a 田字格 row: first box holds the model 生字詞 in `{typography.sheet-model}`, the rest are empty.
 - **田字格 grid box** — a square with a solid outer border and the dashed diagonal+center cross in `{colors.grid-line}`, sized in millimeters so A4 math is stable.
+- **Superseded in part: the page shell (phase 7, 2026-12-01).** The header bar of every signed-in screen is now the page shell of `docs/initiative-exam-champion-stage-3/tickets/epic-app-shell/ux-app-shell/DESIGN.md`: the screen's name, its own actions, the subject switch and the user corner over the subject nav, on 語文 and 數學 alike. Here that retires 返回字庫 from the picker's bar, and the preview wears the shell, print-hidden, above its own toolbar. Everything else in this file stands.
 
 ## Do's and Don'ts
 

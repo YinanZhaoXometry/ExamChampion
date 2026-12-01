@@ -54,7 +54,7 @@ export function CreateQuestionDialog({
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="rounded-full bg-[#2563eb] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#1d4ed8]"
+        className="rounded-full bg-[#4f46e5] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#4338ca]"
       >
         ＋ 新增題目
       </button>
@@ -82,7 +82,7 @@ export function CreateQuestionDialog({
                   name="title"
                   required
                   maxLength={120}
-                  className="w-full rounded-xl border border-[#e2e8f0] px-3 py-2 text-sm outline-none focus:border-[#2563eb]"
+                  className="w-full rounded-xl border border-[#e2e8f0] px-3 py-2 text-sm outline-none focus:border-[#4f46e5]"
                   placeholder="例：雞兔同籠的基本解法"
                 />
               </label>
@@ -95,7 +95,7 @@ export function CreateQuestionDialog({
                   <select
                     value={gradeTagId}
                     onChange={(event) => setGradeTagId(event.target.value)}
-                    className="w-full rounded-xl border border-[#e2e8f0] bg-white px-3 py-2 text-sm outline-none focus:border-[#2563eb]"
+                    className="w-full rounded-xl border border-[#e2e8f0] bg-white px-3 py-2 text-sm outline-none focus:border-[#4f46e5]"
                   >
                     <option value="">不指定</option>
                     {gradeTags.map((tag) => (
@@ -125,8 +125,8 @@ export function CreateQuestionDialog({
                             aria-pressed={active}
                             className={
                               active
-                                ? "rounded-full bg-[#2563eb] px-3 py-1 text-xs font-medium text-white"
-                                : "rounded-full border border-[#e2e8f0] bg-white px-3 py-1 text-xs font-medium text-[#475569] hover:border-[#2563eb]"
+                                ? "rounded-full bg-[#4f46e5] px-3 py-1 text-xs font-medium text-white"
+                                : "rounded-full border border-[#e2e8f0] bg-white px-3 py-1 text-xs font-medium text-[#475569] hover:border-[#4f46e5]"
                             }
                           >
                             {tag.name}
@@ -146,7 +146,7 @@ export function CreateQuestionDialog({
                   name="bodyMd"
                   required
                   rows={5}
-                  className="w-full rounded-xl border border-[#e2e8f0] px-3 py-2 font-mono text-sm outline-none focus:border-[#2563eb]"
+                  className="w-full rounded-xl border border-[#e2e8f0] px-3 py-2 font-mono text-sm outline-none focus:border-[#4f46e5]"
                   placeholder="支援 Markdown、$…$ 數學式"
                 />
               </label>
@@ -159,7 +159,7 @@ export function CreateQuestionDialog({
                   name="answerMd"
                   required
                   rows={2}
-                  className="w-full rounded-xl border border-[#e2e8f0] px-3 py-2 font-mono text-sm outline-none focus:border-[#2563eb]"
+                  className="w-full rounded-xl border border-[#e2e8f0] px-3 py-2 font-mono text-sm outline-none focus:border-[#4f46e5]"
                 />
               </label>
 
@@ -170,7 +170,7 @@ export function CreateQuestionDialog({
                 <textarea
                   name="analysisMd"
                   rows={4}
-                  className="w-full rounded-xl border border-[#e2e8f0] px-3 py-2 font-mono text-sm outline-none focus:border-[#2563eb]"
+                  className="w-full rounded-xl border border-[#e2e8f0] px-3 py-2 font-mono text-sm outline-none focus:border-[#4f46e5]"
                 />
               </label>
 
@@ -191,7 +191,7 @@ export function CreateQuestionDialog({
                 <button
                   type="submit"
                   disabled={pending}
-                  className="rounded-full bg-[#2563eb] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#1d4ed8] disabled:cursor-not-allowed disabled:opacity-50"
+                  className="rounded-full bg-[#4f46e5] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#4338ca] disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   {pending ? "建立中…" : "建立"}
                 </button>

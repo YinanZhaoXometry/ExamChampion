@@ -98,7 +98,7 @@ export function ManualEntryDialog({
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="w-full rounded-lg bg-[#4f46e5] px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-[#4338ca]"
+        className="w-full rounded-xl bg-[#4f46e5] px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-[#4338ca]"
       >
         ＋ 手動錄入題目
       </button>
@@ -229,8 +229,8 @@ export function ManualEntryDialog({
                     aria-pressed={share === "private"}
                     className={
                       share === "private"
-                        ? "flex-1 rounded-lg bg-[#4f46e5] px-3 py-1.5 text-xs font-bold text-white transition"
-                        : "flex-1 rounded-lg border border-[#e2e8f0] bg-white px-3 py-1.5 text-xs font-semibold text-[#64748b] transition hover:border-[#4f46e5]"
+                        ? "flex-1 rounded-xl bg-[#4f46e5] px-3 py-1.5 text-xs font-bold text-white transition"
+                        : "flex-1 rounded-xl border border-[#e2e8f0] bg-white px-3 py-1.5 text-xs font-semibold text-[#64748b] transition hover:border-[#4f46e5]"
                     }
                   >
                     🔒 私人自用
@@ -241,8 +241,8 @@ export function ManualEntryDialog({
                     aria-pressed={share === "public"}
                     className={
                       share === "public"
-                        ? "flex-1 rounded-lg bg-[#4f46e5] px-3 py-1.5 text-xs font-bold text-white transition"
-                        : "flex-1 rounded-lg border border-[#e2e8f0] bg-white px-3 py-1.5 text-xs font-semibold text-[#64748b] transition hover:border-[#4f46e5]"
+                        ? "flex-1 rounded-xl bg-[#4f46e5] px-3 py-1.5 text-xs font-bold text-white transition"
+                        : "flex-1 rounded-xl border border-[#e2e8f0] bg-white px-3 py-1.5 text-xs font-semibold text-[#64748b] transition hover:border-[#4f46e5]"
                     }
                   >
                     🌍 公開分享到題庫
@@ -256,7 +256,7 @@ export function ManualEntryDialog({
               </div>
 
               {error && (
-                <p className="text-sm font-semibold text-rose-600">{error}</p>
+                <p className="text-sm font-semibold text-[#b91c1c]">{error}</p>
               )}
 
               <div className="flex gap-3">

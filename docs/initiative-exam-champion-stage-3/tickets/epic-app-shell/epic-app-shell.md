@@ -6,6 +6,7 @@ covers: ["R1", "R2", "R3", "R4", "R5", "R6", "R7", "R8", "R9", "R10", "R11"]
 sources: []
 companions: ["docs/initiative-exam-champion-stage-3/tickets/epic-app-shell/ux-app-shell/DESIGN.md", "docs/initiative-exam-champion-stage-3/tickets/epic-app-shell/ux-app-shell/EXPERIENCE.md", "docs/initiative-exam-champion-stage-3/tickets/epic-app-shell/ux-app-shell/mockups/key-list.html", "docs/initiative-exam-champion-stage-3/tickets/epic-app-shell/ux-app-shell/mockups/key-math-home.html", "docs/initiative-exam-champion-stage-3/tickets/epic-app-shell/ux-app-shell/mockups/key-math-book.html", "docs/initiative-exam-champion-stage-3/tickets/epic-app-shell/ux-app-shell/mockups/key-phone.html"]
 after: []
+status: in-progress
 refined: true
 risk: medium
 ---
@@ -142,6 +143,10 @@ Each check names the deployed site; until it is deployed, the local build.
 
 ## Notes
 
+- Decision: 2026-12-01, built as phase 7 (`.scratch/phase-7-app-shell/`, six
+  code slices and the documents), merged to `main` the same day. The epic
+  stays in-progress until the owner's confirmation and the deployment, as
+  stage 2's epics do.
 - Decision: 2026-12-01, the epic takes all eleven lines of the initiative;
   nothing is deferred and there is no second epic, since the shell is
   delivered in one piece.

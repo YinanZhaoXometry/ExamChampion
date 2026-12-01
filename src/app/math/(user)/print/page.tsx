@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { headers } from "next/headers";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -6,10 +7,15 @@ import { getBookQuestions, getOrCreateDefaultBook } from "@/features/book";
 import { listSessions } from "@/features/print";
 import { PrintQuestionPicker } from "@/features/print/components";
 
+import { AppHeader } from "@/app/_components/app-header";
 import { auth } from "@/features/auth";
+import { signedInUserOf } from "@/features/auth/session";
 
 // 讀會話與數據的頁面宣告為可阻塞（同 /book、/bank 約定）。
 export const instant = false;
+
+// 分頁標題：本頁的名字套上根佈局的模板（phase 7 issue 04）。
+export const metadata: Metadata = { title: "列印練習" };
 
 /**
  * /print 列表頁（FR-29/31 / spec B6 / ticket 02+03）：選題器（入口③，
@@ -37,19 +43,9 @@ export default async function PrintPage() {
 
   return (
     <div className="min-h-screen bg-[#f6f7fb]">
-      <header className="border-b border-[#e2e8f0] bg-white">
-        <div className="mx-auto flex max-w-4xl items-center justify-between px-6 py-4">
-          <h1 className="text-lg font-extrabold text-[#1e293b]">列印練習</h1>
-          <Link
-            href="/math"
-            className="text-sm text-[#64748b] transition-colors hover:text-[#1e293b]"
-          >
-            返回首頁
-          </Link>
-        </div>
-      </header>
+      <AppHeader title="列印練習" user={signedInUserOf(session.user)} />
 
-      <main className="mx-auto max-w-4xl space-y-6 px-6 py-8">
+      <main className="mx-auto max-w-4xl space-y-6 px-6 py-6">
         <p className="text-sm text-[#64748b]">
           把練習搬到紙上：列印訂正單，孩子作答後回來批改，結果照樣計入紅綠燈與掌握判定。
         </p>
@@ -65,7 +61,7 @@ export default async function PrintPage() {
             </p>
             <Link
               href="/math/book"
-              className="mt-3 inline-block rounded-lg bg-[#4f46e5] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#4338ca]"
+              className="mt-3 inline-block rounded-xl bg-[#4f46e5] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#4338ca]"
             >
               去學習本勾選
             </Link>
@@ -89,7 +85,7 @@ export default async function PrintPage() {
                         className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold ${
                           done
                             ? "bg-[#dcfce7] text-[#166534]"
-                            : "bg-[#fef9c3] text-[#854d0e]"
+                            : "bg-[#fef3c7] text-[#92400e]"
                         }`}
                       >
                         {done ? "✓ 已完成" : "進行中"}

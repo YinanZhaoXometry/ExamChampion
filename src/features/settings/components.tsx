@@ -55,7 +55,7 @@ function Stepper({
           aria-label={`減少${label}`}
           onClick={() => onChange(clamp(value - 1, min, max))}
           disabled={value <= min}
-          className="h-9 w-9 rounded-lg border border-[#e2e8f0] text-lg font-bold text-[#1e293b] transition hover:bg-[#f1f5f9] disabled:opacity-40"
+          className="h-9 w-9 rounded-xl border border-[#e2e8f0] text-lg font-bold text-[#1e293b] transition hover:bg-[#f1f5f9] disabled:opacity-40"
         >
           −
         </button>
@@ -67,7 +67,7 @@ function Stepper({
           aria-label={`增加${label}`}
           onClick={() => onChange(clamp(value + 1, min, max))}
           disabled={value >= max}
-          className="h-9 w-9 rounded-lg border border-[#e2e8f0] text-lg font-bold text-[#1e293b] transition hover:bg-[#f1f5f9] disabled:opacity-40"
+          className="h-9 w-9 rounded-xl border border-[#e2e8f0] text-lg font-bold text-[#1e293b] transition hover:bg-[#f1f5f9] disabled:opacity-40"
         >
           +
         </button>
@@ -167,7 +167,7 @@ export function SettingsForm({
       <div className="divide-y divide-[#f1f5f9] border-t border-[#f1f5f9]">
         <div className="flex items-center justify-between py-3">
           <p className="text-sm font-semibold text-[#1e293b]">判分方式</p>
-          <p className="text-sm text-[#64748b]">自動判分（屏幕作答與紙本批改）</p>
+          <p className="text-sm text-[#64748b]">自己報 對 / 錯（屏幕作答與紙本批改）</p>
         </div>
         <div className="flex items-center justify-between py-3">
           <p className="text-sm font-semibold text-[#1e293b]">語言</p>
@@ -181,8 +181,8 @@ export function SettingsForm({
           className={
             status
               ? status.tone === "ok"
-                ? "text-sm text-[#16a34a]"
-                : "text-sm text-[#dc2626]"
+                ? "text-sm text-[#166534]"
+                : "text-sm text-[#b91c1c]"
               : "text-sm text-transparent"
           }
         >

@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { headers } from "next/headers";
 import { after } from "next/server";
@@ -23,10 +24,15 @@ import {
   updateGuidance,
   type CurateStudyBookAction,
 } from "@/features/transitions";
+import { AppHeader } from "@/app/_components/app-header";
 import { auth } from "@/features/auth";
+import { signedInUserOf } from "@/features/auth/session";
 
 // 會話讀取頁按本倉現行約定聲明為可阻塞（見 src/app/page.tsx 同款註記）。
 export const instant = false;
+
+// 分頁標題：本頁的名字套上根佈局的模板（phase 7 issue 04）。
+export const metadata: Metadata = { title: "數學" };
 
 /** 推薦卡的渲染投影：快照行（rank/reason/basis）× 題目內容（路由層組合）。 */
 type RecoCardData = {
@@ -136,7 +142,7 @@ function RecoSection({
         </p>
         <Link
           href="/math/settings"
-          className="mt-3 inline-block rounded-lg bg-[#4f46e5] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#4338ca]"
+          className="mt-3 inline-block rounded-xl bg-[#4f46e5] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#4338ca]"
         >
           前往設定
         </Link>
@@ -172,7 +178,7 @@ function RecoSection({
 }
 
 /**
- * 首頁（ticket 02/03 / epic 05 ticket 02）：目標 hero + 目標管理 + 推薦區
+ * 首頁（ticket 02/03 / epic 05 ticket 02；頁面外殼自 phase 7 issue 03）：目標 hero + 目標管理 + 推薦區
  * （**只讀快照**，LLM 不在渲染路徑，AD-12）+ 學習本入口。跨 feature 數據在
  * 路由層組合（AD-11）：goals / bank / book 分別取數；快照缺失 → 規則序
  * 渲染 + after() 離線重算（B2 ③）；渲染後 after() 批量記 impression（B5）。
@@ -274,54 +280,39 @@ export default async function HomePage() {
   const tagNames = tags.map((t) => t.name);
 
   return (
-    <main className="mx-auto min-h-screen w-full max-w-2xl px-6 py-10">
-      <header className="mb-6 flex items-center justify-between">
-        <h1 className="text-2xl font-extrabold text-[#1e293b]">
-          Math Champion
-        </h1>
-        <nav className="flex items-center gap-4 text-sm font-semibold">
-          {/* 語文 is the other subject of the merged app (phase 6). */}
-          <Link href="/list" className="text-[#4f46e5] hover:underline">
-            語文
+    <div className="min-h-screen bg-[#f6f7fb]">
+      <AppHeader title="數學" user={signedInUserOf(session.user)} />
+      <main className="mx-auto max-w-4xl px-6 py-6">
+        <GoalHero recent={recent} next={next} />
+
+        <RecoSection
+          cards={cardViews}
+          noGrade={noGrade}
+          onCurateBook={curateStudyBook}
+        />
+
+        <GoalManager
+          goals={goals}
+          tags={tagNames}
+          onUpdateGuidance={updateGuidance}
+        />
+
+        {/* 學習本入口（spec B8 / ticket 02：學習本 epic 落地，佔位換真入口） */}
+        <section className="mt-8 flex items-center justify-between rounded-2xl border border-[#e2e8f0] bg-white p-6 shadow-sm">
+          <div>
+            <p className="font-bold text-[#334155]">學習本</p>
+            <p className="mt-1 text-sm text-[#94a3b8]">
+              收錄題目、紅綠燈軌跡與掌握進度都在這裡。
+            </p>
+          </div>
+          <Link
+            href="/math/book"
+            className="rounded-xl bg-[#4f46e5] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#4338ca]"
+          >
+            打開學習本
           </Link>
-          <Link href="/math/book" className="text-[#4f46e5] hover:underline">
-            學習本
-          </Link>
-          <Link href="/math/settings" className="text-[#4f46e5] hover:underline">
-            設定
-          </Link>
-        </nav>
-      </header>
-
-      <GoalHero recent={recent} next={next} />
-
-      <RecoSection
-        cards={cardViews}
-        noGrade={noGrade}
-        onCurateBook={curateStudyBook}
-      />
-
-      <GoalManager
-        goals={goals}
-        tags={tagNames}
-        onUpdateGuidance={updateGuidance}
-      />
-
-      {/* 學習本入口（spec B8 / ticket 02：學習本 epic 落地，佔位換真入口） */}
-      <section className="mt-8 flex items-center justify-between rounded-2xl border border-[#e2e8f0] bg-white p-6 shadow-sm">
-        <div>
-          <p className="font-bold text-[#334155]">學習本</p>
-          <p className="mt-1 text-sm text-[#94a3b8]">
-            收錄題目、紅綠燈軌跡與掌握進度都在這裡。
-          </p>
-        </div>
-        <Link
-          href="/math/book"
-          className="rounded-lg bg-[#4f46e5] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#4338ca]"
-        >
-          打開學習本
-        </Link>
-      </section>
-    </main>
+        </section>
+      </main>
+    </div>
   );
 }
