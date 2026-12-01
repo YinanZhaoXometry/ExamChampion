@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 
 import { requirePageUser, type SignedInUser } from "@/features/auth/session";
@@ -28,10 +29,10 @@ const UUID_RE =
 // prerendering on every request.
 export const instant = false;
 
-// ASCII only: a browser may print the page title in its header, and a
-// Chinese word here could be a character the Sheet asks the child to write
-// (RULE-4).
-export const metadata = { title: "Exam Champion" };
+// ASCII only, and absolute: a browser may print the page title in its
+// header, and a Chinese word here could be a character the Sheet asks the
+// child to write (RULE-4). The root template does not touch an absolute title.
+export const metadata: Metadata = { title: { absolute: "Exam Champion" } };
 
 export default async function PrintPreviewPage({
   params,

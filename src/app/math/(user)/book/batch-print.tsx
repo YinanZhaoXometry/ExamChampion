@@ -95,7 +95,7 @@ export function BookPrintBatchProvider({ children }: { children: ReactNode }) {
             type="button"
             onClick={() => setSelected(new Set())}
             disabled={pending}
-            className="rounded-lg border border-[#e2e8f0] bg-white px-3 py-1.5 text-xs font-semibold text-[#64748b] transition hover:border-[#cbd5e1] hover:text-[#1e293b] disabled:opacity-50"
+            className="rounded-xl border border-[#e2e8f0] bg-white px-3 py-1.5 text-xs font-semibold text-[#64748b] transition hover:border-[#cbd5e1] hover:text-[#1e293b] disabled:opacity-50"
           >
             取消
           </button>
@@ -103,7 +103,7 @@ export function BookPrintBatchProvider({ children }: { children: ReactNode }) {
             type="button"
             onClick={create}
             disabled={pending}
-            className="rounded-lg bg-[#4f46e5] px-4 py-1.5 text-xs font-semibold text-white transition hover:bg-[#4338ca] disabled:opacity-50"
+            className="rounded-xl bg-[#4f46e5] px-4 py-1.5 text-xs font-semibold text-white transition hover:bg-[#4338ca] disabled:opacity-50"
           >
             {pending ? "生成中…" : "🖨️ 生成列印練習"}
           </button>
@@ -153,7 +153,7 @@ export function BookPrintPanelButton() {
       onClick={create}
       disabled={empty || pending}
       title={empty ? "先勾選左列題目" : "用勾選的題目生成列印練習"}
-      className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+      className={`rounded-xl px-3 py-1.5 text-xs font-semibold transition ${
         empty
           ? "cursor-not-allowed border border-[#e2e8f0] bg-white text-[#94a3b8]"
           : "bg-[#4f46e5] text-white hover:bg-[#4338ca]"

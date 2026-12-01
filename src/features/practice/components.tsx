@@ -256,7 +256,7 @@ export function PracticeClient({
                 <button
                   type="button"
                   onClick={() => generate(strategy)}
-                  className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-indigo-500"
+                  className="rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-indigo-500"
                 >
                   重試出題
                 </button>
@@ -305,7 +305,7 @@ export function PracticeClient({
                       type="button"
                       onClick={() => report("G")}
                       disabled={isReporting}
-                      className="rounded-xl bg-emerald-600 py-4 text-base font-extrabold text-white transition hover:bg-emerald-500 disabled:opacity-50"
+                      className="rounded-xl bg-[#047857] py-4 text-base font-extrabold text-white transition hover:bg-[#059669] disabled:opacity-50"
                     >
                       對
                     </button>
@@ -313,7 +313,7 @@ export function PracticeClient({
                       type="button"
                       onClick={() => report("R")}
                       disabled={isReporting}
-                      className="rounded-xl bg-rose-600 py-4 text-base font-extrabold text-white transition hover:bg-rose-500 disabled:opacity-50"
+                      className="rounded-xl bg-[#e11d48] py-4 text-base font-extrabold text-white transition hover:bg-[#f43f5e] disabled:opacity-50"
                     >
                       錯
                     </button>
@@ -362,7 +362,7 @@ export function PracticeClient({
               連對進度
             </p>
             {cleared || mastered ? (
-              <p className="text-sm font-extrabold text-emerald-600">
+              <p className="text-sm font-extrabold text-[#166534]">
                 已消滅{cleared && !mastered ? "（剛剛）" : ""}
               </p>
             ) : (

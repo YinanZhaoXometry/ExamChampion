@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 
@@ -15,6 +16,9 @@ import { auth } from "@/features/auth";
 
 // 讀會話與數據的頁面宣告為可阻塞（同 /book、/bank 約定）。
 export const instant = false;
+
+// The tab reads the screen's name under the root layout's template (phase 7 issue 04).
+export const metadata: Metadata = { title: "列印練習" };
 
 /**
  * /print/[sessionId] 詳情頁（FR-30..32 / spec B3/B6 / ticket 02）：路由殼

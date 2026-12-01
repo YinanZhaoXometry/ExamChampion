@@ -256,7 +256,7 @@ export function ExtractionCard({
           type="button"
           onClick={confirm}
           disabled={pending}
-          className="flex-1 rounded-lg bg-[#4f46e5] py-1.5 text-xs font-bold text-white transition hover:bg-[#4338ca] disabled:opacity-50"
+          className="flex-1 rounded-xl bg-[#4f46e5] py-1.5 text-xs font-bold text-white transition hover:bg-[#4338ca] disabled:opacity-50"
         >
           {pending ? "收錄中…" : "確認添加"}
         </button>
@@ -264,7 +264,7 @@ export function ExtractionCard({
           type="button"
           onClick={discard}
           disabled={pending}
-          className="rounded-lg border border-[#e2e8f0] bg-white px-3 py-1.5 text-xs font-semibold text-[#64748b] transition hover:border-rose-200 hover:text-rose-600 disabled:opacity-50"
+          className="rounded-xl border border-[#e2e8f0] bg-white px-3 py-1.5 text-xs font-semibold text-[#64748b] transition hover:border-rose-200 hover:text-rose-600 disabled:opacity-50"
         >
           捨棄
         </button>

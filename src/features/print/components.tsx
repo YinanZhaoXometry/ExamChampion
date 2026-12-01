@@ -22,7 +22,7 @@ import type { PrintSessionDetailItem, PrintSessionStatus } from "./queries";
  *   issue 03 起由頁面層的 AppHeader 承載）+ 批改進度條 + 逐題卡（題幹/答案
  *   details/批改 對/錯 含改判/單題列印鏈接），兩者皆 print:hidden。
  * - 打印視圖 #print-sheet（hidden print:block）：每題一節 page-break——
- *   題頭（Math Champion · 第 N/M 題 · 日期）、題幹（QuestionMarkdown，
+ *   題頭（Exam Champion · 第 N/M 題 · 日期）、題幹（QuestionMarkdown，
  *   AD-7 唯一渲染）、虛線大作答區、頁腳「家長批改 □對 □錯 簽名」。
  *   `?only=<ordinal>` 單題打印（進頁自動觸發一次 window.print()；v1 客戶端
  *   打印為用戶拍板，無服務端 PDF）；「📚 合訂列印」以客戶端狀態覆寫 only
@@ -259,7 +259,7 @@ export function PrintDetailActions() {
       <button
         type="button"
         onClick={toggleShowAll}
-        className="rounded-lg border border-[#e2e8f0] bg-white px-3 py-1.5 text-xs font-semibold text-[#64748b] transition hover:border-[#cbd5e1] hover:text-[#1e293b]"
+        className="rounded-xl border border-[#e2e8f0] bg-white px-3 py-1.5 text-xs font-semibold text-[#64748b] transition hover:border-[#cbd5e1] hover:text-[#1e293b]"
       >
         {showAll ? "🙈 收起全部答案" : "👁️ 顯示全部答案"}
       </button>
@@ -267,7 +267,7 @@ export function PrintDetailActions() {
         type="button"
         onClick={printAllNow}
         title="打印整份練習（每題一頁）"
-        className="rounded-lg bg-[#4f46e5] px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-[#4338ca]"
+        className="rounded-xl bg-[#4f46e5] px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-[#4338ca]"
       >
         📚 合訂列印
       </button>
@@ -281,7 +281,7 @@ export function PrintDetailActions() {
           onClick={finish}
           disabled={isFinishing}
           title="標記本練習為已完成"
-          className="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-emerald-500 disabled:opacity-50"
+          className="rounded-xl bg-[#047857] px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-[#059669] disabled:opacity-50"
         >
           {isFinishing ? "處理中…" : "完成練習"}
         </button>
@@ -459,8 +459,8 @@ function PrintQuestionCard({
           disabled={disabled}
           className={`rounded-xl py-2.5 text-sm font-extrabold text-white transition disabled:opacity-50 ${
             item.result === "G"
-              ? "bg-emerald-700 hover:bg-emerald-600"
-              : "bg-emerald-600 hover:bg-emerald-500"
+              ? "bg-[#065f46] hover:bg-[#047857]"
+              : "bg-[#047857] hover:bg-[#059669]"
           }`}
         >
           {pending ? "…" : "對"}
@@ -471,8 +471,8 @@ function PrintQuestionCard({
           disabled={disabled}
           className={`rounded-xl py-2.5 text-sm font-extrabold text-white transition disabled:opacity-50 ${
             item.result === "R"
-              ? "bg-rose-700 hover:bg-rose-600"
-              : "bg-rose-600 hover:bg-rose-500"
+              ? "bg-[#be123c] hover:bg-[#e11d48]"
+              : "bg-[#e11d48] hover:bg-[#f43f5e]"
           }`}
         >
           {pending ? "…" : "錯"}
@@ -491,7 +491,7 @@ function PrintQuestionCard({
 
 /**
  * 打印單題節（spec B3/B7）：每題獨立一頁（break-after-page，末題除外）；
- * 題頭（Math Champion · 第 N/M 題 · 日期）→ 題幹 → 虛線大作答區 →
+ * 題頭（Exam Champion · 第 N/M 題 · 日期）→ 題幹 → 虛線大作答區 →
  * 頁腳「家長批改 □對 □錯 簽名」。
  */
 function PrintSheetSection({
@@ -512,7 +512,7 @@ function PrintSheetSection({
       }
     >
       <div className="mb-4 flex items-center justify-between border-b border-slate-400 pb-2 text-xs font-semibold text-slate-700">
-        <span>Math Champion</span>
+        <span>Exam Champion</span>
         <span>
           第 {item.ordinal} / {total} 題
         </span>
@@ -651,7 +651,7 @@ export function PrintQuestionPicker({ items }: { items: PrintPickerItem[] }) {
             onClick={selectUnmastered}
             disabled={pending || unmastered.length === 0}
             title="勾選學習本中所有未消滅的題"
-            className="rounded-lg border border-[#e2e8f0] bg-white px-3 py-1.5 text-xs font-semibold text-[#475569] transition hover:border-[#4f46e5] hover:text-[#4f46e5] disabled:opacity-50"
+            className="rounded-xl border border-[#e2e8f0] bg-white px-3 py-1.5 text-xs font-semibold text-[#475569] transition hover:border-[#4f46e5] hover:text-[#4f46e5] disabled:opacity-50"
           >
             全選未掌握（{unmastered.length}）
           </button>
@@ -659,7 +659,7 @@ export function PrintQuestionPicker({ items }: { items: PrintPickerItem[] }) {
             type="button"
             onClick={() => setSelected(new Set())}
             disabled={pending || selected.size === 0}
-            className="rounded-lg border border-[#e2e8f0] bg-white px-3 py-1.5 text-xs font-semibold text-[#64748b] transition hover:border-[#cbd5e1] hover:text-[#1e293b] disabled:opacity-50"
+            className="rounded-xl border border-[#e2e8f0] bg-white px-3 py-1.5 text-xs font-semibold text-[#64748b] transition hover:border-[#cbd5e1] hover:text-[#1e293b] disabled:opacity-50"
           >
             清空
           </button>
@@ -667,7 +667,7 @@ export function PrintQuestionPicker({ items }: { items: PrintPickerItem[] }) {
             type="button"
             onClick={create}
             disabled={pending || selected.size === 0}
-            className="rounded-lg bg-[#4f46e5] px-4 py-1.5 text-xs font-semibold text-white transition hover:bg-[#4338ca] disabled:opacity-50"
+            className="rounded-xl bg-[#4f46e5] px-4 py-1.5 text-xs font-semibold text-white transition hover:bg-[#4338ca] disabled:opacity-50"
           >
             {pending
               ? "生成中…"

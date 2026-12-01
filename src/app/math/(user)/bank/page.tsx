@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 
@@ -14,6 +15,9 @@ import { auth } from "@/features/auth";
 
 // 讀會話與數據的頁面宣告為可阻塞（同 src/app/page.tsx 的 instant 約定）。
 export const instant = false;
+
+// The tab reads the screen's name under the root layout's template (phase 7 issue 04).
+export const metadata: Metadata = { title: "題庫" };
 
 /**
  * /bank 學生端題庫瀏覽（FR-5/33/36 / ticket 03）。

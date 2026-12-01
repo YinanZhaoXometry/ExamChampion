@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 
 import { requirePageUser, type SignedInUser } from "@/features/auth/session";
@@ -12,6 +13,9 @@ import { AppHeader } from "../../_components/app-header";
 // shell first. Without this Next warns, in dev, about uncached data during
 // prerendering on every request.
 export const instant = false;
+
+// The tab reads the screen's name under the root layout's template (phase 7 issue 04).
+export const metadata: Metadata = { title: "批改" };
 
 /**
  * The marking view (stage-1 slices 01/02; phase 4 issue 02 adds the kind

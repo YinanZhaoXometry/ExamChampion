@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 
@@ -9,6 +10,9 @@ import { auth } from "@/features/auth";
 
 // 會話讀取頁按本倉現行約定聲明為可阻塞（見 src/app/page.tsx 同款註記）。
 export const instant = false;
+
+// The tab reads the screen's name under the root layout's template (phase 7 issue 04).
+export const metadata: Metadata = { title: "設定" };
 
 /**
  * 設定頁（FR-6 / FR-13 / FR-14）：

@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { headers } from "next/headers";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -35,6 +36,9 @@ import {
 
 // 讀會話與數據的頁面宣告為可阻塞（同 /math/bank、/math 約定）。
 export const instant = false;
+
+// The tab reads the screen's name under the root layout's template (phase 7 issue 04).
+export const metadata: Metadata = { title: "學習本" };
 
 /** 篩選口徑（URL searchParams：?filter=，可分享、刷新穩定）。 */
 type BookFilter = "all" | "unmastered" | "mastered";
@@ -204,7 +208,7 @@ export default async function BookPage({
                   </p>
                   <Link
                     href="/math/bank"
-                    className="mt-3 inline-block rounded-lg bg-[#4f46e5] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#4338ca]"
+                    className="mt-3 inline-block rounded-xl bg-[#4f46e5] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#4338ca]"
                   >
                     去題庫逛逛
                   </Link>
@@ -321,7 +325,7 @@ export default async function BookPage({
                     連對進度
                   </p>
                   {selected.mastered ? (
-                    <p className="text-sm font-extrabold text-emerald-600">
+                    <p className="text-sm font-extrabold text-[#166534]">
                       已消滅
                     </p>
                   ) : (
@@ -415,7 +419,7 @@ function BookCard({
           >
             {item.title}
             {isNew ? (
-              <span className="ml-2 inline-flex items-center rounded-full bg-[#fef9c3] px-2 py-0.5 text-xs font-semibold text-[#854d0e] align-middle">
+              <span className="ml-2 inline-flex items-center rounded-full bg-[#fef3c7] px-2 py-0.5 text-xs font-semibold text-[#92400e] align-middle">
                 新收錄
               </span>
             ) : null}

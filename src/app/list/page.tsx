@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 
 import { requirePageUser } from "@/features/auth/session";
@@ -19,6 +20,9 @@ import { AppHeader } from "../_components/app-header";
 // known, so the page is rendered whole per request instead of streaming a
 // shell first.
 export const instant = false;
+
+// The tab reads the screen's name under the root layout's template (phase 7 issue 04).
+export const metadata: Metadata = { title: "字庫" };
 
 /**
  * The List (字庫) — slice 05 filters + slice 06 row actions. Filtered-empty

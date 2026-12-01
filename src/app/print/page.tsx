@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { requirePageUser } from "@/features/auth/session";
 import { listNotKnownShengzi } from "@/features/list/queries";
 import { PrintPicker } from "@/features/sheet/picker";
@@ -9,6 +10,9 @@ import { AppHeader } from "../_components/app-header";
 // shell first. Without this Next warns, in dev, about uncached data during
 // prerendering on every request.
 export const instant = false;
+
+// The tab reads the screen's name under the root layout's template (phase 7 issue 04).
+export const metadata: Metadata = { title: "列印練習紙" };
 
 /**
  * The print picker (stage-1 slice 02; phase 4 issue 02 adds 練習種類): the

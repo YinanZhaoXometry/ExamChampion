@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { headers } from "next/headers";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -11,6 +12,9 @@ import { auth } from "@/features/auth";
 
 // 讀會話與數據的頁面宣告為可阻塞（同 /book、/bank 約定）。
 export const instant = false;
+
+// The tab reads the screen's name under the root layout's template (phase 7 issue 04).
+export const metadata: Metadata = { title: "列印練習" };
 
 /**
  * /print 列表頁（FR-29/31 / spec B6 / ticket 02+03）：選題器（入口③，
@@ -56,7 +60,7 @@ export default async function PrintPage() {
             </p>
             <Link
               href="/math/book"
-              className="mt-3 inline-block rounded-lg bg-[#4f46e5] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#4338ca]"
+              className="mt-3 inline-block rounded-xl bg-[#4f46e5] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#4338ca]"
             >
               去學習本勾選
             </Link>
@@ -80,7 +84,7 @@ export default async function PrintPage() {
                         className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold ${
                           done
                             ? "bg-[#dcfce7] text-[#166534]"
-                            : "bg-[#fef9c3] text-[#854d0e]"
+                            : "bg-[#fef3c7] text-[#92400e]"
                         }`}
                       >
                         {done ? "✓ 已完成" : "進行中"}

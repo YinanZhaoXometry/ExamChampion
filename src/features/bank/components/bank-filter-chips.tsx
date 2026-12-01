@@ -72,8 +72,8 @@ function FilterRow({
 
   const chipClass = (active: boolean) =>
     active
-      ? "inline-flex items-center rounded-full bg-[#2563eb] px-3 py-1.5 text-xs font-semibold text-white"
-      : "inline-flex items-center rounded-full border border-[#e2e8f0] bg-white px-3 py-1.5 text-xs font-medium text-[#475569] transition-colors hover:border-[#2563eb]";
+      ? "inline-flex items-center rounded-full bg-[#4f46e5] px-3 py-1.5 text-xs font-semibold text-white"
+      : "inline-flex items-center rounded-full border border-[#e2e8f0] bg-white px-3 py-1.5 text-xs font-medium text-[#475569] transition-colors hover:border-[#4f46e5]";
 
   return (
     <div className="flex flex-wrap items-center gap-2">

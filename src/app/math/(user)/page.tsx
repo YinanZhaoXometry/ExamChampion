@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { headers } from "next/headers";
 import { after } from "next/server";
@@ -28,6 +29,9 @@ import { auth } from "@/features/auth";
 
 // 會話讀取頁按本倉現行約定聲明為可阻塞（見 src/app/page.tsx 同款註記）。
 export const instant = false;
+
+// The tab reads the screen's name under the root layout's template (phase 7 issue 04).
+export const metadata: Metadata = { title: "數學" };
 
 /** 推薦卡的渲染投影：快照行（rank/reason/basis）× 題目內容（路由層組合）。 */
 type RecoCardData = {
@@ -137,7 +141,7 @@ function RecoSection({
         </p>
         <Link
           href="/math/settings"
-          className="mt-3 inline-block rounded-lg bg-[#4f46e5] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#4338ca]"
+          className="mt-3 inline-block rounded-xl bg-[#4f46e5] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#4338ca]"
         >
           前往設定
         </Link>
@@ -302,7 +306,7 @@ export default async function HomePage() {
           </div>
           <Link
             href="/math/book"
-            className="rounded-lg bg-[#4f46e5] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#4338ca]"
+            className="rounded-xl bg-[#4f46e5] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#4338ca]"
           >
             打開學習本
           </Link>

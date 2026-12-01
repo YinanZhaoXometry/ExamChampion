@@ -33,7 +33,7 @@ export function RemoveQuestionButton({ questionId }: { questionId: string }) {
       <button
         type="submit"
         disabled={pending}
-        className="rounded-full border border-[#fecaca] bg-white px-3 py-1 text-xs font-medium text-[#b91c1c] transition-colors hover:bg-[#fef2f2] disabled:cursor-not-allowed disabled:opacity-50"
+        className="rounded-full border border-[#fef2f2] bg-white px-3 py-1 text-xs font-medium text-[#b91c1c] transition-colors hover:bg-[#fef2f2] disabled:cursor-not-allowed disabled:opacity-50"
       >
         {pending ? "處理中…" : "下架"}
       </button>

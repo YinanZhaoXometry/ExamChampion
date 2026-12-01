@@ -11,7 +11,7 @@ import { auth } from "@/features/auth";
 export const instant = false;
 
 // The page title (phase 6): the root layout's default names the List.
-export const metadata: Metadata = { title: "題庫管理後台 | Exam Champion" };
+export const metadata: Metadata = { title: "題庫管理後台" };
 
 /**
  * /admin layout —— role 門禁的第二層（AD-4 / spec B9）：

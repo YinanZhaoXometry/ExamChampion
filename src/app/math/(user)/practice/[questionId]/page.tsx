@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 
@@ -11,6 +12,9 @@ import { AppHeader } from "@/app/_components/app-header";
 import { auth } from "@/features/auth";
 
 export const instant = false;
+
+// The tab reads the screen's name under the root layout's template (phase 7 issue 04).
+export const metadata: Metadata = { title: "練習" };
 
 /**
  * 練習頁（票 04 / FR-21 單題死磕 / spec B9；票 05 B2 ① 接線）：路由殼只做
