@@ -5,6 +5,9 @@
 .vscode/
 .idea/
 
+# ZCode CLI local state (session plans; not repo content)
+.zcode/
+
 # Environment: secrets are never committed. Only the template is tracked.
 .env
 .env.*
