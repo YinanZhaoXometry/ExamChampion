@@ -60,6 +60,20 @@ export const NAV_GROUPS: Readonly<
   ],
 };
 
+/**
+ * The sidebar's groups: both subjects, in order — 語文, then 數學
+ * (fix/subject-switch, owner 2026-12-03: 「需要能选择科目」). The shell shows
+ * them all on every screen, so the other subject is always one click away.
+ * Phase 9's issue 02 said "grouped nav 語文/數學" but shipped only the
+ * on-screen subject's group, which left 數學 unreachable from a 語文 screen.
+ */
+export function sidebarGroups(): ReadonlyArray<{
+  label: string;
+  items: readonly NavItem[];
+}> {
+  return [...NAV_GROUPS.chinese, ...NAV_GROUPS.math];
+}
+
 /** The admin-only group, shown under the subject groups for an admin. */
 export const ADMIN_NAV: { label: string; items: readonly NavItem[] } = {
   label: "管理",

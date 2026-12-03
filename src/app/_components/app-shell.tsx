@@ -23,9 +23,9 @@ import { cn } from "@/lib/utils";
 
 import {
   ADMIN_NAV,
-  NAV_GROUPS,
   currentNavItem,
   shellSubject,
+  sidebarGroups,
   type NavItem,
   type ShellUser,
 } from "./shell-model";
@@ -193,9 +193,10 @@ function BrandBlock() {
 
 /**
  * The app shell (phase 9 issue 02, synapse's AppLayout posture, the parts
- * this app needs): a 264px glass sidebar on lg — the brand, the subject
- * nav groups (語文, 數學 with 奧數, 管理 for an admin), the account corner
- * with the dedicated 登出 — and a mobile top bar with a drawer under lg.
+ * this app needs): a 264px glass sidebar on lg — the brand, both subjects'
+ * nav groups side by side (語文, 數學 with 奧數, so the subject switch is a
+ * click into the other group; 管理 for an admin), the account corner with
+ * the dedicated 登出 — and a mobile top bar with a drawer under lg.
  * The screen's own title and actions sit above its content; every chrome
  * surface is print-hidden, so the paper still prints the Sheet alone.
  */
@@ -219,7 +220,7 @@ export function AppShell({
   const [drawerOpen, setDrawerOpen] = useState(false);
   const subject = shellSubject(pathname);
 
-  const groups = subject === "none" ? [] : NAV_GROUPS[subject];
+  const groups = sidebarGroups();
   const current = subject === "none" ? null : currentNavItem(subject, pathname, search);
 
   const sidebarNav = (

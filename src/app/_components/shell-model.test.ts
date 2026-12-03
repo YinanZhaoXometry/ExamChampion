@@ -3,10 +3,12 @@ import { describe, expect, it } from "vitest";
 import {
   ADMIN_NAV,
   NAV_GROUPS,
+  OLYMPIAD_HREF,
   currentNavItem,
   isUnder,
   navItemsFor,
   shellSubject,
+  sidebarGroups,
 } from "./shell-model";
 
 // Seam: the path → which subject is on screen, which sidebar groups show
@@ -79,6 +81,21 @@ describe("NAV_GROUPS", () => {
       expect(typeof item.icon).toBe("string");
       expect(item.icon.length).toBeGreaterThan(0);
     }
+  });
+});
+
+// Seam: the sidebar shows both subjects on every screen (fix/subject-switch,
+// owner 2026-12-03), so a 語文 screen still offers 數學 one click away.
+describe("sidebarGroups", () => {
+  it("lists 語文 and then 數學, on any screen's sidebar", () => {
+    expect(sidebarGroups().map((g) => g.label)).toEqual(["語文", "數學"]);
+  });
+
+  it("covers both subjects' items, so no screen hides the other subject", () => {
+    const hrefs = sidebarGroups().flatMap((g) => g.items.map((i) => i.href));
+    expect(hrefs).toContain("/math"); // reachable from a 語文 screen
+    expect(hrefs).toContain("/list"); // reachable from a 數學 screen
+    expect(hrefs).toContain(OLYMPIAD_HREF);
   });
 });
 
