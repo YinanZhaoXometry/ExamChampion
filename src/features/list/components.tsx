@@ -3,8 +3,6 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
 
-import type { UserSettings } from "@/features/settings/queries";
-
 import {
   DEFAULT_GRADE,
   GRADES,
@@ -16,82 +14,6 @@ import { parseTokens } from "./entries";
 import { goToSignIn } from "@/features/auth/client";
 
 import { addShengzi, addShengziBatch, removeShengzi, updateShengzi } from "./actions";
-
-/**
- * 我的年級 (phase 8 issue 01; owner, 2026-12-03): the student's grade, one
- * select in the 字庫's header. Saved through the transitions engine's
- * updateGuidance — the same write path as /math/settings — so the 數學
- * replay is never bypassed. A primary grade also becomes the List's default
- * filter and the dialogs' opening grade; 未設定 clears it. A secondary
- * grade (S1–S6, set on the 數學 side) shows as 未設定 here and is only
- * replaced when the user picks one.
- */
-export function MyGradeSelect({
-  initial,
-  onUpdateGuidance,
-}: {
-  initial: UserSettings;
-  onUpdateGuidance: (input: {
-    settings: {
-      grade: string | null;
-      masteryThreshold: number;
-      lightsWindow: number;
-    };
-  }) => Promise<
-    { ok: true; goalId: string | null } | { ok: false; error: string }
-  >;
-}) {
-  const router = useRouter();
-  const [grade, setGrade] = useState<string>(initial.grade ?? "");
-  const [error, setError] = useState<string | null>(null);
-  const [pending, startTransition] = useTransition();
-
-  // The settings codes P1–P6 with the 生字詞 labels 小一…小六.
-  const primary = GRADES.map((g) => ({ code: g.code.toUpperCase(), label: g.label }));
-
-  function change(next: string) {
-    setGrade(next);
-    setError(null);
-    startTransition(async () => {
-      const result = await onUpdateGuidance({
-        settings: {
-          grade: next === "" ? null : next,
-          masteryThreshold: initial.masteryThreshold,
-          lightsWindow: initial.lightsWindow,
-        },
-      });
-      if (result.ok) {
-        router.refresh();
-        return;
-      }
-      setError("儲存失敗，請再試一次");
-    });
-  }
-
-  return (
-    <label className="flex items-center gap-2 rounded-xl border border-[#e2e8f0] bg-white px-3 py-2 text-xs font-bold text-[#475569]">
-      我的年級
-      <select
-        value={primary.some((g) => g.code === grade) ? grade : ""}
-        onChange={(event) => change(event.target.value)}
-        disabled={pending}
-        className="bg-transparent text-xs font-bold text-[#1e293b] focus:outline-none"
-      >
-        <option value="">未設定</option>
-        {primary.map((g) => (
-          <option key={g.code} value={g.code}>
-            {g.label}
-          </option>
-        ))}
-      </select>
-      {error && (
-        <span className="text-[10px] font-semibold text-[#b91c1c]" role="alert">
-          {error}
-        </span>
-      )}
-    </label>
-  );
-}
 
 /** What the dialogs take for one 生字詞 (serializable): what the edit dialog prefills. */
 export type ShengziFormRow = { id: string; text: string; grade: string; hint: string };

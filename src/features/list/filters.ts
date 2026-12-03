@@ -1,10 +1,11 @@
-import { GRADE_CODES, GRADES, STATES, type GradeCode } from "./constants";
+import { STATES, type GradeCode } from "./constants";
 import type { StateCode } from "./constants";
 
 /**
- * URL searchParams → validated filters (slice 05). Unknown or missing values
- * fall back to 全部 instead of erroring — a wrong link must still render the
- * whole List (EXPERIENCE.md IA).
+ * The List's filters. Slice 05 had grade and state both in the URL; phase
+ * 10 (owner, 2026-12-03: 「不需要一个按照年级筛选的东西」) took the grade
+ * out of the URL — it is 我的年級, user information set in 設定, and the
+ * List follows it. Only the 狀態 row still reads the URL.
  */
 export type ListFilters = {
   grade: "all" | GradeCode;
@@ -18,38 +19,26 @@ function firstValue(value: string | string[] | undefined): string | undefined {
 }
 
 /**
- * URL searchParams → validated filters (slice 05). Unknown or missing values
- * fall back to 全部 instead of erroring — a wrong link must still render the
- * whole List (EXPERIENCE.md IA). Phase 8 issue 01: a missing grade falls
- * back to 我的年級 first, so the List opens on the student's grade; an
- * explicit `?grade=all` still wins, so 全部 stays reachable once a default
- * exists (its pill then links `?grade=all`).
+ * URL searchParams → validated filters. The state falls back to 全部 on an
+ * unknown or missing value instead of erroring — a wrong link must still
+ * render the List (EXPERIENCE.md IA). The grade is never read from the URL:
+ * it is 我的年級 when that names a primary grade, else 全部.
  */
 export function resolveFilters(
   params: RawParams,
-  defaultGrade?: GradeCode | null,
+  myGrade?: GradeCode | null,
 ): ListFilters {
-  const rawGrade = firstValue(params.grade);
   const rawState = firstValue(params.state);
   return {
-    grade: GRADE_CODES.includes(rawGrade as GradeCode)
-      ? (rawGrade as GradeCode)
-      : rawGrade === "all"
-        ? "all"
-        : (defaultGrade ?? "all"),
+    grade: myGrade ?? "all",
     state: STATES.some((s) => s.code === rawState)
       ? (rawState as StateCode)
       : "all",
   };
 }
 
-/** The pill groups the filter row renders, in IA order. */
+/** The pill group the filter row renders (phase 10: 狀態 alone). */
 export const FILTER_GROUPS = [
-  {
-    key: "grade" as const,
-    label: "年級",
-    options: [{ code: "all", label: "全部" }, ...GRADES.map((g) => ({ code: g.code, label: g.label }))],
-  },
   {
     key: "state" as const,
     label: "狀態",
@@ -58,20 +47,13 @@ export const FILTER_GROUPS = [
 ];
 
 /**
- * The href a pill links to. `pinAll` (phase 8 issue 01): with 我的年級 set,
- * the 全部 pill writes `?grade=all` into the URL — a bare `/list` would
- * re-apply the default and 全部 could never be reached.
+ * The href a 狀態 pill links to: the chosen state, or a bare /list for 全部.
+ * A `?grade=` a stale link still carries is simply not written back — the
+ * grade is not a filter anymore.
  */
-export function filterHref(
-  filters: ListFilters,
-  key: "grade" | "state",
-  code: string,
-  opts?: { pinAll?: boolean },
-): string {
-  const next = { ...filters, [key]: code };
+export function filterHref(filters: ListFilters, code: string): string {
   const params = new URLSearchParams();
-  if (next.grade !== "all" || opts?.pinAll) params.set("grade", next.grade);
-  if (next.state !== "all") params.set("state", next.state);
+  if (code !== "all") params.set("state", code);
   const query = params.toString();
   return query.length > 0 ? `/list?${query}` : "/list";
 }
