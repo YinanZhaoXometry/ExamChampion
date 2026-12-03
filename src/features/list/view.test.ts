@@ -3,8 +3,9 @@ import { describe, expect, it } from "vitest";
 import { groupByGrade } from "./view";
 
 // Seam: the list domain's view logic (spec, Testing Decisions). Sections are
-// always the six grades in school order, even when empty; counts follow the
-// rows handed in (slice 05 passes filtered rows).
+// the six grades in school order by default — even when empty; counts follow
+// the rows handed in (the page passes filtered rows). Phase 10: handing in
+// just 我的年級 yields that grade's one section.
 const row = (id: string, text: string, grade: string, state: string) => ({
   id,
   text,
@@ -13,7 +14,7 @@ const row = (id: string, text: string, grade: string, state: string) => ({
 });
 
 describe("groupByGrade", () => {
-  it("returns all six sections in school order, including empty ones", () => {
+  it("returns all six sections in school order by default, including empty ones", () => {
     const sections = groupByGrade([row("1", "聰明", "p3", "not_known")]);
     expect(sections.map((s) => s.grade)).toEqual([
       "p1", "p2", "p3", "p4", "p5", "p6",
@@ -22,6 +23,16 @@ describe("groupByGrade", () => {
       "小一", "小二", "小三", "小四", "小五", "小六",
     ]);
     expect(sections.find((s) => s.grade === "p1")?.rows).toEqual([]);
+  });
+
+  it("returns only the handed-in grades — the List's 我的年級 case", () => {
+    const sections = groupByGrade(
+      [row("1", "聰明", "p3", "not_known"), row("2", "誠實", "p5", "known")],
+      [{ code: "p3", label: "小三" }],
+    );
+    expect(sections).toHaveLength(1);
+    expect(sections[0]).toMatchObject({ grade: "p3", label: "小三", count: 1 });
+    expect(sections[0].rows.map((r) => r.text)).toEqual(["聰明"]);
   });
 
   it("places rows in their grade section with a count to match", () => {

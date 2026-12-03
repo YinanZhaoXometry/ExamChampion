@@ -2,11 +2,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { requirePageUser } from "@/features/auth/session";
-import { DEFAULT_GRADE, gradeLabel, stateLabel } from "@/features/list/constants";
+import { DEFAULT_GRADE, GRADES, gradeLabel, stateLabel } from "@/features/list/constants";
 import {
   AddSingleDialog,
   EditDialog,
-  MyGradeSelect,
   PasteBatchDialog,
   RemoveButton,
   type ShengziFormRow,
@@ -15,7 +14,6 @@ import { FILTER_GROUPS, filterHref, filterRows, resolveFilters } from "@/feature
 import { vocabGradeFor } from "@/features/list/my-grade";
 import { listShengzi } from "@/features/list/queries";
 import { getUserSettings } from "@/features/settings";
-import { updateGuidance } from "@/features/transitions";
 import { groupByGrade } from "@/features/list/view";
 
 import { AppShell } from "../_components/app-shell";
@@ -29,14 +27,14 @@ export const instant = false;
 export const metadata: Metadata = { title: "字庫" };
 
 /**
- * The List (字庫) — slice 05 filters + slice 06 row actions; phase 8 issue
- * 01 adds 我的年級: the header select (saved through the transitions
- * engine), the grade filter defaulting to it (an explicit ?grade=all still
- * shows everything), and the entry dialogs opening on it. Filtered-empty
- * renders the sections' 暫無生字詞 states; only a truly empty ledger shows
- * the 尚未錄入生字詞 card (EXPERIENCE.md State Patterns; review: the invented
- * no-match card was removed). A signed-out visitor is sent to /login first
- * (phase 5 issue 03, FR-13).
+ * The List (字庫) — slice 05's state filter + slice 06's row actions. Phase
+ * 10 (owner, 2026-12-03: 「不需要一个按照年级筛选的东西」): the grade is no
+ * longer a filter — the List follows 我的年級, user information set in 設定,
+ * and shows that grade's 生字詞 alone (one section); without one it shows
+ * all six under a prompt to go set it. Filtered-empty renders the
+ * sections' 暫無生字詞 states; only a truly empty ledger shows the
+ * 尚未錄入生字詞 card (EXPERIENCE.md State Patterns). A signed-out visitor
+ * is sent to /login first (phase 5 issue 03, FR-13).
  */
 export default async function ListPage({
   searchParams,
@@ -52,7 +50,11 @@ export default async function ListPage({
   const myGrade = vocabGradeFor(settings.grade);
   const filters = resolveFilters(params, myGrade);
   const rows = filterRows(allRows, filters);
-  const sections = groupByGrade(rows);
+  // One section for 我的年級; without one, the six in school order.
+  const sections = groupByGrade(
+    rows,
+    myGrade ? GRADES.filter((g) => g.code === myGrade) : undefined,
+  );
   const formRow = (row: ShengziFormRow): ShengziFormRow => ({
     id: row.id,
     text: row.text,
@@ -69,17 +71,29 @@ export default async function ListPage({
 
   return (
     <AppShell
-      title="字庫"
+      title={myGrade ? `字庫 · ${gradeLabel(myGrade)}` : "字庫"}
       user={user}
       actions={
         <>
-          <MyGradeSelect initial={settings} onUpdateGuidance={updateGuidance} />
           <PasteBatchDialog defaultGrade={entryGrade} />
           <AddSingleDialog defaultGrade={entryGrade} />
         </>
       }
     >
       <div>
+        {myGrade === null && (
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#dbeafe] bg-[#eff6ff] px-4 py-3">
+            <p className="text-sm text-[#1e40af]">
+              到 設定 選擇年級後，字庫會只顯示該年級的生字詞
+            </p>
+            <Link
+              href="/math/settings"
+              className="rounded-full bg-[#4f46e5] px-3 py-1 text-xs font-bold text-white"
+            >
+              前往設定
+            </Link>
+          </div>
+        )}
         <div className="space-y-2">
           {FILTER_GROUPS.map((group) => (
             <div key={group.key} className="flex flex-wrap items-center gap-2">
@@ -89,11 +103,7 @@ export default async function ListPage({
                 return (
                   <Link
                     key={option.code}
-                    href={filterHref(filters, group.key, option.code, {
-                      // With 我的年級 set, the 全部 pill writes ?grade=all —
-                      // a bare /list would re-apply the default (issue 01).
-                      pinAll: group.key === "grade" && myGrade !== null,
-                    })}
+                    href={filterHref(filters, option.code)}
                     className={pillClass(active)}
                   >
                     {option.label}

@@ -3,51 +3,46 @@ import { describe, expect, it } from "vitest";
 import { isGradeCode } from "./constants";
 import { filterHref, filterRows, resolveFilters, type ListFilters } from "./filters";
 
-// Seam: URL searchParams → validated filters (slice 05). Invalid or missing
+// Seam: URL searchParams → validated filters (slice 05; phase 10: the grade
+// left the URL — it is 我的年級, and only 狀態 is read). Invalid or missing
 // values fall back to 全部; never an error page.
 describe("resolveFilters", () => {
-  it("defaults to 全部 for both groups when nothing is given", () => {
+  it("defaults to 全部 for the state when nothing is given", () => {
     expect(resolveFilters({})).toEqual({ grade: "all", state: "all" });
   });
 
-  it("accepts valid grade and state codes", () => {
-    expect(resolveFilters({ grade: "p3", state: "not_known" })).toEqual({
-      grade: "p3",
+  it("accepts a valid state code and falls back on an unknown one", () => {
+    expect(resolveFilters({ state: "not_known" })).toEqual({
+      grade: "all",
       state: "not_known",
     });
-  });
-
-  it("falls back to 全部 on unknown codes", () => {
-    expect(resolveFilters({ grade: "p9", state: "mastered" })).toEqual({
+    expect(resolveFilters({ state: "mastered" })).toEqual({
       grade: "all",
       state: "all",
     });
   });
 
   it("reads the first value when a param repeats, tolerates arrays", () => {
-    expect(resolveFilters({ grade: ["p2", "p5"] })).toEqual({ grade: "p2", state: "all" });
+    expect(resolveFilters({ state: ["known", "not_known"] })).toEqual({
+      grade: "all",
+      state: "known",
+    });
   });
 
-  // Phase 8 issue 01: 我的年級 is the default only when the grade param is
-  // absent or invalid — an explicit 全部 must still win.
-  it("falls back to 我的年級 when the grade param is absent", () => {
+  // Phase 10: 我的年級 is the List's grade, ?grade= means nothing anymore —
+  // a stale link must not resurrect the filter.
+  it("takes the grade from 我的年級 and ignores a ?grade= the URL still carries", () => {
     expect(resolveFilters({}, "p3")).toEqual({ grade: "p3", state: "all" });
     expect(resolveFilters({ state: "known" }, "p5")).toEqual({
       grade: "p5",
       state: "known",
     });
-  });
-
-  it("keeps an explicit 全部 over 我的年級", () => {
-    expect(resolveFilters({ grade: "all" }, "p3")).toEqual({
-      grade: "all",
+    expect(resolveFilters({ grade: "p2" }, "p3")).toEqual({
+      grade: "p3",
       state: "all",
     });
-  });
-
-  it("ignores an invalid param in favor of 我的年級, and a null default means 全部", () => {
-    expect(resolveFilters({ grade: "p9" }, "p2")).toEqual({
-      grade: "p2",
+    expect(resolveFilters({ grade: "all" }, "p3")).toEqual({
+      grade: "p3",
       state: "all",
     });
     expect(resolveFilters({}, null)).toEqual({ grade: "all", state: "all" });
@@ -57,15 +52,12 @@ describe("resolveFilters", () => {
 describe("filterHref", () => {
   const filters: ListFilters = { grade: "all", state: "all" };
 
-  it("stays a bare /list when nothing is set", () => {
-    expect(filterHref(filters, "grade", "p3")).toBe("/list?grade=p3");
-    expect(filterHref({ grade: "p3", state: "all" }, "grade", "all")).toBe("/list");
-  });
-
-  it("pins an explicit 全部 into the URL when a default exists", () => {
-    expect(
-      filterHref({ grade: "p3", state: "all" }, "grade", "all", { pinAll: true }),
-    ).toBe("/list?grade=all");
+  it("stays a bare /list for 全部, writes the state otherwise", () => {
+    expect(filterHref(filters, "all")).toBe("/list");
+    expect(filterHref({ grade: "p3", state: "all" }, "known")).toBe(
+      "/list?state=known",
+    );
+    expect(filterHref({ grade: "p3", state: "known" }, "all")).toBe("/list");
   });
 });
 
