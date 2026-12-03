@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 
-import { pinyinFor, planSession } from "./pinyin";
+import {
+  pinyinFor,
+  pinyinSyllablesFor,
+  planSession,
+  syllablesForLine,
+} from "./pinyin";
 
 // Seam: session planning (picker → server action). The picker hands the
 // picked ids; planSession intersects them with the rows that are still
@@ -54,5 +59,38 @@ describe("pinyinFor", () => {
     expect(pinyinFor("𨋢")).toBe("");
     expect(pinyinFor("A字")).toBe("zì");
     expect(pinyinFor("２字")).toBe("zì");
+  });
+});
+
+// Seam: per-character pinyin (phase 8 issue 02) — one syllable per box.
+describe("pinyinSyllablesFor", () => {
+  it("gives one syllable per character, aligned by position", () => {
+    expect(pinyinSyllablesFor("聰明")).toEqual(["cōng", "míng"]);
+    expect(pinyinSyllablesFor("友誼")).toEqual(["yǒu", "yì"]);
+    expect(pinyinSyllablesFor("圖書館")).toEqual(["tú", "shū", "guǎn"]);
+  });
+
+  it("empties the syllable of a character with no reading (RULE-4)", () => {
+    expect(pinyinSyllablesFor("A字")).toEqual(["", "zì"]);
+    expect(pinyinSyllablesFor("𨋢")).toEqual([""]);
+  });
+
+  it("returns an empty array for empty input", () => {
+    expect(pinyinSyllablesFor("")).toEqual([]);
+  });
+});
+
+// Seam: the stored line split for the boxes (phase 8 issue 02) — only a
+// one-to-one line splits; anything else is the whole line above the row.
+describe("syllablesForLine", () => {
+  it("splits a line whose syllables line up with the characters", () => {
+    expect(syllablesForLine("cōng míng", 2)).toEqual(["cōng", "míng"]);
+  });
+
+  it("refuses a count mismatch, blank padded lines and empty lines", () => {
+    expect(syllablesForLine("cōng", 2)).toBeNull();
+    expect(syllablesForLine("cōng  míng ", 2)).toEqual(["cōng", "míng"]);
+    expect(syllablesForLine("", 2)).toBeNull();
+    expect(syllablesForLine("   ", 2)).toBeNull();
   });
 });

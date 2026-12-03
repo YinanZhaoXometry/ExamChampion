@@ -1,4 +1,5 @@
 import {
+  integer,
   pgEnum,
   pgTable,
   text,
@@ -32,6 +33,11 @@ export const sheets = pgTable("sheets", {
   id: uuid("id").primaryKey().defaultRandom(),
   status: sessionStatusEnum("status").notNull().default("printed"),
   kind: sheetKindEnum("kind").notNull().default("copy"),
+  // 每字寫幾遍 (phase 8 issue 03, owner 2026-12-03): practice rows per 生字詞
+  // on a copy Sheet, fixed when the Sheet is made — the same snapshot
+  // semantics as the kind. A recall Sheet is always 1; Sheets made before
+  // this column read 2, the default.
+  repetitions: integer("repetitions").notNull().default(2),
   createdAt: timestamp("created_at", { withTimezone: true })
     .notNull()
     .defaultNow(),

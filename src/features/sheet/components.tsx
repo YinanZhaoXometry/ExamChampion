@@ -9,8 +9,16 @@ import {
 } from "@/features/list/constants";
 
 import { updateSessionItemPinyin, updateShengziHint } from "./actions";
-import { PROMPT_FLAGS, SAVE_FAILED, kindLabel, type SheetKind } from "./constants";
+import {
+  BOX_GAP_MM,
+  BOX_MM,
+  PROMPT_FLAGS,
+  SAVE_FAILED,
+  kindLabel,
+  type SheetKind,
+} from "./constants";
 import { isFullyHidden, isNotAReading, needsHint, printedHint } from "./hint";
+import { syllablesForLine } from "./pinyin";
 
 // The prompt flags' looks (ux-recall-sheet prompt-flag, prompt-flag-blocked):
 // amber for a prompt to look at, red for one that prints nothing useful.
@@ -47,33 +55,135 @@ export function PrintButton() {
 }
 
 /**
- * A 抄寫 block (ux-sheet-print Sheet block): the pinyin line, then a 田字格
- * row with the model 生字詞 in box one and three empty boxes to copy into.
+ * A 抄寫 block (ux-sheet-print Sheet block; phase 8 issue 02, the owner's
+ * layout of 2026-12-03): one row per 生字詞 — a model row with each
+ * character's pinyin above its own 田字格 and the character inside it, then
+ * 每字寫幾遍 empty rows to copy into. The pinyin stays one editable line on
+ * screen (the input never prints: a browser would print its raw value); the
+ * paper prints the per-box pinyin. When the line's syllables do not line up
+ * one-to-one with the characters (an owner's edit, an unreadable character)
+ * the whole line prints centered above the row instead — never a misaligned
+ * box.
  */
 export function CopyBlock({
   itemId,
   text,
   initialPinyin,
+  repetitions,
 }: {
   itemId: string;
   text: string;
   initialPinyin: string;
+  /** 每字寫幾遍, fixed on the Sheet when it was made (phase 8 issue 03). */
+  repetitions: number;
 }) {
+  const line = useSavedLine(initialPinyin, (value) =>
+    updateSessionItemPinyin({ itemId, pinyin: value }),
+  );
+  const chars = Array.from(text);
+  const syllables = syllablesForLine(line.value, chars.length);
+
   return (
     <div>
-      <PinyinInput itemId={itemId} initialPinyin={initialPinyin} />
-      <GridRow model={text} />
+      <div className="print-hidden">
+        <p aria-live="polite" className="text-center">
+          <input
+            aria-label="生字詞拼音"
+            value={line.value}
+            onChange={(event) => line.setValue(event.target.value)}
+            onBlur={line.persist}
+            className="w-full border-none bg-transparent text-center text-sm tracking-widest text-[#475569] focus:outline-none"
+          />
+          <SaveStatus unsaved={line.unsaved} pending={line.pending} error={line.error} />
+        </p>
+      </div>
+      <WordGrid
+        chars={chars}
+        syllables={syllables}
+        fallbackLine={syllables ? "" : line.value.trim()}
+        repetitions={repetitions}
+      />
+    </div>
+  );
+}
+
+/**
+ * The per-生字詞 grid (phase 8 issue 02): a model row — each character's
+ * pinyin above its own box, the character inside it — then `repetitions`
+ * empty rows of the same boxes. Boxes wrap on a long word rather than
+ * overflow the column.
+ */
+function WordGrid({
+  chars,
+  syllables,
+  fallbackLine,
+  repetitions,
+}: {
+  chars: string[];
+  syllables: string[] | null;
+  fallbackLine: string;
+  repetitions: number;
+}) {
+  return (
+    <div className="flex flex-col" style={{ gap: `${BOX_GAP_MM}mm` }}>
+      {fallbackLine !== "" && (
+        <p
+          className="text-center tracking-widest text-[#475569]"
+          style={{ fontSize: "3.4mm", lineHeight: "5mm" }}
+        >
+          {fallbackLine}
+        </p>
+      )}
+      <div className="flex flex-wrap" style={{ gap: `${BOX_GAP_MM}mm` }}>
+        {chars.map((char, index) => (
+          <PinyinBox key={index} pinyin={syllables?.[index] ?? ""}>
+            <Tianzige char={char} />
+          </PinyinBox>
+        ))}
+      </div>
+      {Array.from({ length: Math.max(0, repetitions) }, (_, row) => (
+        <div key={row} className="flex flex-wrap" style={{ gap: `${BOX_GAP_MM}mm` }}>
+          {chars.map((_, index) => (
+            <Tianzige key={index} />
+          ))}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/** One box with its pinyin slot above it (the pinyin of that character). */
+function PinyinBox({
+  pinyin,
+  children,
+}: {
+  pinyin: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <div className="flex flex-col items-center">
+      <span
+        className="text-center tracking-wide text-[#475569]"
+        style={{ fontSize: "3.4mm", lineHeight: "5mm", height: "5mm" }}
+      >
+        {pinyin}
+      </span>
+      {children}
     </div>
   );
 }
 
 /**
  * A 默寫 block (phase 4 issues 01 and 03 to 05; ux-recall-sheet Recall
- * block). On screen: the pinyin input and the hint input, each saved on
- * blur, and the printed-form note. On paper: the pinyin and the saved hint,
- * each in its printed form — every character a 生字詞 on the Sheet asks for
- * is □ (RULE-4) — then four empty 田字格. The inputs never print: a browser
- * prints an input's raw value, which would put those characters on paper.
+ * block; phase 8 issue 02's per-character boxes). On screen: the pinyin
+ * input and the hint input, each saved on blur, and the printed-form note.
+ * On paper: the pinyin and the saved hint, each in its printed form — every
+ * character a 生字詞 on the Sheet asks for is □ (RULE-4) — then one empty
+ * 田字格 per character, that character's pinyin above its box. The inputs
+ * never print: a browser prints an input's raw value, which would put those
+ * characters on paper. When the printed pinyin's syllables do not line up
+ * one-to-one with the characters, the whole line prints centered above the
+ * row instead (the stage-4 rendering), never a misaligned box.
  *
  * One flag and one label sit in the corners of the pinyin line, screen only,
  * so they never move the block: 未有拼音 when the pinyin line has no reading
@@ -115,6 +225,11 @@ export function RecallBlock({
   );
 
   const printedPinyin = printedHint(pinyin.value, askedTexts);
+  // The per-box pinyin (phase 8 issue 02): one syllable above each empty
+  // box when the printed line splits one-to-one; otherwise the whole line
+  // below stays the printed reading and the boxes carry no pinyin.
+  const chars = Array.from(text);
+  const syllables = syllablesForLine(printedPinyin, chars.length);
   // The paper carries the hint as saved; the note and the flags follow the typing.
   const paperHint = printedHint(hint.savedValue, askedTexts);
   const typedHint = printedHint(hint.value, askedTexts);
@@ -141,12 +256,14 @@ export function RecallBlock({
         />
         <SaveStatus {...pinyin} />
       </p>
-      <p
-        data-testid={`printed-pinyin-${itemId}`}
-        className="print-only text-center text-sm tracking-widest text-[#1e293b]"
-      >
-        {printedPinyin}
-      </p>
+      {!syllables && (
+        <p
+          data-testid={`printed-pinyin-${itemId}`}
+          className="print-only text-center text-sm tracking-widest text-[#1e293b]"
+        >
+          {printedPinyin}
+        </p>
+      )}
       {shengziId !== null && (
         <input
           aria-label="生字詞提示"
@@ -177,39 +294,41 @@ export function RecallBlock({
         </p>
       )}
       <SaveStatus {...hint} />
-      <GridRow />
+      <div className="flex flex-wrap" style={{ gap: `${BOX_GAP_MM}mm` }}>
+        {chars.map((_, index) => (
+          <PinyinBox key={index} pinyin={syllables?.[index] ?? ""}>
+            <Tianzige />
+          </PinyinBox>
+        ))}
+      </div>
     </div>
   );
 }
 
 /**
- * A 田字格 row (DESIGN.md, Sheet block): four boxes; with a model, the first
- * holds the 生字詞 to copy and the other three are empty.
- */
-function GridRow({ model }: { model?: string }) {
-  return (
-    <div className="mt-1 grid grid-cols-4 gap-1.5">
-      <Tianzige char={model} />
-      <Tianzige />
-      <Tianzige />
-      <Tianzige />
-    </div>
-  );
-}
-
-/**
- * 田字格 — the practice grid box (DESIGN.md, Sheet block): a square with a
- * solid outer border and the dashed center cross; the model 生字詞 sits in
- * the box in system Kai when one is given.
+ * 田字格 — the practice grid box (DESIGN.md, Sheet block; phase 8 issue 02):
+ * a fixed 14mm square — handwriting size, slightly generous (owner,
+ * 2026-12-03) — with a solid outer border and the dashed center cross; the
+ * model character sits in the box in system Kai. The box is sized in
+ * millimetres, so the screen preview is the physical size and the browser
+ * prints the same box (A4 parity).
  */
 export function Tianzige({ char }: { char?: string }) {
   return (
-    <div style={{ containerType: 'size' }} className="relative aspect-square w-full border-2 border-[#94a3b8]">
+    <div
+      className="relative border-solid border-[#94a3b8]"
+      style={{ width: `${BOX_MM}mm`, height: `${BOX_MM}mm`, borderWidth: "0.5mm" }}
+    >
       <div className="absolute left-1/2 top-0 bottom-0 w-px border-l border-dashed border-[#94a3b8]" />
       <div className="absolute top-1/2 left-0 right-0 h-px border-t border-dashed border-[#94a3b8]" />
       {char && (
         <div className="absolute inset-0 flex items-center justify-center">
-          <span className={"kai-char leading-none text-[#1e293b] " + (char.length > 1 ? "kai-multi" : "kai-single")}>{char}</span>
+          <span
+            className="kai-char leading-none text-[#1e293b]"
+            style={{ fontSize: "8.5mm" }}
+          >
+            {char}
+          </span>
         </div>
       )}
     </div>
@@ -266,7 +385,7 @@ function useSavedLine<R>(
 
 /**
  * The save state under an editable line: a refusal first, then the fact that
- * what was typed is not saved until the field is left. Screen only.
+ * what is typed is not saved until the field is left. Screen only.
  */
 function SaveStatus({
   unsaved,
@@ -288,30 +407,5 @@ function SaveStatus({
         </span>
       )}
     </>
-  );
-}
-
-/**
- * The pinyin line of a sheet block (stage-1 slice 04, FR-5): editable on the
- * preview, persisted to the session item on blur (the edit survives
- * re-prints). On a copy Sheet it prints as typed, through the input's value;
- * a recall Sheet hides the input and prints the line in its printed form.
- */
-export function PinyinInput({ itemId, initialPinyin }: { itemId: string; initialPinyin: string }) {
-  const line = useSavedLine(initialPinyin, (value) =>
-    updateSessionItemPinyin({ itemId, pinyin: value }),
-  );
-
-  return (
-    <p aria-live="polite" className="text-center">
-      <input
-        aria-label="生字詞拼音"
-        value={line.value}
-        onChange={(event) => line.setValue(event.target.value)}
-        onBlur={line.persist}
-        className="w-full border-none bg-transparent text-center text-sm tracking-widest text-[#475569] focus:outline-none print:text-[#1e293b]"
-      />
-      <SaveStatus unsaved={line.unsaved} pending={line.pending} error={line.error} />
-    </p>
   );
 }

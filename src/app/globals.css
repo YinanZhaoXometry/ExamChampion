@@ -12,18 +12,11 @@ body {
 }
 
 /* The model 生字詞 on the practice sheet: system Kai (DESIGN.md sheet-model).
- * No CJK webfont is bundled. */
+ * No CJK webfont is bundled. The glyph size is set per box in millimetres
+ * (phase 8 issue 02: one fixed-size 田字格 per character), so the screen
+ * preview is the physical size the browser prints. */
 .kai-char {
   font-family: "Kaiti TC", "BiauKai", "DFKai-SB", serif;
-}
-
-/* Glyph size relative to the grid box (container queries), so the model
- * character fills box one on screen and on paper alike. */
-.kai-single {
-  font-size: 55cqw;
-}
-.kai-multi {
-  font-size: 26cqw;
 }
 
 /* Print (ux-sheet-print EXPERIENCE.md): @page A4, toolbars hidden, the sheet

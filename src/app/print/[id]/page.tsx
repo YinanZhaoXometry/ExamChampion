@@ -3,16 +3,19 @@ import Link from "next/link";
 
 import { requirePageUser, type SignedInUser } from "@/features/auth/session";
 import { CopyBlock, PrintButton, RecallBlock } from "@/features/sheet/components";
-import { layoutSheet } from "@/features/sheet/layout";
+import { layoutSheet, perPageFor } from "@/features/sheet/layout";
 import { getSession, getSessionItems } from "@/features/sheet/queries";
 
 import { AppHeader } from "../../_components/app-header";
 
 /**
- * The print preview (stage-1 issues 01/03/04; phase 4 issues 01–04): the
- * session's items paginated by `layoutSheet` — one A4 page section per page,
- * ten blocks in a 2×5 grid — with a correctable pinyin input per block. A
- * copy Sheet puts the model 生字詞 in box one of each 田字格 row. A recall
+ * The print preview (stage-1 issues 01/03/04; phase 4 issues 01–04; phase 8
+ * issues 02–03): the session's items paginated by `layoutSheet` at the
+ * page count `perPageFor` derives from the kind and 每字寫幾遍 — one A4
+ * page section per page, two columns — with a correctable pinyin input per
+ * block. A copy Sheet is one row per 生字詞: each character's pinyin above
+ * its own 田字格 with the character inside, then the Sheet's 每字寫幾遍
+ * empty rows. A recall
  * Sheet is a `RecallBlock` per 生字詞: the hint, every character the Sheet
  * asks for as □ (RULE-4), and four empty boxes — never the 生字詞 itself.
  * Print CSS lives in globals.css. A signed-out visitor is sent to /login
@@ -52,7 +55,7 @@ export default async function PrintPreviewPage({
   }
 
   const items = await getSessionItems(id, user.id);
-  const pages = layoutSheet(items);
+  const pages = layoutSheet(items, perPageFor(session.kind, session.repetitions));
   const recall = session.kind === "recall";
   const askedTexts = items.map((item) => item.text);
 
@@ -79,7 +82,7 @@ export default async function PrintPreviewPage({
       <div className="print-sheet mx-auto max-w-3xl bg-white p-6">
         {pages.map((page) => (
           <section key={page.pageNumber} className="break-after-page last:break-after-auto">
-            <div className="grid grid-cols-2 grid-rows-5 gap-4">
+            <div className="grid grid-cols-2 auto-rows-fr gap-4">
               {page.blocks.map((item) => (
                 <div key={item.id} className="break-inside-avoid">
                   {recall ? (
@@ -96,6 +99,7 @@ export default async function PrintPreviewPage({
                       itemId={item.id}
                       text={item.text}
                       initialPinyin={item.pinyin}
+                      repetitions={session.repetitions}
                     />
                   )}
                 </div>

@@ -7,7 +7,7 @@ import { db } from "@/db";
 import { ownedRow, type NotFound } from "@/db/owned";
 import { UNAUTHORIZED, requireUser, type Refused } from "@/features/auth/session";
 import { sheetItems, sheets } from "./schema";
-import { isSheetKind } from "./constants";
+import { isRepetitions, isSheetKind } from "./constants";
 import { pinyinFor, planSession } from "./pinyin";
 import { markingTargets } from "./marking";
 import { shengzi } from "@/features/list/schema";
@@ -24,7 +24,7 @@ function ownedTexts(userId: string, texts: string[]) {
 export type CreateSessionResult =
   | { ok: true; id: string }
   | Refused
-  | { ok: false; reason: "invalid_kind" | "empty" };
+  | { ok: false; reason: "invalid_kind" | "invalid_repetitions" | "empty" };
 
 /*
  * Every action here is the signed-in user's own (stage-2 PRD FR-14, RULE-5):
@@ -34,14 +34,16 @@ export type CreateSessionResult =
 
 /**
  * Server action for 生成練習紙 (stage-1 slice 02; phase 4 issue 02 gives it
- * the kind): intersect the picked ids with this user's still-not-known rows,
- * snapshot them into a session of the chosen kind with pinyin-pro-filled
- * pinyin. The session is read first and a kind outside the two is refused
- * before anything is read from the database; the kind is then fixed on the
- * Sheet. No 生字詞 state is touched (RULE-3; marking is phase 3).
+ * the kind; phase 8 issue 03 the 每字寫幾遍): intersect the picked ids with
+ * this user's still-not-known rows, snapshot them into a session of the
+ * chosen kind with pinyin-pro-filled pinyin. The session is read first and a
+ * kind outside the two — or a 每字寫幾遍 outside 1–5 on a copy Sheet — is
+ * refused before anything is read from the database; both are then fixed on
+ * the Sheet (a recall Sheet writes once). No 生字詞 state is touched
+ * (RULE-3; marking is phase 3).
  */
 export async function createPrintSession(
-  input: { pickedIds: string[]; kind: string },
+  input: { pickedIds: string[]; kind: string; repetitions?: number },
 ): Promise<CreateSessionResult> {
   const user = await requireUser();
   if (!user) return UNAUTHORIZED;
@@ -49,6 +51,10 @@ export async function createPrintSession(
     return { ok: false, reason: "invalid_kind" };
   }
   const kind = input.kind;
+  const repetitions = kind === "recall" ? 1 : input.repetitions;
+  if (kind === "copy" && !isRepetitions(repetitions)) {
+    return { ok: false, reason: "invalid_repetitions" };
+  }
   const notKnown = await db
     .select({
       id: shengzi.id,
@@ -66,7 +72,7 @@ export async function createPrintSession(
   const id = await db.transaction(async (tx) => {
     const [session] = await tx
       .insert(sheets)
-      .values({ kind, userId: user.id })
+      .values({ kind, repetitions, userId: user.id })
       .returning({ id: sheets.id });
     await tx.insert(sheetItems).values(
       items.map((item) => ({

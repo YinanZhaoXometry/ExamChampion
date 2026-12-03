@@ -1,0 +1,1 @@
+ALTER TABLE "sheets" ADD COLUMN "repetitions" integer DEFAULT 2 NOT NULL;

@@ -2,16 +2,20 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { requirePageUser } from "@/features/auth/session";
-import { gradeLabel, stateLabel } from "@/features/list/constants";
+import { DEFAULT_GRADE, gradeLabel, stateLabel } from "@/features/list/constants";
 import {
   AddSingleDialog,
   EditDialog,
+  MyGradeSelect,
   PasteBatchDialog,
   RemoveButton,
   type ShengziFormRow,
 } from "@/features/list/components";
 import { FILTER_GROUPS, filterHref, filterRows, resolveFilters } from "@/features/list/filters";
+import { vocabGradeFor } from "@/features/list/my-grade";
 import { listShengzi } from "@/features/list/queries";
+import { getUserSettings } from "@/features/settings";
+import { updateGuidance } from "@/features/transitions";
 import { groupByGrade } from "@/features/list/view";
 
 import { AppHeader } from "../_components/app-header";
@@ -25,7 +29,10 @@ export const instant = false;
 export const metadata: Metadata = { title: "字庫" };
 
 /**
- * The List (字庫) — slice 05 filters + slice 06 row actions. Filtered-empty
+ * The List (字庫) — slice 05 filters + slice 06 row actions; phase 8 issue
+ * 01 adds 我的年級: the header select (saved through the transitions
+ * engine), the grade filter defaulting to it (an explicit ?grade=all still
+ * shows everything), and the entry dialogs opening on it. Filtered-empty
  * renders the sections' 暫無生字詞 states; only a truly empty ledger shows
  * the 尚未錄入生字詞 card (EXPERIENCE.md State Patterns; review: the invented
  * no-match card was removed). A signed-out visitor is sent to /login first
@@ -38,8 +45,12 @@ export default async function ListPage({
 }) {
   const user = await requirePageUser("/list");
   const params = await searchParams;
-  const filters = resolveFilters(params);
-  const allRows = await listShengzi(user.id);
+  const [allRows, settings] = await Promise.all([
+    listShengzi(user.id),
+    getUserSettings(user.id),
+  ]);
+  const myGrade = vocabGradeFor(settings.grade);
+  const filters = resolveFilters(params, myGrade);
   const rows = filterRows(allRows, filters);
   const sections = groupByGrade(rows);
   const formRow = (row: ShengziFormRow): ShengziFormRow => ({
@@ -48,6 +59,8 @@ export default async function ListPage({
     grade: row.grade,
     hint: row.hint,
   });
+  // The dialogs open on 我的年級, the old fixed default only without one.
+  const entryGrade = myGrade ?? DEFAULT_GRADE;
 
   const pillClass = (active: boolean) =>
     active
@@ -57,8 +70,9 @@ export default async function ListPage({
   return (
     <div className="min-h-screen bg-[#f6f7fb]">
       <AppHeader title="字庫" user={user}>
-        <PasteBatchDialog />
-        <AddSingleDialog />
+        <MyGradeSelect initial={settings} onUpdateGuidance={updateGuidance} />
+        <PasteBatchDialog defaultGrade={entryGrade} />
+        <AddSingleDialog defaultGrade={entryGrade} />
       </AppHeader>
       <main className="mx-auto max-w-4xl px-6 py-6">
         <div className="space-y-2">
@@ -70,7 +84,11 @@ export default async function ListPage({
                 return (
                   <Link
                     key={option.code}
-                    href={filterHref(filters, group.key, option.code)}
+                    href={filterHref(filters, group.key, option.code, {
+                      // With 我的年級 set, the 全部 pill writes ?grade=all —
+                      // a bare /list would re-apply the default (issue 01).
+                      pinAll: group.key === "grade" && myGrade !== null,
+                    })}
                     className={pillClass(active)}
                   >
                     {option.label}
@@ -88,7 +106,7 @@ export default async function ListPage({
               從學校的默書範圍開始，把生字詞錄進字庫
             </p>
             <div className="mt-4 flex justify-center">
-              <AddSingleDialog />
+              <AddSingleDialog defaultGrade={entryGrade} />
             </div>
           </div>
         ) : (

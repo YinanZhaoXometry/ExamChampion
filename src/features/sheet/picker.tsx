@@ -9,7 +9,14 @@ import { goToSignIn } from "@/features/auth/client";
 import { GRADES } from "@/features/list/constants";
 
 import { createPrintSession } from "./actions";
-import { DEFAULT_KIND, KINDS, type SheetKind } from "./constants";
+import {
+  DEFAULT_KIND,
+  DEFAULT_REPETITIONS,
+  KINDS,
+  REPETITIONS,
+  type Repetitions,
+  type SheetKind,
+} from "./constants";
 
 export type PickerRow = {
   id: string;
@@ -34,7 +41,10 @@ function KindSwitch({
       <legend className="float-left mb-3 w-full px-1 text-xs font-bold text-[#475569]">
         練習種類
       </legend>
-      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+      {/* clear-left: the floated legend would otherwise squeeze this grid
+          (a BFC narrows itself beside a float) to a one-character column —
+          a squeeze main already shipped (found verifying this phase). */}
+      <div className="clear-left grid grid-cols-1 gap-2 sm:grid-cols-2">
         {KINDS.map((kind) => {
           const selected = value === kind.code;
           return (
@@ -74,15 +84,73 @@ function KindSwitch({
 }
 
 /**
- * The print picker (stage-1 slice 02; phase 4 issue 02 adds 練習種類):
- * not-known 生字詞 as checkbox rows grouped by 年級, per-section 全選本組,
- * sticky selection bar, 生成練習紙 creating the session and opening the
- * preview (UX spines: IA, Component Patterns, Flow 1).
+ * 每字寫幾遍 (phase 8 issue 03; owner, 2026-12-03): how many empty practice
+ * rows a 抄寫 Sheet gives each 生字詞. Radio pills inside their own
+ * fieldset, shown only for a 抄寫 Sheet — a 默寫 Sheet writes once, from
+ * memory. The count is client state until 生成練習紙 fixes it on the Sheet.
  */
-export function PrintPicker({ rows }: { rows: PickerRow[] }) {
+function RepsSwitch({
+  value,
+  onChange,
+}: {
+  value: Repetitions;
+  onChange: (reps: Repetitions) => void;
+}) {
+  return (
+    <fieldset className="rounded-2xl border border-[#e2e8f0] bg-white p-4 shadow-sm">
+      <legend className="float-left mb-3 w-full px-1 text-xs font-bold text-[#475569]">
+        每字寫幾遍
+      </legend>
+      {/* clear-left: same floated-legend squeeze as 練習種類 above. */}
+      <div className="clear-left flex flex-wrap items-center gap-2">
+        {REPETITIONS.map((reps) => {
+          const selected = value === reps;
+          return (
+            <label
+              key={reps}
+              className={
+                "flex cursor-pointer items-center gap-2 rounded-full px-4 py-1.5 text-sm font-bold " +
+                (selected
+                  ? "bg-[#4f46e5] text-white"
+                  : "border border-[#e2e8f0] bg-white text-[#334155]")
+              }
+            >
+              <input
+                type="radio"
+                name="sheet-repetitions"
+                value={reps}
+                checked={selected}
+                onChange={() => onChange(reps)}
+                className="accent-[#4f46e5]"
+              />
+              {reps} 遍
+            </label>
+          );
+        })}
+      </div>
+    </fieldset>
+  );
+}
+
+/**
+ * The print picker (stage-1 slice 02; phase 4 issue 02 adds 練習種類;
+ * phase 8 issues 01 and 03): not-known 生字詞 as checkbox rows grouped by
+ * 年級 with 我的年級 pinned to the top, per-section 全選本組, 每字寫幾遍
+ * for a 抄寫 Sheet, sticky selection bar, 生成練習紙 creating the session
+ * and opening the preview (UX spines: IA, Component Patterns, Flow 1).
+ */
+export function PrintPicker({
+  rows,
+  myGrade,
+}: {
+  rows: PickerRow[];
+  /** 我的年級 (phase 8 issue 01): its section is pinned to the top. */
+  myGrade: string | null;
+}) {
   const router = useRouter();
   const [picked, setPicked] = useState<Set<string>>(new Set());
   const [kind, setKind] = useState<SheetKind>(DEFAULT_KIND);
+  const [repetitions, setRepetitions] = useState<Repetitions>(DEFAULT_REPETITIONS);
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
 
@@ -117,7 +185,11 @@ export function PrintPicker({ rows }: { rows: PickerRow[] }) {
   function generate() {
     setError(null);
     startTransition(async () => {
-      const result = await createPrintSession({ pickedIds: [...picked], kind });
+      const result = await createPrintSession({
+        pickedIds: [...picked],
+        kind,
+        repetitions: kind === "copy" ? repetitions : 1,
+      });
       if (result.ok) {
         router.push(`/print/${result.id}`);
         return;
@@ -126,16 +198,28 @@ export function PrintPicker({ rows }: { rows: PickerRow[] }) {
       setError(
         result.reason === "empty"
           ? "沒有可印的生字詞，請回字庫看看"
-          : "請重新選擇練習種類",
+          : result.reason === "invalid_repetitions"
+            ? "請重新選擇每字寫幾遍"
+            : "請重新選擇練習種類",
       );
     });
   }
 
-  const sections = GRADES.map((grade) => ({
-    grade: grade.code,
-    label: grade.label,
-    rows: rows.filter((row) => row.grade === grade.code),
-  }));
+  // 我的年級 first (phase 8 issue 01), the rest in school order.
+  const ordered = myGrade
+    ? [
+        myGrade,
+        ...GRADES.map((g) => g.code).filter((code) => code !== myGrade),
+      ]
+    : GRADES.map((g) => g.code);
+  const sections = ordered.map((code) => {
+    const grade = GRADES.find((g) => g.code === code);
+    return {
+      grade: code,
+      label: grade?.label ?? code,
+      rows: rows.filter((row) => row.grade === code),
+    };
+  });
 
   return (
     <div>
@@ -153,6 +237,9 @@ export function PrintPicker({ rows }: { rows: PickerRow[] }) {
         <>
           <div className="space-y-4">
             <KindSwitch value={kind} onChange={setKind} />
+            {kind === "copy" && (
+              <RepsSwitch value={repetitions} onChange={setRepetitions} />
+            )}
             {sections.map((section) => (
               <section
                 key={section.grade}

@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { requirePageUser } from "@/features/auth/session";
+import { vocabGradeFor } from "@/features/list/my-grade";
 import { listNotKnownShengzi } from "@/features/list/queries";
+import { getUserSettings } from "@/features/settings";
 import { PrintPicker } from "@/features/sheet/picker";
 
 import { AppHeader } from "../_components/app-header";
@@ -15,20 +17,24 @@ export const instant = false;
 export const metadata: Metadata = { title: "列印練習紙" };
 
 /**
- * The print picker (stage-1 slice 02; phase 4 issue 02 adds 練習種類): the
- * signed-in user's 未會 生字詞, grouped by 年級. Selection is client-side
- * until 生成練習紙 persists the session (UX spines IA). A signed-out
- * visitor is sent to /login first (phase 5 issue 03, FR-13).
+ * The print picker (stage-1 slice 02; phase 4 issue 02 adds 練習種類; phase 8
+ * issues 01 and 03 add 我的年級 pinning and 每字寫幾遍): the signed-in
+ * user's 未會 生字詞, grouped by 年級 with 我的年級 first. Selection is
+ * client-side until 生成練習紙 persists the session (UX spines IA). A
+ * signed-out visitor is sent to /login first (phase 5 issue 03, FR-13).
  */
 export default async function PrintPickerPage() {
   const user = await requirePageUser("/print");
-  const rows = await listNotKnownShengzi(user.id);
+  const [rows, settings] = await Promise.all([
+    listNotKnownShengzi(user.id),
+    getUserSettings(user.id),
+  ]);
 
   return (
     <div className="min-h-screen bg-[#f6f7fb]">
       <AppHeader title="列印練習紙" user={user} />
       <main className="mx-auto max-w-4xl px-6 py-6">
-        <PrintPicker rows={rows} />
+        <PrintPicker rows={rows} myGrade={vocabGradeFor(settings.grade)} />
       </main>
     </div>
   );

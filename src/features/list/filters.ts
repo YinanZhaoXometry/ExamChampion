@@ -17,13 +17,26 @@ function firstValue(value: string | string[] | undefined): string | undefined {
   return Array.isArray(value) ? value[0] : value;
 }
 
-export function resolveFilters(params: RawParams): ListFilters {
+/**
+ * URL searchParams → validated filters (slice 05). Unknown or missing values
+ * fall back to 全部 instead of erroring — a wrong link must still render the
+ * whole List (EXPERIENCE.md IA). Phase 8 issue 01: a missing grade falls
+ * back to 我的年級 first, so the List opens on the student's grade; an
+ * explicit `?grade=all` still wins, so 全部 stays reachable once a default
+ * exists (its pill then links `?grade=all`).
+ */
+export function resolveFilters(
+  params: RawParams,
+  defaultGrade?: GradeCode | null,
+): ListFilters {
   const rawGrade = firstValue(params.grade);
   const rawState = firstValue(params.state);
   return {
     grade: GRADE_CODES.includes(rawGrade as GradeCode)
       ? (rawGrade as GradeCode)
-      : "all",
+      : rawGrade === "all"
+        ? "all"
+        : (defaultGrade ?? "all"),
     state: STATES.some((s) => s.code === rawState)
       ? (rawState as StateCode)
       : "all",
@@ -44,10 +57,20 @@ export const FILTER_GROUPS = [
   },
 ];
 
-export function filterHref(filters: ListFilters, key: "grade" | "state", code: string): string {
+/**
+ * The href a pill links to. `pinAll` (phase 8 issue 01): with 我的年級 set,
+ * the 全部 pill writes `?grade=all` into the URL — a bare `/list` would
+ * re-apply the default and 全部 could never be reached.
+ */
+export function filterHref(
+  filters: ListFilters,
+  key: "grade" | "state",
+  code: string,
+  opts?: { pinAll?: boolean },
+): string {
   const next = { ...filters, [key]: code };
   const params = new URLSearchParams();
-  if (next.grade !== "all") params.set("grade", next.grade);
+  if (next.grade !== "all" || opts?.pinAll) params.set("grade", next.grade);
   if (next.state !== "all") params.set("state", next.state);
   const query = params.toString();
   return query.length > 0 ? `/list?${query}` : "/list";
