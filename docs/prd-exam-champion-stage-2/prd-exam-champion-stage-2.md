@@ -206,7 +206,11 @@ child beyond the List, as before (accepted by the owner, 2026-11-25).
 
 ## Decisions
 
-Coach defaults of 2026-11-27, each tagged where it lands above.
+Coach defaults of 2026-11-27, each tagged where it lands above. One entry
+below is the owner's, dated.
+
+- Sign-up stays open, anyone (the owner, 2026-11-29, confirming the
+  assumption behind OQ-8).
 
 - A recall Sheet prompts with pinyin plus an optional hint. It beat pinyin
   alone, which the brief had the owner accept and which cannot say which
@@ -226,9 +230,9 @@ Coach defaults of 2026-11-27, each tagged where it lands above.
 
 All are the owner's to answer.
 
-1. OQ-8. Who may sign up: anyone, or only families the owner lets in? Until
-   answered, anyone. [ASSUMPTION: sign-up is open.] Needed before the app is
-   deployed for others; blocks nothing in the build.
+1. OQ-8. Resolved 2026-11-29: sign-up stays open, anyone (the owner
+   confirmed the default of 2026-11-27). Needed before the app is deployed
+   for others; blocks nothing in the build.
 2. OQ-9. When a user forgets a password, who resets it? Until there is a mail
    service, the owner does it by hand. [ASSUMPTION: by hand, since the app
    sends no email.] Needed when a user outside the owner's family signs up;
