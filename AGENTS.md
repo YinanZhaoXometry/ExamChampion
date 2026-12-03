@@ -83,8 +83,10 @@ has no spine: their Traffic Lights are told by color alone.
 
 Application code exists since Phase 1 (2026-11-27): see Commands below for
 the stack and scripts, and docs/project-structure.md for the layout. The env
-vars are in §State truth. Repo shape: single repo, single context.
-No git remote.
+vars are in §State truth. Repo shape: single repo, single context. One
+remote: `origin` = `https://github.com/YinanZhaoXometry/exam-champion`
+(since 2026-12-04; the repo is the owner's renamed `math-champion`, whose
+old `main` is preserved as the branch `math-champion-main`).
 
 ## Repo layout
 
