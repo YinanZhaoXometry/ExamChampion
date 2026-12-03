@@ -1,14 +1,123 @@
+@import url('https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=Inter:wght@400;500;600;700&display=swap');
 @import "tailwindcss";
 
 /*
- * Exam Champion — The List (DESIGN.md): Arial body with the platform's
- * system CJK face; no webfont is loaded. One light theme only — no dark
- * mode (DESIGN.md, Brand & Style).
+ * Exam Champion — the synapse design system, ported (phase 9, owner
+ * 2026-12-03): warm cream canvas, coral/peach gradient brand, glass
+ * surfaces. One light theme only — no dark mode. Tokens are synapse's
+ * light :root set; @theme inline maps them to Tailwind 4 utilities
+ * (bg-background, text-foreground, …) so the copied shadcn components
+ * compile as-is. The practice sheet's print CSS is kept verbatim below.
  */
+
+:root {
+  --background: 25 81% 96%;
+  --foreground: 240 9% 11%;
+
+  --card: 0 0% 100%;
+  --card-foreground: 240 9% 11%;
+
+  --popover: 0 0% 100%;
+  --popover-foreground: 240 9% 11%;
+
+  --primary: 0 100% 69%;
+  --primary-foreground: 0 0% 100%;
+
+  --secondary: 33 100% 96%;
+  --secondary-foreground: 240 9% 11%;
+
+  --muted: 33 30% 93%;
+  --muted-foreground: 240 6% 34%;
+
+  --accent: 0 100% 69%;
+  --accent-foreground: 0 0% 100%;
+
+  --destructive: 0 72% 51%;
+  --destructive-foreground: 0 0% 100%;
+
+  --border: 36 39% 89%;
+  --border-soft: 34 50% 94%;
+  --input: 36 39% 89%;
+  --ring: 0 100% 69%;
+
+  --radius: 0.75rem;
+
+  --grad-a: 12 100% 68%;
+  --grad-b: 27 100% 74%;
+
+  /* Glass layers (rgba, not HSL — the shell's surfaces). */
+  --glass-1: rgba(255, 255, 255, 0.55);
+  --glass-2: rgba(255, 255, 255, 0.42);
+  --glass-3: rgba(255, 255, 255, 0.62);
+  --glass-4: rgba(255, 255, 255, 0.78);
+  --glass-5: rgba(255, 255, 255, 0.92);
+  --glass-edge: rgba(255, 255, 255, 0.65);
+  --glass-bar: rgba(255, 250, 246, 0.86);
+
+  --accent-ink: #b23a3a;
+  --danger-ink: #a83232;
+  --caption: 30 7% 40%;
+  --caption-soft: 30 7% 55%;
+
+  --scrim: rgba(26, 26, 31, 0.3);
+  --ink-soft: rgba(26, 26, 31, 0.08);
+
+  /* Elevation. */
+  --elev-low: 0 2px 8px rgba(60, 40, 30, 0.05);
+  --elev-raised: 0 8px 32px rgba(60, 40, 30, 0.08);
+  --elev-hover: 0 16px 40px rgba(60, 40, 30, 0.11);
+
+  --surface-warm: #fff4ea;
+}
+
+@theme inline {
+  --color-background: hsl(var(--background));
+  --color-foreground: hsl(var(--foreground));
+  --color-card: hsl(var(--card));
+  --color-card-foreground: hsl(var(--card-foreground));
+  --color-popover: hsl(var(--popover));
+  --color-popover-foreground: hsl(var(--popover-foreground));
+  --color-primary: hsl(var(--primary));
+  --color-primary-foreground: hsl(var(--primary-foreground));
+  --color-secondary: hsl(var(--secondary));
+  --color-secondary-foreground: hsl(var(--secondary-foreground));
+  --color-muted: hsl(var(--muted));
+  --color-muted-foreground: hsl(var(--muted-foreground));
+  --color-accent: hsl(var(--accent));
+  --color-accent-foreground: hsl(var(--accent-foreground));
+  --color-destructive: hsl(var(--destructive));
+  --color-destructive-foreground: hsl(var(--destructive-foreground));
+  --color-border: hsl(var(--border));
+  --color-border-soft: hsl(var(--border-soft));
+  --color-input: hsl(var(--input));
+  --color-ring: hsl(var(--ring));
+  --color-caption: hsl(var(--caption));
+  --color-caption-soft: hsl(var(--caption-soft));
+  --color-accent-ink: var(--accent-ink);
+  --color-danger-ink: var(--danger-ink);
+
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+
+  --font-sans: 'Inter', 'PingFang TC', 'Hiragino Sans', 'Microsoft JhengHei',
+    system-ui, sans-serif;
+  --font-display: 'Source Serif 4', 'Songti TC', 'PingFang TC', system-ui,
+    serif;
+}
+
 body {
-  background: #f6f7fb;
-  color: #475569;
-  font-family: Arial, "PingFang TC", "Microsoft JhengHei", sans-serif;
+  background-color: hsl(var(--background));
+  color: hsl(var(--foreground));
+  font-family: 'Inter', 'PingFang TC', 'Hiragino Sans', 'Microsoft JhengHei',
+    system-ui, sans-serif;
+  /* The canvas: cream base + three fixed radial blobs (synapse's Northstar). */
+  background-image:
+    radial-gradient(circle at 0% 0%, hsl(var(--grad-a) / 0.18), transparent 52%),
+    radial-gradient(circle at 100% 4%, hsl(var(--primary) / 0.13), transparent 46%),
+    radial-gradient(circle at 55% 100%, hsl(var(--grad-b) / 0.18), transparent 58%);
+  background-attachment: fixed;
 }
 
 /* The model 生字詞 on the practice sheet: system Kai (DESIGN.md sheet-model).
@@ -19,8 +128,71 @@ body {
   font-family: "Kaiti TC", "BiauKai", "DFKai-SB", serif;
 }
 
+/* ── synapse component layer (the subset this app's shell uses) ── */
+.bg-gradient-hero {
+  background-image: linear-gradient(135deg, hsl(var(--grad-a)), hsl(var(--grad-b)));
+}
+.shadow-brand {
+  box-shadow: 0 4px 16px hsl(var(--grad-a) / 0.3);
+}
+.shadow-brand-hover {
+  box-shadow: 0 8px 24px hsl(var(--grad-a) / 0.4);
+}
+.shadow-soft {
+  box-shadow: var(--elev-low);
+}
+.shadow-raised {
+  box-shadow: var(--elev-raised);
+}
+.glass-panel {
+  background: var(--glass-1);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  backdrop-filter: blur(24px) saturate(180%);
+  border-color: var(--glass-edge);
+}
+.glass-strong {
+  background: var(--glass-4);
+  -webkit-backdrop-filter: blur(16px) saturate(160%);
+  backdrop-filter: blur(16px) saturate(160%);
+}
+.glass-mobile-bar {
+  background: var(--glass-bar);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  backdrop-filter: blur(20px) saturate(180%);
+  border-color: var(--glass-edge);
+}
+.eyebrow {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: hsl(var(--caption));
+}
+.page-title {
+  font-family: 'Source Serif 4', 'Songti TC', 'PingFang TC', system-ui, serif;
+  font-size: 27px;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  line-height: 1.16;
+}
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 9999px;
+  border: 1px solid hsl(var(--border-soft));
+  background: var(--surface-warm);
+  color: hsl(var(--muted-foreground));
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
 /* Print (ux-sheet-print EXPERIENCE.md): @page A4, toolbars hidden, the sheet
- * is the only thing on paper. */
+ * is the only thing on paper. Phase 9: the shell's sidebar and top bar carry
+ * print-hidden themselves, so these rules keep covering the page furniture. */
 @page {
   size: A4 portrait;
   margin: 14mm;
@@ -29,6 +201,7 @@ body {
 @media print {
   body {
     background: #ffffff;
+    background-image: none;
   }
 
   .print-hidden {

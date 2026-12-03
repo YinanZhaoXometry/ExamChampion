@@ -7,7 +7,7 @@ import { getBookQuestions, getOrCreateDefaultBook } from "@/features/book";
 import { listSessions } from "@/features/print";
 import { PrintQuestionPicker } from "@/features/print/components";
 
-import { AppHeader } from "@/app/_components/app-header";
+import { AppShell } from "@/app/_components/app-shell";
 import { auth } from "@/features/auth";
 import { signedInUserOf } from "@/features/auth/session";
 
@@ -42,10 +42,8 @@ export default async function PrintPage() {
   }));
 
   return (
-    <div className="min-h-screen bg-[#f6f7fb]">
-      <AppHeader title="列印練習" user={signedInUserOf(session.user)} />
-
-      <main className="mx-auto max-w-4xl space-y-6 px-6 py-6">
+    <AppShell title="列印練習" user={signedInUserOf(session.user)}>
+      <div className="mx-auto max-w-4xl space-y-6 px-6 py-6">
         <p className="text-sm text-[#64748b]">
           把練習搬到紙上：列印訂正單，孩子作答後回來批改，結果照樣計入紅綠燈與掌握判定。
         </p>
@@ -116,7 +114,7 @@ export default async function PrintPage() {
             })}
           </ul>
         )}
-      </main>
-    </div>
+      </div>
+    </AppShell>
   );
 }

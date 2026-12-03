@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 
-import { AppHeader } from "@/app/_components/app-header";
+import { AppShell } from "@/app/_components/app-shell";
 import {
   PrintDetailActions,
   PrintDetailBody,
@@ -73,11 +73,14 @@ export default async function PrintSessionPage({
     >
       {/* 頁面外殼與屏幕內容不上紙（phase 7 issue 03；整個屏幕半邊 print:hidden，
           紙上才有第一頁就是訂正單）；打印視圖由 provider 渲染在這個殼之外。 */}
-      <div className="min-h-screen bg-[#f6f7fb] print:hidden">
-        <AppHeader title={detail.title} user={signedInUserOf(session.user)}>
-          <PrintDetailActions />
-        </AppHeader>
-        <PrintDetailBody />
+      <div className="print:hidden">
+        <AppShell
+          title={detail.title}
+          user={signedInUserOf(session.user)}
+          actions={<PrintDetailActions />}
+        >
+          <PrintDetailBody />
+        </AppShell>
       </div>
     </PrintDetailProvider>
   );

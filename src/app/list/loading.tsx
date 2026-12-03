@@ -1,4 +1,4 @@
-import { AppHeader } from "../_components/app-header";
+import { AppShell } from "../_components/app-shell";
 
 /*
  * Loading state for /list (EXPERIENCE.md State Patterns): one skeleton card
@@ -9,9 +9,8 @@ const GRADE_SKELETONS = ["小一", "小二", "小三", "小四", "小五", "小�
 
 export default function ListLoading() {
   return (
-    <div className="min-h-screen bg-[#f6f7fb]">
-      <AppHeader title="字庫" />
-      <main className="mx-auto max-w-4xl space-y-4 px-6 py-6" aria-busy>
+    <AppShell title="字庫">
+      <div className="mx-auto max-w-4xl space-y-4 px-6 py-6" aria-busy>
         {GRADE_SKELETONS.map((label) => (
           <section
             key={label}
@@ -29,7 +28,7 @@ export default function ListLoading() {
             </div>
           </section>
         ))}
-      </main>
-    </div>
+      </div>
+    </AppShell>
   );
 }

@@ -6,7 +6,7 @@ import { CopyBlock, PrintButton, RecallBlock } from "@/features/sheet/components
 import { layoutSheet, perPageFor } from "@/features/sheet/layout";
 import { getSession, getSessionItems } from "@/features/sheet/queries";
 
-import { AppHeader } from "../../_components/app-header";
+import { AppShell } from "../../_components/app-shell";
 
 /**
  * The print preview (stage-1 issues 01/03/04; phase 4 issues 01–04; phase 8
@@ -60,24 +60,22 @@ export default async function PrintPreviewPage({
   const askedTexts = items.map((item) => item.text);
 
   return (
-    <div className="min-h-screen bg-[#f6f7fb]">
+    <AppShell
+      title="練習紙預覽"
+      user={user}
+      actions={
+        <PrintButton />
+      }
+    >
       <div className="print-hidden">
-        <AppHeader title="練習紙預覽" user={user} />
-      </div>
-      <div className="print-hidden mx-auto flex max-w-4xl items-end justify-between gap-6 px-6 py-4">
-        <div>
-          <Link href="/list" className="text-sm text-[#64748b] hover:text-[#1e293b]">
-            返回字庫
-          </Link>
-          <p className="mt-1 text-xs text-[#94a3b8]">
-            {recall
-              ? "用瀏覽器的列印功能列印這張默寫練習紙；A4、直向。拼音和提示可直接改，離開欄位即保存。"
-              : "用瀏覽器的列印功能（⌘P）列印這張練習紙；A4、直向。拼音可直接改，離開欄位即保存。"}
-          </p>
-        </div>
-        <div className="flex shrink-0">
-          <PrintButton />
-        </div>
+        <Link href="/list" className="text-sm text-muted-foreground hover:text-foreground">
+          返回字庫
+        </Link>
+        <p className="mt-1 text-xs text-caption-soft">
+          {recall
+            ? "用瀏覽器的列印功能列印這張默寫練習紙；A4、直向。拼音和提示可直接改，離開欄位即保存。"
+            : "用瀏覽器的列印功能（⌘P）列印這張練習紙；A4、直向。拼音可直接改，離開欄位即保存。"}
+        </p>
       </div>
       <div className="print-sheet mx-auto max-w-3xl bg-white p-6">
         {pages.map((page) => (
@@ -108,21 +106,20 @@ export default async function PrintPreviewPage({
           </section>
         ))}
       </div>
-    </div>
+    </AppShell>
   );
 }
 
-/** Another user's Sheet, or none: the line stays, inside the shell (phase 7). */
+/** Another user's Sheet, or none: the line stays, inside the shell (phase 9). */
 function NotFound({ user }: { user: SignedInUser }) {
   return (
-    <div className="min-h-screen bg-[#f6f7fb]">
-      <AppHeader title="練習紙預覽" user={user} />
-      <main className="mx-auto max-w-4xl px-6 py-6">
+    <AppShell title="練習紙預覽" user={user}>
+      <div>
         <p className="text-sm text-[#64748b]">找不到這份練習紙</p>
         <Link href="/list" className="mt-2 inline-block text-sm text-[#4f46e5]">
           返回字庫
         </Link>
-      </main>
-    </div>
+      </div>
+    </AppShell>
   );
 }

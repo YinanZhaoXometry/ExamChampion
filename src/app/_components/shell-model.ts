@@ -1,9 +1,10 @@
 /**
- * The page shell's model (phase 7 issue 01; ux-app-shell EXPERIENCE.md,
- * Information Architecture): pure, so the seam runs in node. It says which
- * subject a path belongs to, which nav row a screen shows, and which item of
- * that row a screen marks. The bar's switch and the row are client components
- * that read the path and ask here; no screen passes its subject by hand.
+ * The page shell's model (phase 7 issue 01; phase 9 issue 02, the synapse
+ * sidebar): pure, so the seam runs in node. It says which subject a path
+ * belongs to, which nav items the sidebar groups show, and which item a
+ * screen marks — now search-aware, so 題庫 and 奧數 (both /math/bank) stay
+ * distinct. No screen passes its subject by hand; icons are lucide names
+ * the client shell maps to components.
  */
 
 import type { SignedInUser } from "@/features/auth/session";
@@ -16,43 +17,61 @@ export type ShellSubject = Subject | "none";
 /** Who is signed in, as the shell needs them: the corner shows the name and offers the back office to an admin. */
 export type ShellUser = Pick<SignedInUser, "name" | "email" | "role">;
 
-export type NavItem = { href: string; label: string };
-
-export type SubjectShell = {
-  /** The switch's pill. */
+export type NavItem = {
+  href: string;
   label: string;
-  /** Where the switch goes: always the subject's first screen. */
-  home: string;
-  /** What the subject nav is called for assistive technology. */
-  navLabel: string;
-  /** In working order; every item is always listed. */
-  nav: readonly NavItem[];
+  /** A lucide icon name; the client shell renders it. */
+  icon: string;
 };
 
-export const SUBJECTS: Readonly<Record<Subject, SubjectShell>> = {
-  chinese: {
-    label: "語文",
-    home: "/list",
-    navLabel: "科目導覽：語文",
-    nav: [
-      { href: "/list", label: "字庫" },
-      { href: "/print", label: "列印練習紙" },
-      { href: "/marking", label: "批改" },
-    ],
-  },
-  math: {
-    label: "數學",
-    home: "/math",
-    navLabel: "科目導覽：數學",
-    nav: [
-      { href: "/math", label: "首頁" },
-      { href: "/math/bank", label: "題庫" },
-      { href: "/math/book", label: "學習本" },
-      { href: "/math/print", label: "列印練習" },
-      { href: "/math/settings", label: "設定" },
-    ],
-  },
+/**
+ * 奧數 (phase 9, owner 2026-12-03): the bank filtered to the 奧數 topic
+ * tag. The bank screen resolves `?topic=` by tag id first, then by tag
+ * name, so the link works before the tag exists and never dead-ends.
+ */
+export const OLYMPIAD_HREF = "/math/bank?topic=%E5%A5%A7%E6%95%B8";
+
+/** The sidebar's groups: what shows, in order, per subject (phase 9 issue 02). */
+export const NAV_GROUPS: Readonly<
+  Record<Subject, ReadonlyArray<{ label: string; items: readonly NavItem[] }>>
+> = {
+  chinese: [
+    {
+      label: "語文",
+      items: [
+        { href: "/list", label: "字庫", icon: "book-open" },
+        { href: "/print", label: "列印練習紙", icon: "printer" },
+        { href: "/marking", label: "批改", icon: "check-circle" },
+      ],
+    },
+  ],
+  math: [
+    {
+      label: "數學",
+      items: [
+        { href: "/math", label: "首頁", icon: "home" },
+        { href: "/math/bank", label: "題庫", icon: "library" },
+        { href: OLYMPIAD_HREF, label: "奧數", icon: "trophy" },
+        { href: "/math/book", label: "學習本", icon: "notebook-pen" },
+        { href: "/math/print", label: "列印練習", icon: "printer" },
+        { href: "/math/settings", label: "設定", icon: "settings" },
+      ],
+    },
+  ],
 };
+
+/** The admin-only group, shown under the subject groups for an admin. */
+export const ADMIN_NAV: { label: string; items: readonly NavItem[] } = {
+  label: "管理",
+  items: [{ href: "/admin", label: "題庫管理後台", icon: "shield" }],
+};
+
+/** The subject's nav items flattened (the switch's home, tests). */
+export function navItemsFor(
+  subject: Subject,
+): readonly NavItem[] {
+  return NAV_GROUPS[subject].flatMap((group) => group.items);
+}
 
 /** A path without its trailing slashes; the root stays `/`. */
 export function stripTrailingSlash(pathname: string): string {
@@ -92,20 +111,28 @@ const PARENT: ReadonlyArray<{ under: string; marks: string }> = [
 ];
 
 /**
- * The nav item a screen marks: its own when it is one, else its parent's;
- * null on a screen outside the row.
+ * The nav item a screen marks: its own when it is one, else its parent's.
+ * Phase 9: an item with a search part (奧數) only marks on that exact
+ * search, and a plain path never marks it — /math/bank marks 題庫, not
+ * 奧數. Null on a screen outside the row.
  */
-export function currentNavHref(
+export function currentNavItem(
   subject: Subject,
   rawPathname: string,
-): string | null {
+  search: string,
+): NavItem | null {
   const pathname = stripTrailingSlash(rawPathname);
-  const nav = SUBJECTS[subject].nav;
-  if (nav.some((item) => item.href === pathname)) {
-    return pathname;
-  }
-  const marked = PARENT.find((rule) => isUnder(pathname, rule.under))?.marks;
-  return marked !== undefined && nav.some((item) => item.href === marked)
-    ? marked
+  const items = navItemsFor(subject);
+  const withSearch = items.find(
+    (item) =>
+      item.href.includes("?") &&
+      item.href === pathname + (search.startsWith("?") ? search : `?${search}`),
+  );
+  if (withSearch) return withSearch;
+  const marked =
+    items.find((item) => item.href === pathname)?.href ??
+    PARENT.find((rule) => isUnder(pathname, rule.under))?.marks;
+  return marked !== undefined && !marked.includes("?")
+    ? (items.find((item) => item.href === marked) ?? null)
     : null;
 }

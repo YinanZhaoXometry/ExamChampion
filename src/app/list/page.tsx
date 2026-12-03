@@ -18,7 +18,7 @@ import { getUserSettings } from "@/features/settings";
 import { updateGuidance } from "@/features/transitions";
 import { groupByGrade } from "@/features/list/view";
 
-import { AppHeader } from "../_components/app-header";
+import { AppShell } from "../_components/app-shell";
 
 // A blocking route (Cache Components): nothing can show before the session is
 // known, so the page is rendered whole per request instead of streaming a
@@ -68,13 +68,18 @@ export default async function ListPage({
       : "rounded-full border border-[#e2e8f0] bg-white px-3 py-1 text-xs text-[#475569] hover:bg-slate-50";
 
   return (
-    <div className="min-h-screen bg-[#f6f7fb]">
-      <AppHeader title="字庫" user={user}>
-        <MyGradeSelect initial={settings} onUpdateGuidance={updateGuidance} />
-        <PasteBatchDialog defaultGrade={entryGrade} />
-        <AddSingleDialog defaultGrade={entryGrade} />
-      </AppHeader>
-      <main className="mx-auto max-w-4xl px-6 py-6">
+    <AppShell
+      title="字庫"
+      user={user}
+      actions={
+        <>
+          <MyGradeSelect initial={settings} onUpdateGuidance={updateGuidance} />
+          <PasteBatchDialog defaultGrade={entryGrade} />
+          <AddSingleDialog defaultGrade={entryGrade} />
+        </>
+      }
+    >
+      <div>
         <div className="space-y-2">
           {FILTER_GROUPS.map((group) => (
             <div key={group.key} className="flex flex-wrap items-center gap-2">
@@ -153,7 +158,7 @@ export default async function ListPage({
           </div>
         )}
         </div>
-      </main>
-    </div>
+      </div>
+    </AppShell>
   );
 }

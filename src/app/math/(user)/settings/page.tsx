@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { getUserSettings } from "@/features/settings";
 import { SettingsForm } from "@/features/settings/components";
 import { updateGuidance } from "@/features/transitions";
-import { AppHeader } from "@/app/_components/app-header";
+import { AppShell } from "@/app/_components/app-shell";
 import { auth } from "@/features/auth";
 import { signedInUserOf } from "@/features/auth/session";
 
@@ -27,14 +27,13 @@ export default async function SettingsPage() {
   const settings = await getUserSettings(session.user.id);
 
   return (
-    <div className="min-h-screen bg-[#f6f7fb]">
-      <AppHeader title="設定" user={signedInUserOf(session.user)} />
-      <main className="mx-auto max-w-4xl px-6 py-6">
+    <AppShell title="設定" user={signedInUserOf(session.user)}>
+      <div className="mx-auto max-w-4xl px-6 py-6">
         <p className="mb-6 text-sm text-[#64748b]">
           年級、消滅閾值與紅綠燈窗口；改動後首頁推薦會自動更新。
         </p>
         <SettingsForm initial={settings} onUpdateGuidance={updateGuidance} />
-      </main>
-    </div>
+      </div>
+    </AppShell>
   );
 }

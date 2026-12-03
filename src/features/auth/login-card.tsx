@@ -12,7 +12,7 @@ import {
   type AuthMode,
 } from "./forms";
 
-const TITLE: Record<AuthMode, string> = { signin: "登入", signup: "註冊" };
+const TITLE: Record<AuthMode, string> = { signin: "歡迎回來", signup: "建立帳號" };
 const SUBMIT: Record<AuthMode, string> = { signin: "登入", signup: "註冊並登入" };
 const PENDING: Record<AuthMode, string> = { signin: "登入中…", signup: "註冊中…" };
 const SWITCH_TO: Record<AuthMode, string> = {
@@ -24,11 +24,13 @@ type Field = "email" | "password";
 type Shown = { field: Field | null; message: string };
 
 const INPUT_CLASS =
-  "w-full rounded-lg border border-[#e2e8f0] bg-white px-3 py-2 text-sm text-[#1e293b] focus:border-[#4f46e5] focus:outline-none";
+  "w-full rounded-xl border border-border bg-[var(--glass-4)] px-3.5 py-2.5 text-sm font-medium text-foreground placeholder:text-caption focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
 /**
- * The /login card (phase 5 issue 02; ux-users Auth card): one form that is
- * 登入 or 註冊. Nothing is sent until the form's own checks pass; the
+ * The /login card (phase 5 issue 02; ux-users Auth card; phase 9 issue 03,
+ * the AuthShell skin): one form that is 登入 or 註冊, under the product's
+ * name — the page says whose it is before anything is typed. Nothing is
+ * sent until the form's own checks pass; the
  * library's refusals are put into plain words; success lands on the page
  * asked for. The mode is kept in the URL without a navigation, so a refresh
  * keeps it and the typed email survives the switch.
@@ -137,22 +139,33 @@ export function LoginCard({
   const formError = shown?.field === null ? shown.message : null;
 
   return (
-    <div className="w-full max-w-sm rounded-2xl border border-[#e2e8f0] bg-white p-8 shadow-sm">
-      <h1 className="text-center text-xl font-extrabold text-[#1e293b]">{TITLE[mode]}</h1>
+    <div className="glass-panel w-full max-w-sm rounded-2xl p-7 shadow-raised">
+      <div className="mb-4 flex items-center justify-center gap-2.5">
+        <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-hero text-sm font-bold text-primary-foreground shadow-brand">
+          EC
+        </span>
+        <span className="font-display text-lg font-semibold tracking-[-0.01em] text-foreground">
+          Exam Champion
+        </span>
+      </div>
+      <p className="eyebrow text-center">香港小學 · 自助練習</p>
+      <h1 className="mt-1 text-center font-display text-[26px] font-semibold leading-[1.2] tracking-[-0.02em] text-foreground">
+        {TITLE[mode]}
+      </h1>
       {google && (
         <>
           <button
             type="button"
             onClick={() => void signInWithGoogle()}
             disabled={pending}
-            className="mt-6 w-full rounded-xl border border-[#e2e8f0] bg-white px-4 py-2.5 text-sm font-bold text-[#1e293b] hover:bg-[#f1f5f9] disabled:opacity-50"
+            className="mt-6 w-full rounded-xl border border-border bg-[var(--glass-5)] px-4 py-2.5 text-sm font-bold text-foreground transition-colors hover:bg-[var(--glass-3)] disabled:opacity-50"
           >
             使用 Google 登入
           </button>
-          <p className="my-4 flex items-center gap-3 text-xs text-[#94a3b8]">
-            <span className="h-px flex-1 bg-[#e2e8f0]" />
+          <p className="my-4 flex items-center gap-3 text-xs text-caption">
+            <span className="h-px flex-1 bg-border-soft" />
             或使用電郵密碼
-            <span className="h-px flex-1 bg-[#e2e8f0]" />
+            <span className="h-px flex-1 bg-border-soft" />
           </p>
         </>
       )}
@@ -165,7 +178,7 @@ export function LoginCard({
         }}
       >
         <label className="block">
-          <span className="mb-1 block text-xs font-bold text-[#475569]">電郵</span>
+          <span className="mb-1.5 block text-xs font-semibold text-muted-foreground">電郵</span>
           <input
             ref={emailRef}
             type="email"
@@ -180,13 +193,13 @@ export function LoginCard({
             className={INPUT_CLASS}
           />
           {fieldError("email") && (
-            <span id="login-email-error" className="mt-1 block text-xs font-semibold text-[#b91c1c]">
+            <span id="login-email-error" className="mt-1 block text-[11px] text-danger-ink">
               {fieldError("email")}
             </span>
           )}
         </label>
         <label className="block">
-          <span className="mb-1 block text-xs font-bold text-[#475569]">密碼</span>
+          <span className="mb-1.5 block text-xs font-semibold text-muted-foreground">密碼</span>
           <input
             ref={passwordRef}
             type="password"
@@ -205,31 +218,31 @@ export function LoginCard({
             className={INPUT_CLASS}
           />
           {mode === "signup" && (
-            <span id="login-password-hint" className="mt-1 block text-xs text-[#94a3b8]">
+            <span id="login-password-hint" className="mt-1 block text-xs text-caption">
               {AUTH_MESSAGES.passwordTooShort}
             </span>
           )}
           {fieldError("password") && (
-            <span id="login-password-error" className="mt-1 block text-xs font-semibold text-[#b91c1c]">
+            <span id="login-password-error" className="mt-1 block text-[11px] text-danger-ink">
               {fieldError("password")}
             </span>
           )}
         </label>
-        <p aria-live="polite" className="min-h-5 text-xs font-semibold text-[#b91c1c]">
+        <p aria-live="polite" className="min-h-5 text-xs font-semibold text-danger-ink">
           {formError}
         </p>
         <button
           type="submit"
           disabled={pending}
-          className="w-full rounded-xl bg-[#4f46e5] px-4 py-2.5 text-sm font-bold text-white hover:bg-[#4338ca] disabled:opacity-50"
+          className="w-full rounded-xl bg-gradient-hero px-4 py-2.5 text-sm font-semibold text-primary-foreground shadow-brand transition-all hover:shadow-brand-hover hover:brightness-[1.03] active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-60"
         >
           {pending ? PENDING[mode] : SUBMIT[mode]}
         </button>
-        <p className="text-center text-xs text-[#64748b]">
+        <p className="text-center text-xs text-muted-foreground">
           <button
             type="button"
             onClick={switchMode}
-            className="font-semibold text-[#4f46e5] hover:underline"
+            className="font-semibold text-accent-ink hover:underline"
           >
             {SWITCH_TO[mode]}
           </button>

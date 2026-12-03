@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 
 import { requireUser } from "@/features/auth/session";
 
-import { AppHeader } from "./_components/app-header";
+import { AppShell } from "./_components/app-shell";
 import { NotFoundCard } from "./_components/not-found-card";
 
 /**
@@ -34,13 +34,12 @@ export default async function NotFoundPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#f6f7fb]">
-      <AppHeader title="找不到這一頁" user={user} />
-      <main className="mx-auto max-w-4xl px-6 py-6">
+    <AppShell title="找不到這一頁" user={user}>
+      <div>
         <div className="mx-auto max-w-md">
           <NotFoundCard bare={false} />
         </div>
-      </main>
-    </div>
+      </div>
+    </AppShell>
   );
 }

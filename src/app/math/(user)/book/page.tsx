@@ -24,7 +24,7 @@ import {
   type CurateStudyBookAction,
 } from "@/features/transitions";
 
-import { AppHeader } from "@/app/_components/app-header";
+import { AppShell } from "@/app/_components/app-shell";
 import { auth } from "@/features/auth";
 import { signedInUserOf } from "@/features/auth/session";
 import { publicUrl } from "@/lib/storage";
@@ -132,10 +132,8 @@ export default async function BookPage({
 
   return (
     <BookPrintBatchProvider>
-    <div className="min-h-screen bg-[#f6f7fb]">
-      <AppHeader title="學習本" user={signedInUserOf(session.user)} wide />
-
-      <main className="mx-auto grid max-w-7xl grid-cols-1 gap-6 px-6 py-6 lg:grid-cols-[320px_minmax(0,1fr)_260px]">
+    <AppShell title="學習本" user={signedInUserOf(session.user)} wide>
+      <div className="mx-auto grid w-full max-w-none grid-cols-1 gap-6 lg:grid-cols-[320px_minmax(0,1fr)_260px]">
         {/* 左列：默認本標題 + 進度 + 篩選 + 題卡 */}
         <aside className="space-y-4">
           <section className="rounded-2xl border border-[#e2e8f0] bg-white p-5 shadow-sm">
@@ -367,8 +365,8 @@ export default async function BookPage({
           topicTags={topicTags}
           onCurateBook={curateStudyBook}
         />
-      </main>
-    </div>
+      </div>
+    </AppShell>
     </BookPrintBatchProvider>
   );
 }

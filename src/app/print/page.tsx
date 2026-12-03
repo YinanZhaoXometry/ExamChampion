@@ -5,7 +5,7 @@ import { listNotKnownShengzi } from "@/features/list/queries";
 import { getUserSettings } from "@/features/settings";
 import { PrintPicker } from "@/features/sheet/picker";
 
-import { AppHeader } from "../_components/app-header";
+import { AppShell } from "../_components/app-shell";
 
 // A blocking route (Cache Components): nothing can show before the session is
 // known, so the page is rendered whole per request instead of streaming a
@@ -31,11 +31,10 @@ export default async function PrintPickerPage() {
   ]);
 
   return (
-    <div className="min-h-screen bg-[#f6f7fb]">
-      <AppHeader title="列印練習紙" user={user} />
-      <main className="mx-auto max-w-4xl px-6 py-6">
+    <AppShell title="列印練習紙" user={user}>
+      <div className="mx-auto max-w-4xl px-6 py-6">
         <PrintPicker rows={rows} myGrade={vocabGradeFor(settings.grade)} />
-      </main>
-    </div>
+      </div>
+    </AppShell>
   );
 }

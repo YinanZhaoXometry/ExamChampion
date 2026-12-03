@@ -10,7 +10,7 @@ import { isInBook } from "@/features/book";
 import { AddToBookButton } from "@/features/book/components";
 import { QuickPrintButton } from "@/features/print/components";
 import { curateStudyBook } from "@/features/transitions";
-import { AppHeader } from "@/app/_components/app-header";
+import { AppShell } from "@/app/_components/app-shell";
 import { auth } from "@/features/auth";
 import { signedInUserOf } from "@/features/auth/session";
 
@@ -46,7 +46,12 @@ export default async function BankPage({
   const gradeParam = firstParam(params.grade);
   const topicParam = firstParam(params.topic);
   const activeGradeId = gradeTags.find((t) => t.id === gradeParam)?.id;
-  const activeTopicId = topicTags.find((t) => t.id === topicParam)?.id;
+  // By id first, then by name (phase 9 issue 02): the sidebar's 奧數 links
+  // /math/bank?topic=奧數. A name the bank does not know simply does not
+  // filter, same as no param — the link never dead-ends.
+  const activeTopicId =
+    topicTags.find((t) => t.id === topicParam)?.id ??
+    (topicParam ? topicTags.find((t) => t.name === topicParam)?.id : undefined);
 
   const questions = await listBankQuestions(session.user.id, {
     gradeTagId: activeGradeId,
@@ -63,10 +68,8 @@ export default async function BankPage({
   );
 
   return (
-    <div className="min-h-screen bg-[#f6f7fb]">
-      <AppHeader title="題庫" user={signedInUserOf(session.user)} />
-
-      <main className="mx-auto max-w-4xl space-y-6 px-6 py-6">
+    <AppShell title="題庫" user={signedInUserOf(session.user)}>
+      <div className="mx-auto max-w-4xl space-y-6 px-6 py-6">
         <p className="text-sm text-[#64748b]">
           瀏覽公開題庫，按年級與知識點篩選；點「＋匯入學習本」收進你的學習本。
         </p>
@@ -94,8 +97,8 @@ export default async function BankPage({
             <QuickPrintButton questionId={questionId} />
           )}
         />
-      </main>
-    </div>
+      </div>
+    </AppShell>
   );
 }
 

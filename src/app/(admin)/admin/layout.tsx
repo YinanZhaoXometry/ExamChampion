@@ -4,7 +4,7 @@ import { headers } from "next/headers";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
-import { AppHeader } from "@/app/_components/app-header";
+import { AppShell } from "@/app/_components/app-shell";
 import { auth } from "@/features/auth";
 import { signedInUserOf } from "@/features/auth/session";
 
@@ -28,9 +28,8 @@ export default async function AdminLayout({ children }: { children: ReactNode })
 
   if (session.user.role !== "admin") {
     return (
-      <div className="min-h-screen bg-[#f6f7fb]">
-        <AppHeader title="題庫管理後台" user={signedInUserOf(session.user)} />
-        <main className="mx-auto max-w-4xl px-6 py-6">
+      <AppShell title="題庫管理後台" user={signedInUserOf(session.user)}>
+        <div>
           <div className="mx-auto max-w-md rounded-2xl border border-[#e2e8f0] bg-white p-8 text-center shadow-sm">
             <h2 className="text-lg font-extrabold text-[#1e293b]">無權限</h2>
             <p className="mt-2 text-sm text-[#64748b]">
@@ -43,16 +42,15 @@ export default async function AdminLayout({ children }: { children: ReactNode })
               返回首頁
             </Link>
           </div>
-        </main>
-      </div>
+        </div>
+      </AppShell>
     );
   }
 
   return (
-    <div className="min-h-screen bg-[#f6f7fb]">
-      {/* Neither subject is current here and no row shows (phase 7 issue 03). */}
-      <AppHeader title="題庫管理後台" user={signedInUserOf(session.user)} wide />
-      <main className="mx-auto max-w-7xl px-6 py-6">{children}</main>
-    </div>
+    /* No subject is current here, so only the 管理 group shows (phase 9). */
+    <AppShell title="題庫管理後台" user={signedInUserOf(session.user)} wide>
+      {children}
+    </AppShell>
   );
 }

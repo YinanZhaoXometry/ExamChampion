@@ -56,17 +56,19 @@ exam-champion/
 │   │   │                             settings/ (grade, Mastery threshold), dev/md (a
 │   │   │                             dev page for the Markdown renderer)), (admin)/admin/ (題庫管
 │   │   │                             理後台: the layout re-checks the role and shows 無權限 otherwise)
-│   │   ├── _components/              The page shell (phase 7), not routes: shell-model (the pure
-│   │   │                             seam: which subject a path belongs to, the two nav rows, the
-│   │   │                             item a screen marks; tested), app-header (the bar — the
-│   │   │                             screen's name, its own actions, the subject switch, the user
-│   │   │                             corner — over the subject nav, on every signed-in screen),
-│   │   │                             subject-nav (client: the switch and the row), user-corner (the
-│   │   │                             name Google sent or the address, 題庫管理後台 for an admin,
-│   │   │                             登出), not-found-card. Beside layout.tsx,
+│   │   ├── _components/              The page shell, not routes: shell-model (the pure
+│   │   │                             seam: which subject a path belongs to, the grouped nav
+│   │   │                             items with their icons — 語文 / 數學 with 奧數, the 管理
+│   │   │                             group — and the search-aware item a screen marks; tested),
+│   │   │                             app-shell (phase 9, the synapse sidebar: brand block, the
+│   │   │                             groups, the avatar menu with 登出, the mobile drawer — all
+│   │   │                             print-hidden), not-found-card. Beside layout.tsx,
 │   │   │                             retired-values.test.ts reads the source for the colors and the
 │   │   │                             name the design retired
-│   │   └── globals.css               Tailwind import; Arial + system CJK body; light only
+│   │   └── globals.css + landing.css  Tailwind 4 CSS-first: the synapse token set (@theme inline)
+│   │                                 and component layer (glass, gradient, eyebrow) over the
+│   │                                 practice sheet's print CSS; landing.css is the landing
+│   │                                 page's own dark skin, namespaced lp-*
 │   ├── db/                   exists  index.ts: the single postgres.js + drizzle client and the
 │   │   │                             DbClient / DbTx / DbExecutor types; schema.ts aggregates
 │   │   │                             feature schemas; owned.ts: ownedRow, one row narrowed to
@@ -80,11 +82,13 @@ exam-champion/
 │   │                                 數學 tables)
 │   ├── env.ts                exists  The single zod-validated env entry: every key of AGENTS.md
 │                                   §State truth
-│   ├── components/           exists  The 數學 renderers, from math-champion: question-markdown.tsx
+│   ├── components/           exists  ui/ (phase 9: the shadcn subset ported from synapse —
+│   │                             button, card, dialog, select… on the radix primitives) and the
+│   │                             數學 renderers, from math-champion: question-markdown.tsx
 │   │                             (Markdown with GFM, math and KaTeX) and mermaid-diagram.tsx
-│   ├── lib/                  exists  The 數學 seams, from math-champion: ai/ (the BigModel GLM
-│   │                             provider; refuses without AI_API_KEY) and storage/ (Cloudflare
-│   │                             R2; refuses without the R2 keys)
+│   ├── lib/                  exists  utils.ts (phase 9: cn), the 數學 seams, from math-champion:
+│   │                             ai/ (the BigModel GLM provider; refuses without AI_API_KEY)
+│   │                             and storage/ (Cloudflare R2; refuses without the R2 keys)
 │   └── features/
 │       ├── list/             exists  The 字庫 domain: schema (pg enums, the text unique per
 │       │                           user, hint), queries (by user), actions (server actions,

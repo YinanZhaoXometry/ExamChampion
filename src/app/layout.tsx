@@ -17,8 +17,10 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
+    // Phase 9: the shell carries its own h-dvh posture; the body just holds
+    // the canvas (globals.css paints the cream + gradient blobs).
     <html lang="zh-Hant" className="h-full antialiased">
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body className="min-h-full">{children}</body>
     </html>
   );
 }

@@ -6,7 +6,7 @@ import { gradeLabel } from "@/features/list/constants";
 import { KindChip } from "@/features/sheet/components";
 import { listSessions } from "@/features/sheet/queries";
 
-import { AppHeader } from "../_components/app-header";
+import { AppShell } from "../_components/app-shell";
 
 // A blocking route (Cache Components): nothing can show before the session is
 // known, so the page is rendered whole per request instead of streaming a
@@ -28,9 +28,8 @@ export default async function MarkingListPage() {
   const sessions = await listSessions(user.id);
 
   return (
-    <div className="min-h-screen bg-[#f6f7fb]">
-      <AppHeader title="批改" user={user} />
-      <main className="mx-auto max-w-4xl px-6 py-6">
+    <AppShell title="批改" user={user}>
+      <div className="mx-auto max-w-4xl px-6 py-6">
         {sessions.length === 0 ? (
           <div className="rounded-2xl border border-dashed border-[#cbd5e1] bg-white/60 p-6 text-center">
             <p className="text-sm font-bold text-[#1e293b]">還沒有練習記錄</p>
@@ -77,7 +76,7 @@ export default async function MarkingListPage() {
             ))}
           </div>
         )}
-      </main>
-    </div>
+      </div>
+    </AppShell>
   );
 }

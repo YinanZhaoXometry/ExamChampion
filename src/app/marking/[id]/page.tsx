@@ -6,7 +6,7 @@ import { KindChip } from "@/features/sheet/components";
 import { MarkingView } from "@/features/sheet/marking-view";
 import { getSession, getSessionItems } from "@/features/sheet/queries";
 
-import { AppHeader } from "../../_components/app-header";
+import { AppShell } from "../../_components/app-shell";
 
 // A blocking route (Cache Components): nothing can show before the session is
 // known, so the page is rendered whole per request instead of streaming a
@@ -43,17 +43,15 @@ export default async function MarkingSessionPage({
     : null;
 
   return (
-    <div className="min-h-screen bg-[#f6f7fb]">
-      <AppHeader
-        title={
-          <>
-            批改
-            <KindChip kind={session.kind} />
-          </>
-        }
-        user={user}
-      />
-      <main className="mx-auto max-w-4xl px-6 py-6">
+    <AppShell
+      title={
+        <>
+          批改 <KindChip kind={session.kind} />
+        </>
+      }
+      user={user}
+    >
+      <div className="space-y-6">
         <MarkingView
           sessionId={session.id}
           marked={session.status === "marked"}
@@ -65,22 +63,21 @@ export default async function MarkingSessionPage({
             state: item.state ?? "not_known",
           }))}
         />
-      </main>
-    </div>
+      </div>
+    </AppShell>
   );
 }
 
 /** Another user's Sheet, or none: the line stays, inside the shell (phase 7). */
 function NotFound({ user }: { user: SignedInUser }) {
   return (
-    <div className="min-h-screen bg-[#f6f7fb]">
-      <AppHeader title="批改" user={user} />
-      <main className="mx-auto max-w-4xl px-6 py-6">
+    <AppShell title="批改" user={user}>
+      <div>
         <p className="text-sm text-[#64748b]">找不到這份練習記錄</p>
         <Link href="/marking" className="mt-2 inline-block text-sm text-[#4f46e5]">
           返回批改
         </Link>
-      </main>
-    </div>
+      </div>
+    </AppShell>
   );
 }

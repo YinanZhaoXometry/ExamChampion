@@ -1,11 +1,18 @@
 import { describe, expect, it } from "vitest";
 
-import { SUBJECTS, currentNavHref, isUnder, shellSubject } from "./shell-model";
+import {
+  ADMIN_NAV,
+  NAV_GROUPS,
+  currentNavItem,
+  isUnder,
+  navItemsFor,
+  shellSubject,
+} from "./shell-model";
 
-// Seam: the path → which subject is on screen, which nav row shows and which
-// item it marks (phase 7 issue 01; ux-app-shell EXPERIENCE.md, Information
-// Architecture). Pure: no React, no Next.
-describe("shellSubject (phase 7)", () => {
+// Seam: the path → which subject is on screen, which sidebar groups show
+// and which item the screen marks (phase 7 issue 01; phase 9 issue 02, the
+// synapse sidebar). Pure: no React, no Next.
+describe("shellSubject", () => {
   it("names 語文 for its three screens and what lies below them", () => {
     expect(shellSubject("/list")).toBe("chinese");
     expect(shellSubject("/print")).toBe("chinese");
@@ -43,64 +50,60 @@ describe("shellSubject (phase 7)", () => {
   });
 });
 
-describe("the two nav rows (phase 7)", () => {
-  it("語文: 字庫, 列印練習紙, 批改, and the switch goes to the 字庫", () => {
-    expect(SUBJECTS.chinese.label).toBe("語文");
-    expect(SUBJECTS.chinese.home).toBe("/list");
-    expect(SUBJECTS.chinese.nav.map((item) => [item.href, item.label])).toEqual([
-      ["/list", "字庫"],
-      ["/print", "列印練習紙"],
-      ["/marking", "批改"],
+// Seam: the sidebar's grouped items (phase 9 issue 02).
+describe("NAV_GROUPS", () => {
+  it("groups 語文 as its three screens and 數學 with 奧數 beside 題庫", () => {
+    expect(NAV_GROUPS.chinese.flatMap((g) => g.items.map((i) => i.label))).toEqual([
+      "字庫",
+      "列印練習紙",
+      "批改",
+    ]);
+    expect(NAV_GROUPS.math.flatMap((g) => g.items.map((i) => i.label))).toEqual([
+      "首頁",
+      "題庫",
+      "奧數",
+      "學習本",
+      "列印練習",
+      "設定",
     ]);
   });
 
-  it("數學: 首頁, 題庫, 學習本, 列印練習, 設定, and the switch goes to /math", () => {
-    expect(SUBJECTS.math.label).toBe("數學");
-    expect(SUBJECTS.math.home).toBe("/math");
-    expect(SUBJECTS.math.nav.map((item) => [item.href, item.label])).toEqual([
-      ["/math", "首頁"],
-      ["/math/bank", "題庫"],
-      ["/math/book", "學習本"],
-      ["/math/print", "列印練習"],
-      ["/math/settings", "設定"],
-    ]);
+  it("keeps 奧數 on the bank path with the topic search", () => {
+    const olympiad = NAV_GROUPS.math.flatMap((g) => g.items).find((i) => i.label === "奧數");
+    expect(olympiad?.href.startsWith("/math/bank?topic=")).toBe(true);
+    expect(decodeURIComponent(olympiad!.href)).toContain("奧數");
+  });
+
+  it("every item carries an icon name the shell maps", () => {
+    for (const item of [...navItemsFor("chinese"), ...navItemsFor("math"), ...ADMIN_NAV.items]) {
+      expect(typeof item.icon).toBe("string");
+      expect(item.icon.length).toBeGreaterThan(0);
+    }
   });
 });
 
-describe("currentNavHref (phase 7)", () => {
-  it("marks the screen itself", () => {
-    expect(currentNavHref("chinese", "/list")).toBe("/list");
-    expect(currentNavHref("chinese", "/marking")).toBe("/marking");
-    expect(currentNavHref("math", "/math")).toBe("/math");
-    expect(currentNavHref("math", "/math/settings")).toBe("/math/settings");
+describe("currentNavItem", () => {
+  it("marks the screen's own item, its parent below it, and nothing off the row", () => {
+    expect(currentNavItem("chinese", "/list", "")?.label).toBe("字庫");
+    expect(currentNavItem("chinese", "/print/6f1a2c3e-0000-4000-8000-000000000001", "")?.label).toBe("列印練習紙");
+    expect(currentNavItem("math", "/math/practice/6f1a2c3e-0000-4000-8000-000000000003", "")?.label).toBe("學習本");
+    expect(currentNavItem("math", "/math/print/6f1a2c3e-0000-4000-8000-000000000004", "")?.label).toBe("列印練習");
+    expect(currentNavItem("chinese", "/nowhere", "")).toBeNull();
   });
 
-  it("marks a child screen's parent", () => {
-    // A Sheet preview marks 列印練習紙; a marking view marks 批改.
-    expect(currentNavHref("chinese", "/print/6f1a2c3e-0000-4000-8000-000000000001")).toBe("/print");
-    expect(currentNavHref("chinese", "/marking/6f1a2c3e-0000-4000-8000-000000000002")).toBe("/marking");
-    // 練習 marks 學習本, though it sits under /math like every 數學 screen.
-    expect(currentNavHref("math", "/math/practice/6f1a2c3e-0000-4000-8000-000000000003")).toBe("/math/book");
-    // A 列印練習 detail marks 列印練習.
-    expect(currentNavHref("math", "/math/print/6f1a2c3e-0000-4000-8000-000000000004")).toBe("/math/print");
-  });
-
-  it("marks nothing on a screen outside the row", () => {
-    expect(currentNavHref("math", "/math/dev/md")).toBeNull();
-    expect(currentNavHref("chinese", "/nowhere")).toBeNull();
-  });
-
-  it("ignores a trailing slash", () => {
-    expect(currentNavHref("chinese", "/print/")).toBe("/print");
+  it("separates 題庫 and 奧數: the search makes the item, a plain path never marks 奧數", () => {
+    const olympiadSearch = "?topic=" + encodeURIComponent("奧數");
+    expect(currentNavItem("math", "/math/bank", olympiadSearch)?.label).toBe("奧數");
+    expect(currentNavItem("math", "/math/bank", "")?.label).toBe("題庫");
+    // A different topic still marks 題庫, not 奧數.
+    expect(currentNavItem("math", "/math/bank", "?topic=other")?.label).toBe("題庫");
   });
 });
 
-describe("isUnder (phase 7)", () => {
-  it("says whether a path is a prefix or continues after its slash", () => {
-    expect(isUnder("/math", "/math")).toBe(true);
-    expect(isUnder("/math/bank", "/math")).toBe(true);
-    expect(isUnder("/math/", "/math")).toBe(true);
-    expect(isUnder("/mathematics", "/math")).toBe(false);
-    expect(isUnder("/", "/math")).toBe(false);
+describe("isUnder", () => {
+  it("matches whole path segments only", () => {
+    expect(isUnder("/print", "/print")).toBe(true);
+    expect(isUnder("/print/xyz", "/print")).toBe(true);
+    expect(isUnder("/printer", "/print")).toBe(false);
   });
 });

@@ -8,7 +8,7 @@ import { PracticeClient } from "@/features/practice/components";
 import { getLightsWindow, getMasteryThreshold } from "@/features/settings";
 import { recordAttempt } from "@/features/transitions";
 
-import { AppHeader } from "@/app/_components/app-header";
+import { AppShell } from "@/app/_components/app-shell";
 import { auth } from "@/features/auth";
 import { signedInUserOf } from "@/features/auth/session";
 
@@ -46,8 +46,7 @@ export default async function PracticePage({
   const mastery = masteryRows.find((m) => m.questionId === questionId) ?? null;
 
   return (
-    <div className="min-h-screen bg-[#f6f7fb]">
-      <AppHeader title="練習" user={signedInUserOf(session.user)} />
+    <AppShell title="練習" user={signedInUserOf(session.user)} >
       <PracticeClient
         question={{
           id: question.id,
@@ -63,6 +62,6 @@ export default async function PracticePage({
         lightsWindow={window}
         onAttempt={recordAttempt}
       />
-    </div>
+    </AppShell>
   );
 }

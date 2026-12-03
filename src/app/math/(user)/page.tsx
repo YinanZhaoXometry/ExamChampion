@@ -24,7 +24,7 @@ import {
   updateGuidance,
   type CurateStudyBookAction,
 } from "@/features/transitions";
-import { AppHeader } from "@/app/_components/app-header";
+import { AppShell } from "@/app/_components/app-shell";
 import { auth } from "@/features/auth";
 import { signedInUserOf } from "@/features/auth/session";
 
@@ -280,9 +280,8 @@ export default async function HomePage() {
   const tagNames = tags.map((t) => t.name);
 
   return (
-    <div className="min-h-screen bg-[#f6f7fb]">
-      <AppHeader title="數學" user={signedInUserOf(session.user)} />
-      <main className="mx-auto max-w-4xl px-6 py-6">
+    <AppShell title="數學" user={signedInUserOf(session.user)}>
+      <div className="mx-auto max-w-4xl px-6 py-6">
         <GoalHero recent={recent} next={next} />
 
         <RecoSection
@@ -312,7 +311,7 @@ export default async function HomePage() {
             打開學習本
           </Link>
         </section>
-      </main>
-    </div>
+      </div>
+    </AppShell>
   );
 }
