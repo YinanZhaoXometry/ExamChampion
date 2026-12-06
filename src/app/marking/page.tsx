@@ -2,9 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { requirePageUser } from "@/features/auth/session";
-import { gradeLabel } from "@/features/list/constants";
-import { KindChip } from "@/features/sheet/components";
 import { listSessions } from "@/features/sheet/queries";
+import { SessionCard } from "@/features/sheet/session-card";
 
 import { AppShell } from "../_components/app-shell";
 
@@ -18,10 +17,11 @@ export const instant = false;
 export const metadata: Metadata = { title: "批改" };
 
 /**
- * The sessions list (stage-1 slice 01; phase 4 issue 02 adds the kind chip):
- * every print session with date, kind, count, and status; each card links to
- * the marking view (UX spines IA). A signed-out visitor is sent to /login
- * first (phase 5 issue 03, FR-13).
+ * The sessions list (stage-1 slice 01; phase 4 issue 02 adds the kind chip;
+ * phase 12 epic 2 issues 02–03 make each card a `SessionCard`): every Sheet
+ * with its date and time, kind, words, count and status; each card links to
+ * the marking view, to the Sheet's preview, and offers 刪除 (UX spines IA). A
+ * signed-out visitor is sent to /login first (phase 5 issue 03, FR-13).
  */
 export default async function MarkingListPage() {
   const user = await requirePageUser("/marking");
@@ -40,39 +40,18 @@ export default async function MarkingListPage() {
         ) : (
           <div className="space-y-3">
             {sessions.map((session) => (
-              <Link
+              <SessionCard
                 key={session.id}
-                href={`/marking/${session.id}`}
-                className="block rounded-2xl border border-[#e2e8f0] bg-white p-4 shadow-sm hover:border-[#4f46e5]"
-              >
-                <div className="flex items-center justify-between">
-                  <span className="flex items-center gap-2">
-                    <span className="text-sm font-bold text-[#1e293b]">
-                      {session.createdAt.toLocaleDateString("zh-HK")}
-                    </span>
-                    <KindChip kind={session.kind} />
-                  </span>
-                  <span
-                    className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${
-                      session.status === "marked"
-                        ? "bg-[#dcfce7] text-[#166534]"
-                        : "bg-[#f1f5f9] text-[#475569]"
-                    }`}
-                  >
-                    {session.status === "marked" ? "已批改" : "待批改"}
-                  </span>
-                </div>
-                <p className="mt-1 flex items-center gap-2 text-xs text-[#64748b]">
-                  <span className="rounded-full bg-[#dbeafe] px-2 py-0.5 font-bold text-[#1e40af]">
-                    {(session.grades ?? "")
-                      .split("・")
-                      .filter(Boolean)
-                      .map((code) => gradeLabel(code))
-                      .join("・")}
-                  </span>
-                  共 {session.count} 個生字詞
-                </p>
-              </Link>
+                session={{
+                  id: session.id,
+                  kind: session.kind,
+                  status: session.status,
+                  createdAtLabel: `${session.createdAt.toLocaleDateString("zh-HK")} ${session.createdAt.toLocaleTimeString("zh-HK", { hour: "2-digit", minute: "2-digit", hour12: false })}`,
+                  count: session.count,
+                  grades: session.grades ?? "",
+                  texts: session.texts ?? "",
+                }}
+              />
             ))}
           </div>
         )}

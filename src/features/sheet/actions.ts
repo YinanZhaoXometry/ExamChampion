@@ -212,6 +212,32 @@ export async function updateSheetPickCount(input: {
   return { ok: true };
 }
 
+export type DeleteSheetResult = { ok: true } | Refused | NotFound;
+
+/**
+ * Server action for 刪除 on a card of /marking (phase 12 epic 2 issue 02; the
+ * owner, 2026-12-06: 「批改列表需要支持删除」): removes the Sheet, its items
+ * with it (they cascade) and its marking record. The 生字詞 are not touched —
+ * a marked Sheet leaves the states its marking gave, and RULE-3 is not run
+ * backwards — so the child's 已會 and 未會 are the same after a delete. Only
+ * the signed-in user's own Sheet is found (RULE-5); another user's id answers
+ * not_found and nothing is removed.
+ */
+export async function deleteSheet(input: { sessionId: string }): Promise<DeleteSheetResult> {
+  const user = await requireUser();
+  if (!user) return UNAUTHORIZED;
+  const deleted = await db
+    .delete(sheets)
+    .where(ownedRow(sheets, input.sessionId, user.id))
+    .returning({ id: sheets.id });
+  if (deleted.length === 0) {
+    return { ok: false, reason: "not_found" };
+  }
+  revalidatePath("/marking");
+  revalidatePath("/print");
+  return { ok: true };
+}
+
 export type CompleteMarkingResult =
   | {
       ok: true;
