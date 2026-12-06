@@ -118,7 +118,8 @@ end: the Neon connection waits on a proxy rule only the owner can reactivate
 (CONTRIBUTING §6), and the new code must not deploy before its migration.
 
 Phase 12 (the owner's list of 2026-12-06, built and merged to `main` on
-2026-12-07) is that list on the Sheet and on 批改, ordered as written:
+2026-12-07, `69afe5a`) is that list on the Sheet and on 批改, ordered as
+written:
 「列印练习纸的页面：默写功能 需要支持一键选择多个生
 字，比如15个，这个数量可以设置并且记忆在用户的个人设置中。另外选中的字，预览
 练习纸的时候每个字之间间隔太大，点击打印以后也是…另外这个打印预览内容和纸
@@ -129,9 +130,11 @@ Phase 12 (the owner's list of 2026-12-06, built and merged to `main` on
 選字**: one button on the picker ticks a saved count of 未會 生字詞 — the count
 is the user's own, `user_settings.sheet_pick_count` (migration 0011), changed
 on 設定 beside 年級. **The 默寫 Sheet packs**: `layoutRecall` runs the words
-side by side and wraps them, rows to a page by height; stage 1's grid of two
-columns × five rows, which phase 8's smaller block left spread over the page,
-is gone. 抄寫's layout is the owner's pick of 2026-12-03 and is untouched.
+side by side and wraps them, rows to a page by height; the two-column grid
+that stage 1 drew for the 抄寫 Sheet, which phase 4's 默寫 inherited and
+phase 8's smaller block left spread over the page, is gone from 默寫. The
+抄寫 Sheet keeps that grid and phase 8's block (the owner's pick of
+2026-12-03); it gains the margin only.
 **The page draws its own margin**: the preview page prints with an `@page`
 of its own that says `margin: 0` and pads each page 14mm itself — a print
 dialog set to no margins overrides whatever `@page` asks for, which is how

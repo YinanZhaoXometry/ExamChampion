@@ -170,12 +170,13 @@ git worktree remove ../exam-champion-phase-<N> && git branch -d phase/<N>-<slug>
 
 ## 4. Current state (2026-12-07)
 
-- **Phase 12 built and merged (2026-12-07; ordered 2026-12-06).** The owner's
+- **Phase 12 built and merged (2026-12-07, `69afe5a`; ordered 2026-12-06).** The owner's
   list on the 列印練習紙 page and on 批改, as written. 一鍵選字: one button on
   the picker ticks a saved count of 未會 生字詞 (`user_settings.sheet_pick_count`,
   migration 0011, changed on 設定). A 默寫 Sheet packs its words side by side
-  and wraps them — stage 1's two columns × five rows, which phase 8's smaller
-  block left spread over the page, are gone — and each page of the 語文 Sheet
+  and wraps them — the two-column grid that stage 1 drew for 抄寫, which
+  默寫 inherited and phase 8's smaller block left spread over the page, is
+  gone from 默寫; the 抄寫 Sheet keeps it — and each page of the 語文 Sheet
   draws its own 14mm margin: the preview page prints with an `@page` of its
   own that says `margin: 0`, because a print dialog set to no margins
   overrides whatever `@page` asks for (§6). 批改: the words are tiles several
