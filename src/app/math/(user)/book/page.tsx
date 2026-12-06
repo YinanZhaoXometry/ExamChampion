@@ -18,6 +18,7 @@ import {
 } from "@/features/book";
 import { LightsRow, RemoveFromBookButton } from "@/features/book/components";
 import { ManualEntryDialog } from "@/features/book/manual-entry-dialog";
+import { QuickPrintButton } from "@/features/print/components";
 import { getLightsWindow, getMasteryThreshold } from "@/features/settings";
 import {
   curateStudyBook,
@@ -342,13 +343,22 @@ export default async function BookPage({
                 </div>
               </div>
 
-              {/* ⚡單題死磕 → practice 路由（FR-21；掌握狀態機仍在 practice） */}
-              <Link
-                href={`/math/practice/${detail.id}`}
-                className="mt-6 block rounded-xl bg-[#4f46e5] py-3 text-center text-sm font-bold text-white transition hover:bg-[#4338ca]"
-              >
-                ⚡ 單題死磕
-              </Link>
+              {/* 紙上為主（phase 11 epic 1 issue 02；owner 2026-12-05）：「列印這一題」是
+                  主動作；⚡ 單題死磕 → practice 路由（FR-21；掌握狀態機仍在 practice）
+                  降為屏幕練習的次要連結。 */}
+              <div className="mt-6 space-y-3">
+                <QuickPrintButton
+                  questionId={detail.id}
+                  label="🖨️ 列印這一題"
+                  primary
+                />
+                <Link
+                  href={`/math/practice/${detail.id}`}
+                  className="block rounded-xl border border-[#e2e8f0] bg-white py-3 text-center text-sm font-semibold text-[#4f46e5] transition hover:border-[#4f46e5]"
+                >
+                  想在屏幕上練？⚡ 單題死磕（AI 變式題）
+                </Link>
+              </div>
             </article>
           )}
         </section>
