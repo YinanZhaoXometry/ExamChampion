@@ -1,4 +1,5 @@
 import {
+  integer,
   pgEnum,
   pgTable,
   text,
@@ -31,9 +32,10 @@ export const stateEnum = pgEnum(
  * the 年級 (grilling decision 2026-11-27), and unique by its text within one
  * user's List (stage-2 PRD FR-14, RULE-5): two users may each have 聰明.
  * States follow RULE-3: creation defaults to not_known; only marking changes
- * state after creation. Uniqueness note: the index covers the raw columns
- * because every write path trims first (spec Implementation Decisions;
- * direct SQL is out of the contract).
+ * state after creation — and, since phase 11, so does the owner setting a
+ * 已會 word back by hand (標回未會). Uniqueness note: the index covers the raw
+ * columns because every write path trims first (spec Implementation
+ * Decisions; direct SQL is out of the contract).
  *
  * user_id is nullable only until the owner's one-time claim has given the
  * stage-1 rows a user (phase 5 issue 05); the application treats a row
@@ -51,6 +53,17 @@ export const shengzi = pgTable(
     // the child which 生字詞 a pinyin means on a recall Sheet. Kept on the
     // 生字詞, never snapshotted on a Sheet; empty means none.
     hint: text("hint").notNull().default(""),
+    // The review behind 已會 (phase 11; review.ts). knownAt: when it last
+    // became 已會. reviewLevel: how many reviews it has passed since.
+    // nextReviewAt: when the next one is due; null, nothing scheduled. The
+    // state stays the RULE-3 pair — 待複習 and 穩固 are derived for display.
+    knownAt: timestamp("known_at", { withTimezone: true }),
+    reviewLevel: integer("review_level").notNull().default(0),
+    nextReviewAt: timestamp("next_review_at", { withTimezone: true }),
+    // The owner's corrected reading (phase 11): the pinyin typed over a
+    // Sheet's prompt, kept on the 生字詞 the way the hint is, so the next
+    // Sheet carries it; empty means derive it (sheet/pinyin.ts).
+    pinyin: text("pinyin").notNull().default(""),
     createdAt: timestamp("created_at", { withTimezone: true })
       .notNull()
       .defaultNow(),

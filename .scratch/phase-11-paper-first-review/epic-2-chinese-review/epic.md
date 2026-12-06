@@ -6,7 +6,7 @@ The owner's answer on pinyin 2026-12-05 and the coach's review default
 (spec.md). Four issues, in order: the data and the pure seam, the 字庫, the
 picker, the marking.
 
-- [ ] 03: four columns on 生字詞, migration 0010, the review seam
+- [x] 03: four columns on 生字詞, migration 0010, the review seam
 - [ ] 04: the 字庫 shows 待複習 and 穩固, and offers 標回未會
 - [ ] 05: a 默寫 Sheet takes the words due for review; a pinyin correction is kept
 - [ ] 06: marking moves each word along the review; 再印一張 after it
