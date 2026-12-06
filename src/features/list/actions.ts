@@ -142,7 +142,8 @@ export async function addShengziBatch(
  * Server action for the row's 編輯 action (stage-1 slice 06; phase 4 issue 03
  * adds the hint): validateEditEntry excludes the row's own text from the
  * duplicate check; a grade change is how a 生字詞 moves between years — never
- * a re-entry. A blank 提示 clears the hint. Another user's id is not found.
+ * a re-entry. A blank 提示 clears the hint; a changed text clears a reading
+ * the owner corrected (phase 11). Another user's id is not found.
  */
 export async function updateShengzi(input: {
   id: string;
@@ -169,6 +170,11 @@ export async function updateShengzi(input: {
   if (!result.ok) {
     return result;
   }
+  // A reading the owner corrected (phase 11) belongs to the text it was read
+  // for: a re-worded 生字詞 goes back to the derived reading.
+  const reworded = rows.some(
+    (row) => row.id === input.id && row.text !== result.text,
+  );
 
   const updated = await db
     .update(shengzi)
@@ -176,6 +182,7 @@ export async function updateShengzi(input: {
       text: result.text,
       grade,
       hint: hint.hint,
+      ...(reworded ? { pinyin: "" } : {}),
       updatedAt: new Date(),
     })
     .where(ownedRow(shengzi, input.id, user.id))

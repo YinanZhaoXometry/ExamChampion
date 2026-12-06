@@ -462,6 +462,42 @@ rule.>
   request data, the sign-in page and the root `not-found.tsx` included,
   declares `export const instant = false`. Run `pnpm build` before a merge
   that adds or moves a route: the dev server does not catch this.
+- **A migration comes out as `0010_lucky_river_moon.sql`** (2026-12-06):
+  drizzle-kit invents a tag when it is given none, and writes it into
+  `_journal.json` and the snapshot's name — renaming the `.sql` afterwards
+  leaves the journal pointing at a file that is gone. Name it at the source:
+  `pnpm db:generate --name review_stage` gives `0010_review_stage.sql`. A
+  hand-added statement (a backfill) goes after the generated ones and ends
+  with `--> statement-breakpoint`; drizzle-kit will not overwrite it.
+- **A script's click lands on the first button that reads the same, one row
+  too early** (2026-12-06): phase 11's walk meant to set 圖書館 back to 未會
+  and flipped 一鳴驚人, the first 已會 row — the rest of that run then
+  "verified" a path that had no due word in it. Find the row first (the `li`
+  whose first span is the word), then its button; and read the database after
+  each step to see which row moved.
+- **`grep -rn "x" src --include=*.ts` answers `no matches found:
+  --include=*.ts` and runs nothing** (2026-12-06): zsh expands an unquoted
+  `*` in any word of the command, and with no matching file it aborts the
+  whole command. Quote the flag — `--include='*.ts'` — as any word carrying
+  `*`, `?` or `{}`.
+- **`res.getSetCookie is not a function` in a Node script** (2026-12-06): the
+  method sits on the headers — `res.headers.getSetCookie()` — and it is the
+  one way to read several `set-cookie` lines from a sign-in response.
+- **The 訂正單 needs no click to be printed from a script** (2026-12-06): on
+  `/math/print/[sessionId]` the print view `#print-sheet` is always in the
+  DOM — hidden on screen, shown by `@media print` — so the DevTools protocol's
+  `Page.printToPDF` (with `preferCSSPageSize`) on that page gives the same
+  paper 「📚 合訂列印」 would, one A4 page per question; `pdfinfo` counts the
+  pages and `pdftotext -layout` reads them.
+- **A server action can be called straight from a script** (2026-12-06): its
+  id is in `.next/dev/server/server-reference-manifest.json` (the entry whose
+  `exportedName` is the function's, under `filename`). `POST` the page's URL
+  with `Next-Action: <id>`, `Accept: text/x-component`,
+  `Content-Type: text/plain;charset=UTF-8`, an `origin` header and the
+  session cookie, and the body a JSON array of the arguments; the RSC reply
+  carries the action's return value. This is the way to reach what the
+  screen offers no button for — phase 11 used it to fire 完成批改 twice at
+  one Sheet at once and read one `ok` and one `already_marked`.
 
 ## 7. AI agent collaboration rules
 

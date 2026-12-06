@@ -122,15 +122,25 @@ export async function updateSessionItemPinyin(input: {
           inArray(sheetItems.sessionId, ownSheets),
         ),
       )
-      .returning({ id: sheetItems.id, shengziId: sheetItems.shengziId });
+      .returning({
+        id: sheetItems.id,
+        text: sheetItems.text,
+        shengziId: sheetItems.shengziId,
+      });
     if (!item) return false;
     // An item without a 生字詞 (made before the link, or its 生字詞 is gone)
-    // keeps its reading on the Sheet alone.
+    // keeps its reading on the Sheet alone; so does one whose 生字詞 was
+    // re-worded since — a reading belongs to the text it was read for.
     if (item.shengziId) {
       await tx
         .update(shengzi)
         .set({ pinyin, updatedAt: new Date() })
-        .where(ownedRow(shengzi, item.shengziId, user.id));
+        .where(
+          and(
+            ownedRow(shengzi, item.shengziId, user.id),
+            eq(shengzi.text, item.text),
+          ),
+        );
     }
     return true;
   });
@@ -197,9 +207,10 @@ type ReviewWrite = {
  * review): markingTargets routes the RULE-3 partition — a tapped item's 生字詞
  * to 未會, every other item's to 已會 — and nextReviewState says what each
  * word's schedule becomes: a tapped word's is cleared; a word newly 已會 gets
- * its first review in three days; a word that was 已會 already (it came on a
- * 默寫 Sheet for review) passes one. Words with the same outcome share one
- * statement. The session is marked with a timestamp. A Sheet already marked
+ * its first review in three days; a word that was 已會 already passes one
+ * review only on a 默寫 Sheet and only if it was due — otherwise it is left
+ * as it is. Words with the same outcome share one statement. The session is
+ * marked with a timestamp, under a lock on its row. A Sheet already marked
  * is refused — a second run would move a reviewed word along again. Another
  * user's session is not found and nothing flips.
  */
@@ -209,31 +220,34 @@ export async function completeMarking(input: {
 }): Promise<CompleteMarkingResult> {
   const user = await requireUser();
   if (!user) return UNAUTHORIZED;
-  const [session] = await db
-    .select({ id: sheets.id, status: sheets.status })
-    .from(sheets)
-    .where(ownedRow(sheets, input.sessionId, user.id));
-  if (!session) {
-    return { ok: false, reason: "not_found" };
-  }
-  if (session.status === "marked") {
-    return { ok: false, reason: "already_marked" };
-  }
-  const items = await db
-    .select({
-      id: sheetItems.id,
-      text: sheetItems.text,
-      shengziId: sheetItems.shengziId,
-    })
-    .from(sheetItems)
-    .where(eq(sheetItems.sessionId, input.sessionId));
-  // Items carry their 生字詞's id, so the flip reaches a row whose text was
-  // edited after printing; items without an id (made before the fix, or
-  // whose 生字詞 is gone) fall back to the snapshot text within the user's
-  // rows (fix/marking-after-text-edit).
-  const targets = markingTargets(items, input.tappedIds);
   const now = new Date();
-  await db.transaction(async (tx) => {
+  const outcome = await db.transaction(async (tx) => {
+    // The Sheet's row is locked for the transaction: two runs on one Sheet
+    // queue up here and the second finds it marked.
+    const [session] = await tx
+      .select({ id: sheets.id, status: sheets.status, kind: sheets.kind })
+      .from(sheets)
+      .where(ownedRow(sheets, input.sessionId, user.id))
+      .for("update");
+    if (!session) {
+      return { ok: false as const, reason: "not_found" as const };
+    }
+    if (session.status === "marked") {
+      return { ok: false as const, reason: "already_marked" as const };
+    }
+    const items = await tx
+      .select({
+        id: sheetItems.id,
+        text: sheetItems.text,
+        shengziId: sheetItems.shengziId,
+      })
+      .from(sheetItems)
+      .where(eq(sheetItems.sessionId, input.sessionId));
+    // Items carry their 生字詞's id, so the flip reaches a row whose text was
+    // edited after printing; items without an id (made before the fix, or
+    // whose 生字詞 is gone) fall back to the snapshot text within the user's
+    // rows (fix/marking-after-text-edit).
+    const targets = markingTargets(items, input.tappedIds);
     // Every word the Sheet names, read inside the transaction with the
     // review as it stands: by id where the link exists, by the snapshot text
     // within the user's rows where it does not.
@@ -277,7 +291,10 @@ export async function completeMarking(input: {
     const plan = (word: (typeof words)[number], tapped: boolean) => {
       if (planned.has(word.id)) return;
       planned.add(word.id);
-      const next = nextReviewState(word, tapped, now);
+      const next = nextReviewState(word, tapped, now, session.kind);
+      // A 已會 word that passes nothing here (a copy Sheet, or not due) is
+      // left as it is — not even its updatedAt moves.
+      if (next === word) return;
       const knownAtChanges =
         (word.knownAt?.getTime() ?? null) !== (next.knownAt?.getTime() ?? null);
       const write: ReviewWrite = {
@@ -323,16 +340,20 @@ export async function completeMarking(input: {
       .update(sheets)
       .set({ status: "marked", markedAt: now })
       .where(ownedRow(sheets, input.sessionId, user.id));
+    return {
+      ok: true as const,
+      // Every item lands in exactly one bucket (the seam's own test pins it),
+      // so all four lengths count the Sheet — the text buckets alone would
+      // read 0/0 on every Sheet made after the fix (review finding).
+      notKnown: targets.notKnownIds.length + targets.notKnownTexts.length,
+      known: targets.knownIds.length + targets.knownTexts.length,
+    };
   });
+  if (!outcome.ok) {
+    return outcome;
+  }
   revalidatePath("/marking");
   revalidatePath("/list");
   revalidatePath("/print");
-  return {
-    ok: true,
-    // Every item lands in exactly one bucket (the seam's own test pins it),
-    // so all four lengths count the Sheet — the text buckets alone would
-    // read 0/0 on every Sheet made after the fix (review finding).
-    notKnown: targets.notKnownIds.length + targets.notKnownTexts.length,
-    known: targets.knownIds.length + targets.knownTexts.length,
-  };
+  return outcome;
 }

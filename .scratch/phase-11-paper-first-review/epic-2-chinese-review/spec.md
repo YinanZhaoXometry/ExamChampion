@@ -27,8 +27,13 @@ picker's default are the coach's, open to the owner's veto.]
   days; the fourth pass → 穩固, nothing more is scheduled. A failed review →
   未會, and the count starts over.
 - **Marking** (`completeMarking`): a tapped word → 未會, its review fields
-  cleared. An untapped word that was 未會 → 已會, first review in 3 days. An
-  untapped word that was 已會 → one review passed.
+  cleared, whatever the Sheet's kind. An untapped word that was 未會 → 已會,
+  first review in 3 days. An untapped word that was 已會 → one review passed
+  — only on a 默寫 Sheet and only when that review was due; otherwise the
+  word is left as it is. (2026-12-06, issue 08's review pass: as first
+  written here and built, an untapped 已會 word passed a review on any Sheet
+  and at any time — a word on two open copy Sheets skipped its first 默寫
+  check. A review is written from memory, once.)
 - **The picker:** with 練習種類 = 默寫, a 「待複習」 group of due 已會 words
   sits above the grades, ticked by default; 抄寫 offers 未會 words only. The
   server enforces it in `planSession`: a 已會 word joins only a recall

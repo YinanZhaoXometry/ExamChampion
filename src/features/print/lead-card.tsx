@@ -122,10 +122,15 @@ export function PrintLeadCard({
 
   return (
     <section className="mt-8 rounded-2xl border border-[#c7d2fe] bg-[#eef2ff] p-6 shadow-sm">
-      <p className="text-xs font-semibold tracking-wide text-[#4f46e5]">紙上為主</p>
-      <p className="mt-1 text-lg font-extrabold text-[#1e293b]">列印練習</p>
-      <p className="mt-1 text-sm text-[#64748b]">{summary}</p>
-      <div className="mt-4">{action}</div>
+      {/* flex-1：文字佔滿按鈕左邊的寬度（窄屏時按鈕折到下一行）。 */}
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div className="min-w-0 flex-1">
+          <p className="text-xs font-semibold tracking-wide text-[#4f46e5]">紙上為主</p>
+          <p className="mt-1 text-lg font-extrabold text-[#1e293b]">列印練習</p>
+          <p className="mt-1 text-sm text-[#64748b]">{summary}</p>
+        </div>
+        <div>{action}</div>
+      </div>
       {error ? (
         <p className="mt-3 text-xs font-semibold text-[#b91c1c]">{error}</p>
       ) : null}

@@ -243,7 +243,7 @@ exam-champion/
 │   │                                 04-landing, 05-verify
 │   ├── phase-10-list-my-grade-only/ done Phase 10 (2026-12-03): epic-1-my-grade-only/ with
 │   │                                 spec.md, epic.md and issues/01-list-follows-my-grade, 02-verify
-│   ├── phase-11-paper-first-review/  in progress  Phase 11 (2026-12-06; no BMad epic: the gap
+│   ├── phase-11-paper-first-review/  done    Phase 11 (2026-12-06; no BMad epic: the gap
 │   │                                 review of 2026-12-05 and the owner's two answers): epic-1-math-paper-first (issues
 │   │                                 01…02), epic-2-chinese-review (issues 03…06), epic-3-records (issues 07…08),
 │   │                                 each with spec.md, epic.md and issues/
