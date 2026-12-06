@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 
-import { markingTargets } from "./marking";
+import {
+  addDays,
+  reviewAfterMarkedKnown,
+  reviewAfterNotKnown,
+} from "@/features/list/review";
+
+import { markingTargets, nextReviewState } from "./marking";
 
 // Seam: where the state flip lands (fix/marking-after-text-edit). An item
 // whose Sheet carries its 生字詞's id flips that row by id, so a text edited
@@ -84,6 +90,41 @@ describe("markingTargets", () => {
       knownIds: ["生1"],
       notKnownTexts: ["友誼"],
       knownTexts: [],
+    });
+  });
+});
+
+// Seam: what each word becomes under marking (phase 11). A tapped word — the
+// child got it wrong — is 未會 with its schedule cleared, whatever it was.
+// An untapped 未會 word is marked 已會, its first review in three days. An
+// untapped 已會 word (it came on a 默寫 Sheet for review) passes one review.
+describe("nextReviewState", () => {
+  const NOW = new Date("2026-12-06T09:00:00Z");
+  const BECAME = new Date("2026-12-01T09:00:00Z");
+
+  it("a tapped 未會 word stays 未會, nothing scheduled", () => {
+    expect(nextReviewState(reviewAfterNotKnown(), true, NOW)).toEqual(
+      reviewAfterNotKnown(),
+    );
+  });
+
+  it("a tapped 已會 word goes back to 未會, its schedule cleared", () => {
+    const known = { ...reviewAfterMarkedKnown(BECAME), reviewLevel: 2 };
+    expect(nextReviewState(known, true, NOW)).toEqual(reviewAfterNotKnown());
+  });
+
+  it("an untapped 未會 word becomes 已會, its first review in three days", () => {
+    expect(nextReviewState(reviewAfterNotKnown(), false, NOW)).toEqual(
+      reviewAfterMarkedKnown(NOW),
+    );
+  });
+
+  it("an untapped 已會 word passes one review: the next comes seven days later", () => {
+    expect(nextReviewState(reviewAfterMarkedKnown(BECAME), false, NOW)).toEqual({
+      state: "known",
+      knownAt: BECAME,
+      reviewLevel: 1,
+      nextReviewAt: addDays(NOW, 7),
     });
   });
 });

@@ -70,6 +70,9 @@ export function MarkingView({
         });
         if (!result.ok) {
           if (result.reason === "unauthorized") goToSignIn();
+          // Already marked (a second press, a reload): nothing moved; the
+          // refresh shows the Sheet as marked.
+          else if (result.reason === "already_marked") router.refresh();
           else setError(NOT_FOUND);
           return;
         }
@@ -104,8 +107,14 @@ export function MarkingView({
           ))}
         </ul>
         <p className="mt-4 text-center text-xs text-[#94a3b8]">
-          已批改於 {markedAt ?? "—"}。
-          <Link href="/list" className="text-[#4f46e5]">返回字庫</Link>
+          {`已批改於 ${markedAt ?? "—"}。`}
+          {/* 再印一張 (phase 11): the loop back to the picker, one click. */}
+          <Link href="/print" className="ml-2 text-[#4f46e5]">
+            再印一張
+          </Link>
+          <Link href="/list" className="ml-2 text-[#4f46e5]">
+            返回字庫
+          </Link>
         </p>
       </div>
     );

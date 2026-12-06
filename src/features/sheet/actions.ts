@@ -1,6 +1,6 @@
 "use server";
 
-import { and, eq, inArray } from "drizzle-orm";
+import { and, eq, inArray, or } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 
 import { db } from "@/db";
@@ -9,17 +9,9 @@ import { UNAUTHORIZED, requireUser, type Refused } from "@/features/auth/session
 import { sheetItems, sheets } from "./schema";
 import { isRepetitions, isSheetKind } from "./constants";
 import { pinyinFor, planSession } from "./pinyin";
-import { markingTargets } from "./marking";
+import { markingTargets, nextReviewState } from "./marking";
 import { shengzi } from "@/features/list/schema";
 import { validateHint } from "@/features/list/entries";
-
-/**
- * This user's 生字詞 whose text is among the given: the marking flip reaches
- * only its own List (RULE-5).
- */
-function ownedTexts(userId: string, texts: string[]) {
-  return and(eq(shengzi.userId, userId), inArray(shengzi.text, texts));
-}
 
 export type CreateSessionResult =
   | { ok: true; id: string }
@@ -104,7 +96,10 @@ export async function createPrintSession(
  * Server action for correcting a block's pinyin on the preview (slice 04,
  * FR-5): the edit persists to the session item, so the printed sheet — and
  * any later re-print — uses the corrected value. Empty string is allowed: it
- * just prints blank. Only an item of this user's own Sheet is touched.
+ * just prints blank. Phase 11: the reading is saved to the 生字詞 the item
+ * came from as well, the way the hint is, in one transaction with the item —
+ * so the next Sheet carries it (an empty one means derive it again). Only an
+ * item of this user's own Sheet is touched.
  */
 export async function updateSessionItemPinyin(input: {
   itemId: string;
@@ -112,21 +107,34 @@ export async function updateSessionItemPinyin(input: {
 }): Promise<{ ok: true } | Refused | NotFound> {
   const user = await requireUser();
   if (!user) return UNAUTHORIZED;
+  const pinyin = input.pinyin.trim();
   const ownSheets = db
     .select({ id: sheets.id })
     .from(sheets)
     .where(eq(sheets.userId, user.id));
-  const updated = await db
-    .update(sheetItems)
-    .set({ pinyin: input.pinyin.trim() })
-    .where(
-      and(
-        eq(sheetItems.id, input.itemId),
-        inArray(sheetItems.sessionId, ownSheets),
-      ),
-    )
-    .returning({ id: sheetItems.id });
-  if (updated.length === 0) {
+  const updated = await db.transaction(async (tx) => {
+    const [item] = await tx
+      .update(sheetItems)
+      .set({ pinyin })
+      .where(
+        and(
+          eq(sheetItems.id, input.itemId),
+          inArray(sheetItems.sessionId, ownSheets),
+        ),
+      )
+      .returning({ id: sheetItems.id, shengziId: sheetItems.shengziId });
+    if (!item) return false;
+    // An item without a 生字詞 (made before the link, or its 生字詞 is gone)
+    // keeps its reading on the Sheet alone.
+    if (item.shengziId) {
+      await tx
+        .update(shengzi)
+        .set({ pinyin, updatedAt: new Date() })
+        .where(ownedRow(shengzi, item.shengziId, user.id));
+    }
+    return true;
+  });
+  if (!updated) {
     return { ok: false, reason: "not_found" };
   }
   revalidatePath("/print");
@@ -173,12 +181,26 @@ export type CompleteMarkingResult =
       known: number;
     }
   | Refused
-  | NotFound;
+  | NotFound
+  | { ok: false; reason: "already_marked" };
+
+// What marking writes to one 生字詞's review columns.
+type ReviewWrite = {
+  state: "not_known" | "known";
+  reviewLevel: number;
+  nextReviewAt: Date | null;
+  knownAt?: Date | null;
+};
 
 /**
- * Server action for ✅ 完成批改 (slice 02): markingTargets routes the RULE-3
- * partition, the 生字詞 states flip per RULE-3, and the session is marked
- * with a timestamp. Idempotent — re-running sets the same states. Another
+ * Server action for ✅ 完成批改 (slice 02; phase 11 moves each word along the
+ * review): markingTargets routes the RULE-3 partition — a tapped item's 生字詞
+ * to 未會, every other item's to 已會 — and nextReviewState says what each
+ * word's schedule becomes: a tapped word's is cleared; a word newly 已會 gets
+ * its first review in three days; a word that was 已會 already (it came on a
+ * 默寫 Sheet for review) passes one. Words with the same outcome share one
+ * statement. The session is marked with a timestamp. A Sheet already marked
+ * is refused — a second run would move a reviewed word along again. Another
  * user's session is not found and nothing flips.
  */
 export async function completeMarking(input: {
@@ -188,11 +210,14 @@ export async function completeMarking(input: {
   const user = await requireUser();
   if (!user) return UNAUTHORIZED;
   const [session] = await db
-    .select({ id: sheets.id })
+    .select({ id: sheets.id, status: sheets.status })
     .from(sheets)
     .where(ownedRow(sheets, input.sessionId, user.id));
   if (!session) {
     return { ok: false, reason: "not_found" };
+  }
+  if (session.status === "marked") {
+    return { ok: false, reason: "already_marked" };
   }
   const items = await db
     .select({
@@ -207,28 +232,96 @@ export async function completeMarking(input: {
   // whose 生字詞 is gone) fall back to the snapshot text within the user's
   // rows (fix/marking-after-text-edit).
   const targets = markingTargets(items, input.tappedIds);
+  const now = new Date();
   await db.transaction(async (tx) => {
-    // One flip per RULE-3 half, by id where the link exists and by the
-    // snapshot text where it does not.
-    const flip = async (state: "known" | "not_known", ids: string[], texts: string[]) => {
-      if (ids.length > 0) {
-        await tx
-          .update(shengzi)
-          .set({ state, updatedAt: new Date() })
-          .where(and(eq(shengzi.userId, user.id), inArray(shengzi.id, ids)));
-      }
-      if (texts.length > 0) {
-        await tx
-          .update(shengzi)
-          .set({ state, updatedAt: new Date() })
-          .where(ownedTexts(user.id, texts));
+    // Every word the Sheet names, read inside the transaction with the
+    // review as it stands: by id where the link exists, by the snapshot text
+    // within the user's rows where it does not.
+    const wordIds = [...targets.notKnownIds, ...targets.knownIds];
+    const wordTexts = [...targets.notKnownTexts, ...targets.knownTexts];
+    const words =
+      wordIds.length + wordTexts.length === 0
+        ? []
+        : await tx
+            .select({
+              id: shengzi.id,
+              text: shengzi.text,
+              state: shengzi.state,
+              knownAt: shengzi.knownAt,
+              reviewLevel: shengzi.reviewLevel,
+              nextReviewAt: shengzi.nextReviewAt,
+            })
+            .from(shengzi)
+            .where(
+              and(
+                eq(shengzi.userId, user.id),
+                or(
+                  wordIds.length > 0 ? inArray(shengzi.id, wordIds) : undefined,
+                  wordTexts.length > 0 ? inArray(shengzi.text, wordTexts) : undefined,
+                ),
+              ),
+            );
+    const byId = new Map(words.map((word) => [word.id, word]));
+    const byText = new Map<string, typeof words>();
+    for (const word of words) {
+      byText.set(word.text, [...(byText.get(word.text) ?? []), word]);
+    }
+
+    // Words with the same outcome share one statement. knownAt is written
+    // only where it changes, so the words that pass a review — each with its
+    // own day — still share one. A word named twice on one Sheet (an item
+    // with its id, another with its text) is written once, as its tapped
+    // item says — a word the child got wrong is 未會.
+    const groups = new Map<string, { ids: string[]; write: ReviewWrite }>();
+    const planned = new Set<string>();
+    const plan = (word: (typeof words)[number], tapped: boolean) => {
+      if (planned.has(word.id)) return;
+      planned.add(word.id);
+      const next = nextReviewState(word, tapped, now);
+      const knownAtChanges =
+        (word.knownAt?.getTime() ?? null) !== (next.knownAt?.getTime() ?? null);
+      const write: ReviewWrite = {
+        state: next.state,
+        reviewLevel: next.reviewLevel,
+        nextReviewAt: next.nextReviewAt,
+        ...(knownAtChanges ? { knownAt: next.knownAt } : {}),
+      };
+      const key = JSON.stringify([
+        write.state,
+        write.reviewLevel,
+        write.nextReviewAt?.getTime() ?? null,
+        write.knownAt?.getTime() ?? null,
+      ]);
+      const group = groups.get(key);
+      if (group) {
+        group.ids.push(word.id);
+      } else {
+        groups.set(key, { ids: [word.id], write });
       }
     };
-    await flip("not_known", targets.notKnownIds, targets.notKnownTexts);
-    await flip("known", targets.knownIds, targets.knownTexts);
+    for (const id of targets.notKnownIds) {
+      const word = byId.get(id);
+      if (word) plan(word, true);
+    }
+    for (const text of targets.notKnownTexts) {
+      for (const word of byText.get(text) ?? []) plan(word, true);
+    }
+    for (const id of targets.knownIds) {
+      const word = byId.get(id);
+      if (word) plan(word, false);
+    }
+    for (const text of targets.knownTexts) {
+      for (const word of byText.get(text) ?? []) plan(word, false);
+    }
+    for (const group of groups.values()) {
+      await tx
+        .update(shengzi)
+        .set({ ...group.write, updatedAt: now })
+        .where(and(eq(shengzi.userId, user.id), inArray(shengzi.id, group.ids)));
+    }
     await tx
       .update(sheets)
-      .set({ status: "marked", markedAt: new Date() })
+      .set({ status: "marked", markedAt: now })
       .where(ownedRow(sheets, input.sessionId, user.id));
   });
   revalidatePath("/marking");
