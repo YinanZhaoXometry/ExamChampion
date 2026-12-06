@@ -3,28 +3,39 @@ import Link from "next/link";
 
 import { requirePageUser, type SignedInUser } from "@/features/auth/session";
 import { CopyBlock, PrintButton, RecallBlock } from "@/features/sheet/components";
-import { layoutSheet, perPageFor } from "@/features/sheet/layout";
+import { copyPerPage, layoutRecall, layoutSheet } from "@/features/sheet/layout";
 import { getSession, getSessionItems } from "@/features/sheet/queries";
 
 import { AppShell } from "../../_components/app-shell";
 
 /**
  * The print preview (stage-1 issues 01/03/04; phase 4 issues 01–04; phase 8
- * issues 02–03): the session's items paginated by `layoutSheet` at the
- * page count `perPageFor` derives from the kind and 每字寫幾遍 — one A4
- * page section per page, two columns — with a correctable pinyin input per
- * block. A copy Sheet is one row per 生字詞: each character's pinyin above
- * its own 田字格 with the character inside, then the Sheet's 每字寫幾遍
- * empty rows. A recall
- * Sheet is a `RecallBlock` per 生字詞: the hint, every character the Sheet
- * asks for as □ (RULE-4), and four empty boxes — never the 生字詞 itself.
- * Print CSS lives in globals.css. A signed-out visitor is sent to /login
- * first (phase 5 issue 03, FR-13), and only the signed-in user's own Sheet
- * is found (phase 5 issue 04, FR-14). The page shell above the toolbar is
- * screen-only (phase 7 issue 02): the paper is the Sheet alone.
+ * issues 02–03; phase 12 issues 01–02): one A4 page section per page of the
+ * Sheet, each drawing its own 14mm margin — on screen a white page, on paper
+ * the page itself. A copy Sheet is paginated by a count of blocks, two
+ * columns: one row per 生字詞, each character's pinyin above its own 田字格
+ * with the character inside, then the Sheet's 每字寫幾遍 empty rows. A recall
+ * Sheet is packed (`layoutRecall`): each 生字詞 a `RecallBlock` as wide as its
+ * characters — the hint, every character the Sheet asks for as □ (RULE-4),
+ * and one empty box per character with its pinyin above it, never the 生字詞
+ * itself — the words running side by side and wrapping, row after row. Print
+ * CSS lives in globals.css. A signed-out visitor is sent to /login first
+ * (phase 5 issue 03, FR-13), and only the signed-in user's own Sheet is found
+ * (phase 5 issue 04, FR-14). The page shell above the toolbar is screen-only
+ * (phase 7 issue 02): the paper is the Sheet alone.
  */
 const UUID_RE =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/**
+ * This page prints with no page margin at all (phase 12 issue 02). The
+ * Sheet's own `@page` in globals.css asks for 14mm, and a print dialog set
+ * to no margins overrides it — the Sheet then started at the paper's edge
+ * (the owner's screenshot, 2026-12-06). So the pages draw the margin
+ * themselves (`.print-page`), whatever the dialog is set to. It belongs to
+ * this page alone: the 數學 sheets still print on the global `@page`.
+ */
+const PAGE_STYLE = "@page { size: A4 portrait; margin: 0; }";
 
 // A blocking route (Cache Components): nothing can show before the session is
 // known, so the page is rendered whole per request instead of streaming a
@@ -55,9 +66,10 @@ export default async function PrintPreviewPage({
   }
 
   const items = await getSessionItems(id, user.id);
-  const pages = layoutSheet(items, perPageFor(session.kind, session.repetitions));
   const recall = session.kind === "recall";
   const askedTexts = items.map((item) => item.text);
+  const copyPages = recall ? [] : layoutSheet(items, copyPerPage(session.repetitions));
+  const recallPages = recall ? layoutRecall(items) : [];
 
   return (
     <AppShell
@@ -67,6 +79,7 @@ export default async function PrintPreviewPage({
         <PrintButton />
       }
     >
+      <style>{PAGE_STYLE}</style>
       <div className="print-hidden">
         <Link href="/list" className="text-sm text-muted-foreground hover:text-foreground">
           返回字庫
@@ -77,34 +90,46 @@ export default async function PrintPreviewPage({
             : "用瀏覽器的列印功能（⌘P）列印這張練習紙；A4、直向。拼音可直接改，離開欄位即保存。"}
         </p>
       </div>
-      <div className="print-sheet mx-auto max-w-3xl bg-white p-6">
-        {pages.map((page) => (
-          <section key={page.pageNumber} className="break-after-page last:break-after-auto">
-            <div className="grid grid-cols-2 auto-rows-fr gap-4">
-              {page.blocks.map((item) => (
-                <div key={item.id} className="break-inside-avoid">
-                  {recall ? (
-                    <RecallBlock
-                      itemId={item.id}
-                      text={item.text}
-                      initialPinyin={item.pinyin}
-                      shengziId={item.shengziId}
-                      initialHint={item.hint ?? ""}
-                      askedTexts={askedTexts}
-                    />
-                  ) : (
-                    <CopyBlock
-                      itemId={item.id}
-                      text={item.text}
-                      initialPinyin={item.pinyin}
-                      repetitions={session.repetitions}
-                    />
-                  )}
+      <div className="print-sheet">
+        {recall
+          ? recallPages.map((page) => (
+              <section key={page.pageNumber} className="print-page">
+                <div className="sheet-rows">
+                  {page.rows.map((row, index) => (
+                    <div key={index} className="sheet-row">
+                      {row.blocks.map((item) => (
+                        <div key={item.id} className="min-w-0 max-w-full break-inside-avoid">
+                          <RecallBlock
+                            itemId={item.id}
+                            text={item.text}
+                            initialPinyin={item.pinyin}
+                            shengziId={item.shengziId}
+                            initialHint={item.hint ?? ""}
+                            askedTexts={askedTexts}
+                          />
+                        </div>
+                      ))}
+                    </div>
+                  ))}
                 </div>
-              ))}
-            </div>
-          </section>
-        ))}
+              </section>
+            ))
+          : copyPages.map((page) => (
+              <section key={page.pageNumber} className="print-page">
+                <div className="grid grid-cols-2 auto-rows-fr gap-4">
+                  {page.blocks.map((item) => (
+                    <div key={item.id} className="break-inside-avoid">
+                      <CopyBlock
+                        itemId={item.id}
+                        text={item.text}
+                        initialPinyin={item.pinyin}
+                        repetitions={session.repetitions}
+                      />
+                    </div>
+                  ))}
+                </div>
+              </section>
+            ))}
       </div>
     </AppShell>
   );

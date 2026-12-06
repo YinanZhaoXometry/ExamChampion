@@ -18,12 +18,17 @@ export function listShengzi(userId: string) {
     .orderBy(asc(shengzi.grade), asc(shengzi.createdAt));
 }
 
-/** The 生字詞 the picker offers: this user's rows that are still 未會. */
+/**
+ * The 生字詞 the picker offers: this user's rows that are still 未會, in the
+ * List's order — school grade order, then oldest first — so 一鍵選字 (phase 12
+ * issue 03) takes the words in the order the 字庫 shows them.
+ */
 export function listNotKnownShengzi(userId: string) {
   return db
     .select({ id: shengzi.id, text: shengzi.text, grade: shengzi.grade })
     .from(shengzi)
-    .where(and(eq(shengzi.userId, userId), eq(shengzi.state, "not_known")));
+    .where(and(eq(shengzi.userId, userId), eq(shengzi.state, "not_known")))
+    .orderBy(asc(shengzi.grade), asc(shengzi.createdAt));
 }
 
 /**
@@ -42,5 +47,6 @@ export function listDueForReviewShengzi(userId: string, now: Date) {
         isNotNull(shengzi.nextReviewAt),
         lte(shengzi.nextReviewAt, now),
       ),
-    );
+    )
+    .orderBy(asc(shengzi.grade), asc(shengzi.createdAt));
 }

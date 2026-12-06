@@ -4,10 +4,16 @@ import { useState, useTransition } from "react";
 
 // 設定變更屬 Learning Transition（與掌握狀態重放、推薦快照重算原子聯動），
 // 由路由層注入 transitions.updateGuidance 保持 AD-11 單向無環。
-import { GRADES } from "@/features/settings/constants";
+// 例外：語文的一鍵選字數量（phase 12 issue 03）不是 Transition，由路由層
+// 注入 sheet 的 updateSheetPickCount，同一個「儲存設定」一起存。
+import {
+  GRADES,
+  SHEET_PICK_COUNT_MAX,
+  SHEET_PICK_COUNT_MIN,
+} from "@/features/settings/constants";
 import type { UserSettings } from "@/features/settings/queries";
 
-/** clamp 的 UI 一側（spec B3）：stepper 收邊 1–10 / 5–10。 */
+/** clamp 的 UI 一側（spec B3）：stepper 收邊 1–10 / 5–10 / 5–30。 */
 const clamp = (n: number, min: number, max: number) =>
   Math.min(max, Math.max(min, n));
 
@@ -79,11 +85,14 @@ function Stepper({
 /**
  * 設定表單（原型 §settings 為交互基線）：
  * 年級選擇 + 消滅閾值 stepper（1–10）+ 紅綠燈窗口 stepper（5–10）
- * + 判分方式 / 語言唯讀行。clamp 雙側：UI stepper + saveSettings zod（spec B3）。
+ * + 一鍵選字數量 stepper（5–30，語文；phase 12 issue 03）
+ * + 判分方式 / 語言唯讀行。clamp 雙側：UI stepper + saveSettings zod（spec B3）；
+ * 一鍵選字數量的另一側是 server action 的 isSheetPickCount。
  */
 export function SettingsForm({
   initial,
   onUpdateGuidance,
+  onUpdateSheetPickCount,
 }: {
   initial: UserSettings;
   onUpdateGuidance: (input: {
@@ -93,10 +102,16 @@ export function SettingsForm({
       lightsWindow: number;
     };
   }) => Promise<{ ok: true; goalId: string | null } | { ok: false; error: string }>;
+  onUpdateSheetPickCount: (input: {
+    count: number;
+  }) => Promise<
+    { ok: true } | { ok: false; reason: "unauthorized" | "invalid_count" }
+  >;
 }) {
   const [grade, setGrade] = useState<string>(initial.grade ?? "");
   const [masteryThreshold, setMasteryThreshold] = useState(initial.masteryThreshold);
   const [lightsWindow, setLightsWindow] = useState(initial.lightsWindow);
+  const [sheetPickCount, setSheetPickCount] = useState(initial.sheetPickCount);
   const [status, setStatus] = useState<Status>(null);
   const [pending, startTransition] = useTransition();
 
@@ -110,11 +125,22 @@ export function SettingsForm({
           lightsWindow,
         },
       });
-      if (result.ok) {
-        setStatus({ tone: "ok", message: "已儲存設定" });
-      } else {
+      if (!result.ok) {
         setStatus({ tone: "error", message: result.error });
+        return;
       }
+      // 一鍵選字數量只在改過時才存：年級與數學設定已經存好了。
+      if (sheetPickCount !== initial.sheetPickCount) {
+        const pick = await onUpdateSheetPickCount({ count: sheetPickCount });
+        if (!pick.ok) {
+          setStatus({
+            tone: "error",
+            message: "一鍵選字數量沒有儲存，請再按一次「儲存設定」",
+          });
+          return;
+        }
+      }
+      setStatus({ tone: "ok", message: "已儲存設定" });
     });
   }
 
@@ -161,6 +187,17 @@ export function SettingsForm({
           min={5}
           max={10}
           onChange={setLightsWindow}
+        />
+      </div>
+
+      <div className="divide-y divide-[#f1f5f9] border-t border-[#f1f5f9]">
+        <Stepper
+          label="一鍵選字數量"
+          hint={`語文：列印練習紙按「一鍵選字」時，一次勾選幾個未會的生字詞（${SHEET_PICK_COUNT_MIN}–${SHEET_PICK_COUNT_MAX}）`}
+          value={sheetPickCount}
+          min={SHEET_PICK_COUNT_MIN}
+          max={SHEET_PICK_COUNT_MAX}
+          onChange={setSheetPickCount}
         />
       </div>
 

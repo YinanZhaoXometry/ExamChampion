@@ -19,10 +19,10 @@ export const metadata: Metadata = { title: "列印練習紙" };
 /**
  * The print picker (stage-1 slice 02; phase 4 issue 02 adds 練習種類; phase 8
  * issues 01 and 03 add 我的年級 pinning and 每字寫幾遍; phase 11 adds the
- * words due for review): the signed-in user's 未會 生字詞, grouped by 年級 with
- * 我的年級 first, and the 已會 words whose review is due, which a 默寫 Sheet
- * offers as 待複習. Selection is client-side until 生成練習紙 persists the
- * session (UX spines IA). A signed-out visitor is sent to /login first
+ * words due for review; phase 12 issue 03 the saved count of 一鍵選字): the
+ * signed-in user's 未會 生字詞, grouped by 年級 with 我的年級 first, and the 已會
+ * words whose review is due, which a 默寫 Sheet offers as 待複習. Selection is
+ * client-side until 生成練習紙 persists the session (UX spines IA). A signed-out visitor is sent to /login first
  * (phase 5 issue 03, FR-13).
  */
 export default async function PrintPickerPage() {
@@ -43,6 +43,7 @@ export default async function PrintPickerPage() {
           rows={rows}
           dueRows={dueRows}
           myGrade={vocabGradeFor(settings.grade)}
+          pickCount={settings.sheetPickCount}
         />
       </div>
     </AppShell>

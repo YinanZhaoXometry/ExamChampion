@@ -11,7 +11,11 @@ import { shengzi } from "@/features/list/schema";
  * claimed — is nobody's and is returned to nobody.
  */
 
-/** This user's sessions for /marking: newest first, with item count, kind and grade chips. */
+/**
+ * This user's sessions for /marking: newest first, with item count, kind, the
+ * grade chips and the words in print order (phase 12 epic 2 issue 02: a card
+ * that can be deleted has to say which Sheet it is).
+ */
 export function listSessions(userId: string) {
   return db
     .select({
@@ -24,6 +28,9 @@ export function listSessions(userId: string) {
       grades: sql<
         string
       >`string_agg(distinct ${sheetItems.grade}::text, '・')`,
+      texts: sql<
+        string | null
+      >`string_agg(${sheetItems.text}, ' ' order by ${sheetItems.itemIndex}::int)`,
     })
     .from(sheets)
     .leftJoin(sheetItems, eq(sheetItems.sessionId, sheets.id))

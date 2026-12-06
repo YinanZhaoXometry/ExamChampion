@@ -2,7 +2,11 @@ import { eq } from "drizzle-orm";
 
 import { db } from "@/db";
 
-import { DEFAULT_LIGHTS_WINDOW, DEFAULT_MASTERY_THRESHOLD } from "./constants";
+import {
+  DEFAULT_LIGHTS_WINDOW,
+  DEFAULT_MASTERY_THRESHOLD,
+  DEFAULT_SHEET_PICK_COUNT,
+} from "./constants";
 import { userSettings } from "./schema";
 
 /**
@@ -13,12 +17,15 @@ export type UserSettings = {
   grade: string | null;
   masteryThreshold: number;
   lightsWindow: number;
+  /** 語文的一鍵選字數量（phase 12 issue 03）；數學的讀取方不必理會。 */
+  sheetPickCount: number;
 };
 
 export const DEFAULT_SETTINGS: UserSettings = {
   grade: null,
   masteryThreshold: DEFAULT_MASTERY_THRESHOLD,
   lightsWindow: DEFAULT_LIGHTS_WINDOW,
+  sheetPickCount: DEFAULT_SHEET_PICK_COUNT,
 };
 
 export async function getUserSettings(userId: string): Promise<UserSettings> {
@@ -35,6 +42,7 @@ export async function getUserSettings(userId: string): Promise<UserSettings> {
     grade: row.grade,
     masteryThreshold: row.masteryThreshold,
     lightsWindow: row.lightsWindow,
+    sheetPickCount: row.sheetPickCount,
   };
 }
 

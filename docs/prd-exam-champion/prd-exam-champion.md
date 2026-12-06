@@ -91,19 +91,29 @@ Realized by FR-1, FR-4, FR-5, FR-6 and FR-7.
   not-known ones are visible while picking. The owner's example is 20.
   (2026-12-06, phase 11: on a 默寫 Sheet the owner can also pick a known
   生字詞 whose review is due — stage-2 OQ-10, on the coach's default; a 抄寫
-  Sheet still takes the not-known ones only.)
+  Sheet still takes the not-known ones only.) (2026-12-06, phase 12: one
+  button, 一鍵選字, picks a saved number of them at once — the owner:
+  「需要支持一键选择多个生字，比如15个，这个数量可以设置并且记忆在用户的个人
+  设置中」; the number is the user's own, on 設定.)
 
 **Make the Sheet**
 
 - FR-5. The owner can have a Batch compiled into a Sheet with writing grids
   and Hanyu Pinyin for each 生字詞 on it, the pinyin filled in by the app and
-  correctable before printing.
+  correctable before printing. (2026-12-06, phase 12: a 默寫 Sheet packs its
+  words side by side, and each page draws its own 14mm margin — the owner:
+  「预览练习纸的时候每个字之间间隔太大，点击打印以后也是」 and 「这个打印
+  预览内容和纸张边缘之间没有任何margin」.)
 - FR-6. The owner can choose the kind of Sheet: copy or recall.
 
 **Mark the result**
 
 - FR-7. After a Sheet is done, the owner can mark the 生字詞 the child still
-  does not know; every other 生字詞 on that Sheet becomes known.
+  does not know; every other 生字詞 on that Sheet becomes known. (2026-12-06,
+  phase 12: the marking view shows the words several to a row; a Sheet can be
+  deleted from the 批改 list — the owner: 「批改里面的字现在一个字一行太占位
+  置」 and 「批改列表需要支持删除」 — and the list and the marking view link
+  to the Sheet's preview, to look at it and print it again.)
 
 ## Rules
 

@@ -2,7 +2,7 @@
 
 > **Drift rule:** update this map in the same commit that adds or moves a directory.
 
-Legend: **exists** = on disk (2026-12-06) · **lazy** = created the first time
+Legend: **exists** = on disk (2026-12-07) · **lazy** = created the first time
 it is needed, by the tool named. Single repo, single context; no monorepo
 split.
 
@@ -34,7 +34,7 @@ exam-champion/
 │                                     claim-legacy.ts (the one-time claim: every row without a user
 │                                     becomes the named account's; same-text rows are skipped and
 │                                     named, to merge by hand)
-├── src/                      exists  The app (Phases 1-11). Layout mirrors math-champion
+├── src/                      exists  The app (Phases 1-12). Layout mirrors math-champion
 │   ├── proxy.ts              exists  Next 16's middleware: a cookie-less visit to /list, /print,
 │   │                             /marking, /math or /admin goes to /login?callbackURL=…; server
 │   │                             actions pass through
@@ -42,8 +42,10 @@ exam-champion/
 │   │   │                             `<name> | Exam Champion`), page (redirect), not-found.tsx and
 │   │   │                             error.tsx (the root pages, in Traditional Chinese; phase 7),
 │   │   │                             list/ (the 字庫 screen, loading skeleton), print/ (picker)
-│   │   │                             and print/[id] (preview: copy or recall blocks), marking/ (list
-│   │   │                             and view), login/ (the sign-in and sign-up card, Google when
+│   │   │                             and print/[id] (the preview: a stack of A4 pages, each drawing
+│   │   │                             its own 14mm margin since phase 12 — copy blocks two to a row,
+│   │   │                             recall blocks packed side by side), marking/ (the list of
+│   │   │                             session cards and the view), login/ (the sign-in and sign-up card, Google when
 │   │   │                             configured), api/auth/[...all]/route.ts (the auth library's
 │   │   │                             one HTTP entry; not a page), api/agent/chat/route.ts and
 │   │   │                             api/uploads/presign/route.ts (the 數學 agent's chat and its
@@ -55,7 +57,7 @@ exam-champion/
 │   │   │                             practice/[questionId] (a Mother
 │   │   │                             Question and its Variants), print/ (Print Session list) and
 │   │   │                             print/[sessionId] (the printed 訂正單 and the grading),
-│   │   │                             settings/ (grade, Mastery threshold), dev/md (a
+│   │   │                             settings/ (grade, 一鍵選字數量, Mastery threshold), dev/md (a
 │   │   │                             dev page for the Markdown renderer)), (admin)/admin/ (題庫管
 │   │   │                             理後台: the layout re-checks the role and shows 無權限 otherwise)
 │   │   ├── _components/              The page shell, not routes: shell-model (the pure
@@ -82,7 +84,8 @@ exam-champion/
 │   │                                 Sheet items with its one-time backfill, 0007 the Sheet's
 │   │                                 tables renamed sheets / sheet_items, 0008 user.role and the
 │   │                                 數學 tables, 0009 每字寫幾遍 on Sheets, 0010 the review behind 已會 —
-│   │                                 four columns on 生字詞, with its one-time backfill)
+│   │                                 four columns on 生字詞, with its one-time backfill, 0011 一鍵選字數量
+│   │                                 on user_settings)
 │   ├── env.ts                exists  The single zod-validated env entry: every key of AGENTS.md
 │                                   §State truth
 │   ├── components/           exists  ui/ (phase 9: the shadcn subset ported from synapse —
@@ -96,6 +99,7 @@ exam-champion/
 │       ├── list/             exists  The 字庫 domain: schema (pg enums, the text unique per
 │       │                           user, the hint, and since phase 11 the four review columns: known_at,
 │       │                           review_level, next_review_at, pinyin), queries (by user; the words due for
+│       │                           review; since phase 12 the picker's two reads keep the List's order),
 │       │                           review), actions (server actions, the only write path to a 生字詞 and its
 │       │                           hint outside the Sheet preview; 標回未會), entries (pure seam: 生字詞 + hint
 │       │                           validation), review (pure seam, phase 11: the schedule behind 已會 and what a
@@ -115,16 +119,22 @@ exam-champion/
 │       │                           seams: an email address is never shown as a name in the 題庫;
 │       │                           the corner's name is Google's, else the address), queries (getUserRole,
 │       │                           getUserDisplayNames for the 題庫), login-card (the Google button)
-│       ├── sheet/            exists  The Sheet domain (phases 2-4 and 11; tables `sheets` and
+│       ├── sheet/            exists  The Sheet domain (phases 2-4, 11 and 12; tables `sheets` and
 │                                   `sheet_items` since phase 6): schema (a Sheet with its kind and 每字寫幾遍,
 │                                   items with a pinyin snapshot and their 生字詞's id, status enum), actions (create
 │                                   session, update item pinyin — saved to the 生字詞 too since phase 11 —, update
-│                                   a 生字詞's hint, completeMarking per RULE-3 and RULE-7), queries, hint
+│                                   a 生字詞's hint, completeMarking per RULE-3 and RULE-7, since phase 12 the 一鍵選字
+│                                   count and deleteSheet), queries (listSessions names a Sheet's words), hint
 │                                   (printedHint, needsHint, isFullyHidden, isNotAReading; pure seams), pinyin
 │                                   (pinyin-pro wrapper that drops a character it cannot read; planSession, which
-│                                   kind of Sheet may take a word), layout (layoutSheet), marking (markingTargets,
-│                                   nextReviewState), constants (kinds, flags), the picker (with its 待複習 group),
-│                                   preview and marking components; *.test.ts beside
+│                                   kind of Sheet may take a word), layout (two ways since phase 12: layoutRecall
+│                                   packs a 默寫 page by width and height, layoutSheet + copyPerPage count a 抄寫
+│                                   page), marking (markingTargets, nextReviewState), constants (kinds, flags, the
+│                                   paper's geometry), picker-model (the picker's order and what 一鍵選字 ticks;
+│                                   pure), the picker (with its 待複習 group and its 一鍵選字 button), preview
+│                                   components, the marking view (tiles several to a row), session-card (a card
+│                                   of /marking: its links and 刪除), paper.test.ts (the CSS says the constants'
+│                                   numbers); *.test.ts beside
 │       ├── bank/              exists  數學: the Question Bank (題庫). schema (questions, tags,
 │       │                           question_tags, votes), queries, writer and server actions (an
 │       │                           admin creates and removes questions; anyone votes), components
@@ -143,8 +153,9 @@ exam-champion/
 │       ├── goals/             exists  數學: Exam Goals and the Recommendation Snapshot. schema
 │       │                           (exam_goals, recommendations, reco_events), queries, writers,
 │       │                           reco and the AI rerank with its rule fallback; *.test.ts beside
-│       ├── settings/          exists  數學: user_settings (grade, Mastery threshold). schema,
-│       │                           queries, writers, components
+│       ├── settings/          exists  user_settings: 數學's grade, Mastery threshold and lights window, and
+│       │                           since phase 12 語文's 一鍵選字數量 (a writer of its own, no transition).
+│       │                           schema, queries, writers, components
 │       ├── agent/             exists  數學: the AI agent — chat messages (schema), the chat pane
 │       │                           and dock, Question Extraction (upload, extraction, confirm)
 │       │                           and its server actions; *.test.ts beside
@@ -176,7 +187,7 @@ exam-champion/
 │   │                                  deployment.md (the Google, R2 and AI credentials guide)
 │   ├── GLOSSARY.md           exists  Term authority; the 語文 terms since 2026-11-27, Math
 │   │                                  Champion's since 2026-11-30 (section 數學), the shell's since 2026-12-01,
-│   │                                  the review's since 2026-12-06 (phase 11)
+│   │                                  the review's since 2026-12-06 (phase 11), 一鍵選字's that day too (phase 12)
 │   ├── adr/                  exists  Decision records, 0001-<slug>.md. 0001-math-leads-on-paper.md
 │   │                                  (AD-1, the owner's 2026-12-05: 數學's main route is paper; written in phase 11)
 │   ├── initiative-exam-champion-stage-1/  exists  BMad ticket tree for stage 1 (closed: its three
@@ -250,6 +261,11 @@ exam-champion/
 │   ├── bug-sidebar-subject-switch/  done  The standalone bug outside every Epic, fixed 2026-12-03
 │   │                                 (found by the owner after phase 9: the sidebar hid 數學 from every 語文
 │   │                                 screen) (bug.md)
+│   ├── phase-12-sheet-pick-marking/  done    Phase 12 (2026-12-06; the owner's list on the Sheet and on
+│   │                                 批改, no PRD and no BMad epic): epic-1-sheet (issues 01 the packed
+│   │                                 默寫 page, 02 the page's own margin, 03 一鍵選字), epic-2-marking
+│   │                                 (issues 01 the tiles, 02 刪除, 03 the way back to the Sheet, 04 the
+│   │                                 records), each with spec.md, epic.md and issues/
 ├── .agents/skills/           exists  67 project skills, canonical copies (28 BMad, 39 Matt Pocock)
 ├── .claude/skills/           exists  67 relative symlinks into .agents/skills/ (Claude Code)
 ├── skills-lock.json          exists  Pins each project skill to its source, commit, and hash

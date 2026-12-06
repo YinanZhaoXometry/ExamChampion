@@ -19,10 +19,13 @@ export const metadata: Metadata = { title: "批改" };
 
 /**
  * The marking view (stage-1 slices 01/02; phase 4 issue 02 adds the kind
- * chip): tap rows the child still got wrong, then 完成批改 applies RULE-3.
- * Already-marked sessions render read-only. A signed-out visitor is sent to
- * /login first (phase 5 issue 03, FR-13), and only the signed-in user's own
- * Sheet is found (phase 5 issue 04, FR-14).
+ * chip; phase 12 epic 2 issue 03 the link to the Sheet): tap the words the
+ * child still got wrong, then 完成批改 applies RULE-3. Already-marked sessions
+ * render read-only. The header links to the Sheet's preview, where 列印 is —
+ * the Sheet that was made can be looked at and printed again. The screen is
+ * wide: its tiles fill the row. A signed-out visitor is sent to /login first
+ * (phase 5 issue 03, FR-13), and only the signed-in user's own Sheet is found
+ * (phase 5 issue 04, FR-14).
  */
 export default async function MarkingSessionPage({
   params,
@@ -50,6 +53,15 @@ export default async function MarkingSessionPage({
         </>
       }
       user={user}
+      wide
+      actions={
+        <Link
+          href={`/print/${session.id}`}
+          className="shrink-0 rounded-xl border border-[#4f46e5] bg-white px-4 py-2 text-sm font-bold text-[#4f46e5] hover:bg-[#eef2ff]"
+        >
+          預覽／重印練習紙
+        </Link>
+      }
     >
       <div className="space-y-6">
         <MarkingView

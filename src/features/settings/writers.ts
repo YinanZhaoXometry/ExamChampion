@@ -1,6 +1,6 @@
 import { eq } from "drizzle-orm";
 
-import type { DbExecutor } from "@/db";
+import { db, type DbExecutor } from "@/db";
 
 import { DEFAULT_SETTINGS, type UserSettings } from "./queries";
 import { userSettings } from "./schema";
@@ -25,6 +25,7 @@ export async function getUserSettingsInTx(
     grade: row.grade,
     masteryThreshold: row.masteryThreshold,
     lightsWindow: row.lightsWindow,
+    sheetPickCount: row.sheetPickCount,
   };
 }
 
@@ -56,5 +57,25 @@ export async function upsertUserSettingsInTx(
         lightsWindow,
         updatedAt: now,
       },
+    });
+}
+
+/**
+ * 一鍵選字數量（phase 12 issue 03）：語文的設定，不是 Learning Transition——
+ * 掌握重放與推薦重算都不讀它，所以它有自己的寫入器，不經 transitions。
+ * 只寫這一欄：第一次寫入時其餘三欄取預設值，之後原值不動。
+ * 值的上下限由呼叫的 server action 以 isSheetPickCount 把關。
+ */
+export async function setSheetPickCount(
+  userId: string,
+  sheetPickCount: number,
+  now: Date = new Date(),
+): Promise<void> {
+  await db
+    .insert(userSettings)
+    .values({ userId, sheetPickCount, updatedAt: now })
+    .onConflictDoUpdate({
+      target: userSettings.userId,
+      set: { sheetPickCount, updatedAt: now },
     });
 }
