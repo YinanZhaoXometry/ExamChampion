@@ -19,3 +19,22 @@ export type Grade = (typeof GRADES)[number];
 /** 預設值（FR-14 閾值默認 3 / FR-13 窗口默認 8）。 */
 export const DEFAULT_MASTERY_THRESHOLD = 3;
 export const DEFAULT_LIGHTS_WINDOW = 8;
+
+/**
+ * 一鍵選字（phase 12 issue 03；owner 2026-12-06：「需要支持一键选择多个生字，
+ * 比如15个，这个数量可以设置并且记忆在用户的个人设置中」）：選詞頁的
+ * 「一鍵選字」一次勾選幾個未會生字詞。預設 15 與上下限 5–30 是教練的默認，
+ * 待 owner 否決。客戶端可用（純常量）。
+ */
+export const SHEET_PICK_COUNT_MIN = 5;
+export const SHEET_PICK_COUNT_MAX = 30;
+export const DEFAULT_SHEET_PICK_COUNT = 15;
+
+export function isSheetPickCount(value: unknown): value is number {
+  return (
+    typeof value === "number" &&
+    Number.isInteger(value) &&
+    value >= SHEET_PICK_COUNT_MIN &&
+    value <= SHEET_PICK_COUNT_MAX
+  );
+}

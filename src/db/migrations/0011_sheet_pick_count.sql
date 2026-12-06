@@ -1,0 +1,1 @@
+ALTER TABLE "user_settings" ADD COLUMN "sheet_pick_count" integer DEFAULT 15 NOT NULL;

@@ -6,6 +6,7 @@ import { revalidatePath } from "next/cache";
 import { db } from "@/db";
 import { ownedRow, type NotFound } from "@/db/owned";
 import { UNAUTHORIZED, requireUser, type Refused } from "@/features/auth/session";
+import { isSheetPickCount, setSheetPickCount } from "@/features/settings";
 import { sheetItems, sheets } from "./schema";
 import { isRepetitions, isSheetKind } from "./constants";
 import { pinyinFor, planSession } from "./pinyin";
@@ -181,6 +182,33 @@ export async function updateShengziHint(input: {
   if (updated.length === 0) {
     return { ok: false, reason: "not_found" };
   }
+  return { ok: true };
+}
+
+export type UpdateSheetPickCountResult =
+  | { ok: true }
+  | Refused
+  | { ok: false; reason: "invalid_count" };
+
+/**
+ * Server action for 一鍵選字數量 on 設定 (phase 12 issue 03; the owner,
+ * 2026-12-06: 「这个数量可以设置并且记忆在用户的个人设置中」): saves how many
+ * 未會 words the picker's 一鍵選字 ticks, on the signed-in user's own settings
+ * row. It is no Learning Transition — nothing in 數學 reads the count — so it
+ * does not go through updateGuidance, as the knobs beside it on the form do.
+ * A count outside 5–30 is refused before anything is written; the picker
+ * reads the new count the next time it renders.
+ */
+export async function updateSheetPickCount(input: {
+  count: number;
+}): Promise<UpdateSheetPickCountResult> {
+  const user = await requireUser();
+  if (!user) return UNAUTHORIZED;
+  if (!isSheetPickCount(input.count)) {
+    return { ok: false, reason: "invalid_count" };
+  }
+  await setSheetPickCount(user.id, input.count);
+  revalidatePath("/print");
   return { ok: true };
 }
 

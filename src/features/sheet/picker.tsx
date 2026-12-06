@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 
 import { goToSignIn } from "@/features/auth/client";
-import { GRADES, gradeLabel } from "@/features/list/constants";
+import { gradeLabel } from "@/features/list/constants";
 
 import { createPrintSession } from "./actions";
 import {
@@ -17,12 +17,7 @@ import {
   type Repetitions,
   type SheetKind,
 } from "./constants";
-
-export type PickerRow = {
-  id: string;
-  text: string;
-  grade: string;
-};
+import { pickerSections, quickPickedIds, type PickerRow } from "./picker-model";
 
 /**
  * 練習種類 (phase 4 issue 02): a real radio group — fieldset with a legend,
@@ -208,27 +203,38 @@ function PickerSection({
 /**
  * The print picker (stage-1 slice 02; phase 4 issue 02 adds 練習種類;
  * phase 8 issues 01 and 03 add 我的年級 pinning and 每字寫幾遍; phase 11
- * adds 待複習): not-known 生字詞 as checkbox rows grouped by 年級 with 我的年級
- * pinned to the top, per-section 全選本組, 每字寫幾遍 for a 抄寫 Sheet, sticky
- * selection bar, 生成練習紙 creating the session and opening the preview
- * (UX spines: IA, Component Patterns, Flow 1).
+ * adds 待複習; phase 12 issue 03 adds 一鍵選字): not-known 生字詞 as checkbox
+ * rows grouped by 年級 with 我的年級 pinned to the top, per-section 全選本組,
+ * 每字寫幾遍 for a 抄寫 Sheet, a sticky selection bar — 已選, 一鍵選字, 清空 —
+ * and 生成練習紙 creating the session and opening the preview (UX spines:
+ * IA, Component Patterns, Flow 1).
  *
  * 待複習 (phase 11): the 已會 words whose review is due, as a group above
  * the 年級 on a 默寫 Sheet, ticked by default — the child writes them from
  * memory again and marking moves each one along. A 抄寫 Sheet cannot take a
  * 已會 word, so the group leaves with that kind, and the picked ones with it;
  * the server (planSession) enforces the same rule on the save.
+ *
+ * 一鍵選字 (phase 12 issue 03; the owner, 2026-12-06: 「需要支持一键选择多个
+ * 生字，比如15个，这个数量可以设置并且记忆在用户的个人设置中」): one button
+ * ticks the saved count of 未會 words — the first in the picker's order
+ * (quickPickedIds) — and, on a 默寫 Sheet, the words due for review before
+ * them. The count is the user's own setting, changed on 設定; the link beside
+ * the button goes there.
  */
 export function PrintPicker({
   rows,
   dueRows,
   myGrade,
+  pickCount,
 }: {
   rows: PickerRow[];
   /** 已會 words whose review is due: 待複習 on a 默寫 Sheet. */
   dueRows: PickerRow[];
   /** 我的年級 (phase 8 issue 01): its section is pinned to the top. */
   myGrade: string | null;
+  /** 一鍵選字數量, the user's setting (phase 12 issue 03). */
+  pickCount: number;
 }) {
   const router = useRouter();
   // Nothing left to copy but words to review: open on 默寫, the only Sheet
@@ -289,6 +295,11 @@ export function PrintPicker({
     setPicked(new Set());
   }
 
+  function pickQuick() {
+    setError(null);
+    setPicked(new Set(quickPickedIds({ rows, dueRows, myGrade, kind, count: pickCount })));
+  }
+
   function generate() {
     setError(null);
     startTransition(async () => {
@@ -313,20 +324,12 @@ export function PrintPicker({
   }
 
   // 我的年級 first (phase 8 issue 01), the rest in school order.
-  const ordered = myGrade
-    ? [
-        myGrade,
-        ...GRADES.map((g) => g.code).filter((code) => code !== myGrade),
-      ]
-    : GRADES.map((g) => g.code);
-  const sections = ordered.map((code) => {
-    const grade = GRADES.find((g) => g.code === code);
-    return {
-      grade: code,
-      label: grade?.label ?? code,
-      rows: rows.filter((row) => row.grade === code),
-    };
-  });
+  const sections = pickerSections(rows, myGrade);
+  // 一鍵選字 says so when the 未會 words are fewer than the saved count.
+  const quickLabel =
+    rows.length < pickCount
+      ? `一鍵選全部（${rows.length} 個）`
+      : `一鍵選 ${pickCount} 個`;
 
   if (rows.length === 0 && dueRows.length === 0) {
     return (
@@ -376,19 +379,39 @@ export function PrintPicker({
         ))}
       </div>
       <div className="sticky bottom-0 mt-4 border-t border-[#e2e8f0] bg-white/95 py-3">
-        <div className="flex items-center justify-between gap-3">
-          <p aria-live="polite" className="text-sm text-[#475569]">
-            已選 {picked.size} 個（目標約 20）
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+            <p aria-live="polite" className="text-sm text-[#475569]">
+              已選 {picked.size} 個
+            </p>
+            {rows.length > 0 && (
+              <>
+                <button
+                  type="button"
+                  onClick={pickQuick}
+                  title="依字庫的順序勾選未會的生字詞；一次選幾個在「設定」裡改"
+                  className="rounded-xl border border-[#4f46e5] bg-white px-3 py-1.5 text-xs font-bold text-[#4f46e5] hover:bg-[#eef2ff]"
+                >
+                  {quickLabel}
+                </button>
+                <Link
+                  href="/math/settings"
+                  className="text-xs text-[#64748b] underline-offset-2 hover:text-[#1e293b] hover:underline"
+                >
+                  調整
+                </Link>
+              </>
+            )}
             {picked.size > 0 && (
               <button
                 type="button"
                 onClick={clearAll}
-                className="ml-3 text-xs text-[#64748b] hover:text-[#1e293b]"
+                className="text-xs text-[#64748b] hover:text-[#1e293b]"
               >
                 清空
               </button>
             )}
-          </p>
+          </div>
           {error && (
             <p className="text-sm font-semibold text-[#b91c1c]">{error}</p>
           )}
