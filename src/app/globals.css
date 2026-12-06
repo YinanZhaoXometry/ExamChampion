@@ -192,10 +192,54 @@ body {
 
 /* Print (ux-sheet-print EXPERIENCE.md): @page A4, toolbars hidden, the sheet
  * is the only thing on paper. Phase 9: the shell's sidebar and top bar carry
- * print-hidden themselves, so these rules keep covering the page furniture. */
+ * print-hidden themselves, so these rules keep covering the page furniture.
+ * This margin is what the 數學 sheets print on. The 語文 Sheet's preview page
+ * prints with none and pads its pages instead (.print-page, phase 12). */
 @page {
   size: A4 portrait;
   margin: 14mm;
+}
+
+/*
+ * The 語文 Sheet's pages (phase 12 issues 01–02): on screen a stack of white
+ * A4 sheets, on paper the pages themselves. Each page draws its own 14mm —
+ * the preview page prints with @page margin 0, because a print dialog set to
+ * no margins overrides whatever @page asks for (the owner, 2026-12-06: the
+ * Sheet began at the paper's edge). The numbers are sheet/constants.ts's
+ * (PAGE_*_MM, WORD_GAP_MM, ROW_GAP_MM); sheet/paper.test.ts keeps the two
+ * together.
+ */
+.print-sheet {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+}
+
+.print-page {
+  box-sizing: border-box;
+  width: 210mm;
+  max-width: 100%;
+  min-height: 297mm;
+  padding: 14mm;
+  overflow-x: auto;
+  background: #ffffff;
+  box-shadow: var(--elev-raised);
+}
+
+/* A 默寫 page's rows (phase 12 issue 01): the words of a row side by side,
+ * their boxes on one line. On screen the rows stand further apart: each
+ * block carries its editing lines above what prints. */
+.sheet-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 8mm;
+}
+
+.sheet-row {
+  display: flex;
+  align-items: flex-end;
+  column-gap: 6mm;
 }
 
 @media print {
@@ -209,8 +253,23 @@ body {
   }
 
   .print-sheet {
-    max-width: none;
-    padding: 0;
+    display: block;
+  }
+
+  .print-page {
+    min-height: 0;
+    overflow: visible;
+    box-shadow: none;
+    break-after: page;
+    break-inside: avoid;
+  }
+
+  .print-page:last-child {
+    break-after: auto;
+  }
+
+  .sheet-rows {
+    gap: 4mm;
   }
 }
 

@@ -39,6 +39,33 @@ export const BOX_MM = 14;
 /** The gap between a row's boxes (mm), and between a block's rows. */
 export const BOX_GAP_MM = 2;
 
+/**
+ * The paper a Sheet prints on (phase 12 issue 02; owner, 2026-12-06: the
+ * printed Sheet had no margin to the paper's edge): A4 portrait, and the
+ * margin each page draws itself. A print dialog set to no margins overrides
+ * what @page asks for — which is how the edge was lost — so the preview page
+ * prints with no page margin at all and pads its pages instead.
+ */
+export const PAGE_WIDTH_MM = 210;
+export const PAGE_HEIGHT_MM = 297;
+export const PAGE_MARGIN_MM = 14;
+
+/**
+ * The two lines above a 默寫 block's boxes (phase 12 issue 01): the hint's
+ * slot — kept on every block, empty or not, so a row's pinyin lines up and a
+ * hint typed on the preview has its place — and each box's pinyin.
+ */
+export const HINT_SLOT_MM = 6;
+export const PINYIN_LINE_MM = 5;
+
+/**
+ * What separates two 生字詞 on a 默寫 Sheet (phase 12 issue 01; the owner,
+ * 2026-12-06: the words stood too far apart): side by side, and row from row.
+ * Within a 生字詞 the boxes keep BOX_GAP_MM.
+ */
+export const WORD_GAP_MM = 6;
+export const ROW_GAP_MM = 4;
+
 /** 每字寫幾遍 (phase 8 issue 03; owner, 2026-12-03): practice rows per 生字詞 on a 抄寫 Sheet. A 默寫 Sheet always writes once. */
 export const REPETITIONS = [1, 2, 3, 4, 5] as const;
 
@@ -60,4 +87,15 @@ export const PROMPT_FLAGS = {
   noReading: "未有拼音，請加提示",
   noHint: "單字未有提示",
   allHidden: "提示遮掉後沒有字",
+} as const;
+
+/**
+ * The same flags as a 默寫 block now shows them (phase 12 issue 01): a
+ * block is as wide as its characters — 14mm for one — so the badge reads a
+ * few characters and keeps the sentence above as its title.
+ */
+export const PROMPT_FLAG_SHORT = {
+  noReading: "未有拼音",
+  noHint: "未有提示",
+  allHidden: "提示全遮",
 } as const;

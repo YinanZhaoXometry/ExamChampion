@@ -8,6 +8,6 @@ file pair (`layout.ts`, the preview page) and are built one after the other;
 the third is parallelizable with them — it touches `user_settings`, the
 settings form and the picker only.
 
-- [ ] 01: a 默寫 Sheet packs like text — the layout seam, the block, the preview
-- [ ] 02: each page draws its own 14mm margin
+- [x] 01: a 默寫 Sheet packs like text — the layout seam, the block, the preview
+- [x] 02: each page draws its own 14mm margin
 - [ ] 03: 一鍵選字 — the saved count on 設定, the button on the picker
