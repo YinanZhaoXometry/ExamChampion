@@ -14,7 +14,7 @@ State Patterns (Success), Flow 1 · IDs: R1, FR-1, grilling decision
 
 **Blocked by:** 01-scaffold-tracer.
 
-**Status:** ready-for-agent
+**Status:** done
 
 - [x] pasting 14 tokens with 2 pre-existing adds 12, skips 2, reports 新增 12 個，略過重複 2 個
 - [x] all new rows land 未會 in the chosen 年級 section; a batch never spans grades

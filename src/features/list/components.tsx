@@ -13,7 +13,7 @@ import {
 import { parseTokens } from "./entries";
 import { goToSignIn } from "@/features/auth/client";
 
-import { addShengzi, addShengziBatch, removeShengzi, updateShengzi } from "./actions";
+import { addShengzi, addShengziBatch, markNotKnown, removeShengzi, updateShengzi } from "./actions";
 
 /** What the dialogs take for one 生字詞 (serializable): what the edit dialog prefills. */
 export type ShengziFormRow = { id: string; text: string; grade: string; hint: string };
@@ -487,6 +487,41 @@ export function RemoveButton({ row }: { row: ShengziFormRow }) {
       className="text-xs text-[#64748b] hover:text-[#1e293b] disabled:opacity-50"
     >
       刪除
+    </button>
+  );
+}
+
+/**
+ * Row-level 標回未會 (phase 11): a 已會 word the child got wrong at school
+ * goes back to 未會, through the confirm like 刪除 — but nothing is lost:
+ * the word keeps its grade and hint, its review schedule is cleared, and it
+ * joins the next Sheet like any other 未會 word.
+ */
+export function MarkNotKnownButton({ row }: { row: ShengziFormRow }) {
+  const router = useRouter();
+  const [pending, startTransition] = useTransition();
+
+  function setBack() {
+    if (!window.confirm(`確定把「${row.text}」標回未會？它會重新出現在選詞頁。`)) return;
+    startTransition(async () => {
+      const result = await markNotKnown(row.id);
+      if (!result.ok) {
+        if (result.reason === "unauthorized") goToSignIn();
+        return;
+      }
+      router.refresh();
+    });
+  }
+
+  return (
+    <button
+      type="button"
+      onClick={setBack}
+      disabled={pending}
+      title="學校默錯了，或發現其實還沒會：改回未會，下一次練習再帶上它"
+      className="text-xs text-[#64748b] hover:text-[#1e293b] disabled:opacity-50"
+    >
+      標回未會
     </button>
   );
 }

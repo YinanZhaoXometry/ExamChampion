@@ -12,7 +12,7 @@ groundwork (the not-known view is what epic-marking-loop's picker reuses).
 
 **Blocked by:** 04-list-view.
 
-**Status:** ready-for-agent
+**Status:** done
 
 - [x] tapping 未會 collapses the list to 未會 rows, per-grade counts follow the filter
 - [x] tapping a 年級 shows only that section; combined 年級+狀態 filters compose

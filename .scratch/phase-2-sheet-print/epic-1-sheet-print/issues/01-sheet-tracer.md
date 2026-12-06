@@ -14,7 +14,7 @@ Spec: [spec.md](../spec.md) · UI:
 
 **Blocked by:** None (can start immediately).
 
-**Status:** ready-for-agent
+**Status:** done
 
 - [x] seed creates one session with two items (text + placeholder pinyin)
 - [x] /print/[id] renders each item as a block: pinyin line + 田字格 row (model in box one via system Kai)

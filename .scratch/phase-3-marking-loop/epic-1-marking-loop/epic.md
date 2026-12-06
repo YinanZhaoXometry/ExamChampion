@@ -17,8 +17,10 @@ and
 
 ## Status overview
 
-Nothing started. Depends on phase-2 tables (`print_sessions`/items) merged
-on `main`.
+All three slices done and on `main` 2026-11-27 (`69fb10c`; the stage-1 loop
+closed with `fd64ae9`). Phase 2's tables (`print_sessions`/items) were on
+`main` first. (This paragraph read "Nothing started" until 2026-12-06, phase
+11's records issue: it had never been updated.)
 
 ## Done when (epic level, from the BMad epic)
 

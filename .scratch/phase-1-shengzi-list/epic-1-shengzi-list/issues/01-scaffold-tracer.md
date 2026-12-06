@@ -18,7 +18,7 @@ UI: [DESIGN.md](../../../docs/initiative-exam-champion-stage-1/tickets/epic-shen
 
 **Blocked by:** None (can start immediately).
 
-**Status:** ready-for-agent
+**Status:** done
 
 **hitl steps (the only ones in this slice):**
 - The owner creates a new Neon project and puts `DATABASE_URL` into

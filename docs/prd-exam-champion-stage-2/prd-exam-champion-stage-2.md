@@ -241,9 +241,16 @@ All are the owner's to answer.
    what a copy Sheet taught is tested? Until answered, no: picking stays as
    stage 1 has it (FR-4). [ASSUMPTION: not-known 生字詞 only.] Needed once the
    owner wants to test known 生字詞; blocks nothing in the build.
+   **Update 2026-12-06 (phase 11):** yes, on the coach's default of
+   2026-12-05 — the review behind 已會, stated to the owner before they
+   ordered the phase and not opposed. A 默寫 Sheet takes a known 生字詞 once
+   its review is due (three days after it became known, then 7, 14, 30), and
+   the picker offers those as a 待複習 group, ticked by default. The owner
+   has not answered OQ-10 in their own words; it stays theirs to veto.
 
 Stage-1 OQ-2 and OQ-7 take the defaults above until the owner accepts them.
-Stage-1 OQ-1 stays open, a fact only the owner knows. Stage 1 gates the
+Stage-1 OQ-1 stayed open until the owner answered it on 2026-12-05
+(「普教中，读得懂」; see there). Stage 1 gates the
 recall Sheet on it; this PRD passes that gate on the default in FR-9 and
 builds anyway, because a hint carries a 生字詞 whose pinyin the child cannot
 read. The owner's answer tells whether hints are the exception or the rule.

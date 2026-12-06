@@ -14,6 +14,7 @@ import { useRouter } from "next/navigation";
 import QuestionMarkdown from "@/components/question-markdown";
 
 import { createSession, finishSession } from "./actions";
+import { PRINT_SESSION_MAX_QUESTIONS } from "./pick";
 import type { PrintSessionDetailItem, PrintSessionStatus } from "./queries";
 
 /**
@@ -546,9 +547,12 @@ function PrintSheetSection({
 export function QuickPrintButton({
   questionId,
   label = "🖨️ 列印",
+  primary = false,
 }: {
   questionId: string;
   label?: string;
+  /** 主動作樣式：全寬實心（phase 11 起學習本詳情欄以列印為主）。 */
+  primary?: boolean;
 }) {
   const router = useRouter();
   const [pending, setPending] = useState(false);
@@ -570,13 +574,21 @@ export function QuickPrintButton({
   };
 
   return (
-    <span className="inline-flex flex-col items-end gap-0.5">
+    <span
+      className={`inline-flex flex-col gap-0.5 ${
+        primary ? "w-full" : "items-end"
+      }`}
+    >
       <button
         type="button"
         onClick={print}
         disabled={pending}
         title="生成單題列印練習"
-        className="rounded-full border border-[#e2e8f0] bg-white px-3 py-1 text-xs font-medium text-[#475569] transition hover:border-[#4f46e5] hover:text-[#4f46e5] disabled:opacity-50"
+        className={
+          primary
+            ? "w-full rounded-xl bg-[#4f46e5] py-3 text-center text-sm font-bold text-white transition hover:bg-[#4338ca] disabled:opacity-50"
+            : "rounded-full border border-[#e2e8f0] bg-white px-3 py-1 text-xs font-medium text-[#475569] transition hover:border-[#4f46e5] hover:text-[#4f46e5] disabled:opacity-50"
+        }
       >
         {pending ? "生成中…" : label}
       </button>
@@ -621,8 +633,13 @@ export function PrintQuestionPicker({ items }: { items: PrintPickerItem[] }) {
     });
   };
 
+  // 封頂 100（phase 11）：再多 createSession 會拒收。
+  const selectableUnmastered = unmastered.slice(0, PRINT_SESSION_MAX_QUESTIONS);
+
   const selectUnmastered = () => {
-    setSelected(new Set(unmastered.map((i) => i.questionId)));
+    setSelected(
+      new Set(selectableUnmastered.map((i) => i.questionId)),
+    );
   };
 
   const create = () => {
@@ -650,10 +667,14 @@ export function PrintQuestionPicker({ items }: { items: PrintPickerItem[] }) {
             type="button"
             onClick={selectUnmastered}
             disabled={pending || unmastered.length === 0}
-            title="勾選學習本中所有未消滅的題"
+            title={
+              unmastered.length > PRINT_SESSION_MAX_QUESTIONS
+                ? `一次最多 ${PRINT_SESSION_MAX_QUESTIONS} 題，依序勾選前 ${PRINT_SESSION_MAX_QUESTIONS} 題`
+                : "勾選學習本中所有未消滅的題"
+            }
             className="rounded-xl border border-[#e2e8f0] bg-white px-3 py-1.5 text-xs font-semibold text-[#475569] transition hover:border-[#4f46e5] hover:text-[#4f46e5] disabled:opacity-50"
           >
-            全選未掌握（{unmastered.length}）
+            全選未掌握（{selectableUnmastered.length}）
           </button>
           <button
             type="button"

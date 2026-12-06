@@ -14,7 +14,7 @@ IDs: R3, FR-3.
 
 **Blocked by:** 02-add-single (reuses its dialog).
 
-**Status:** ready-for-agent
+**Status:** done
 
 - [x] editing a word updates text and/or 年級 in place; the list reflects it after refresh
 - [x] editing to another row's exact text is refused inline; editing a row leaving its own text unchanged saves fine

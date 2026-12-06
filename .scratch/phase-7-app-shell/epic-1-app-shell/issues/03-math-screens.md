@@ -6,7 +6,7 @@ Spec: [spec.md](../spec.md) (Implementation Decisions: the 列印練習 detail k
 
 **Blocked by:** 01-shell-tracer.
 
-**Status:** ready-for-agent
+**Status:** done
 
 - [x] the seven 數學 screens and /admin wear the shell; no hand-rolled header remains under /math or /admin, and no 返回首頁 or 返回學生端
 - [x] the row reads 首頁 · 題庫 · 學習本 · 列印練習 · 設定 on every 數學 screen; 練習 marks 學習本 and a 列印練習 detail marks 列印練習

@@ -93,6 +93,19 @@ decisions — the owner's and the coach's defaults — are listed in AGENTS.md
 opened (the owner had not asked for a commit): it was committed with the
 Phase branch and reached `main` with the merge.
 
+**Led by a gap review (recorded 2026-12-06, phase 11):** no PRD and no BMad
+epic. The owner asked on 2026-12-05 for the feature lines against what they
+needed and ordered the fixes the next day, answering two questions on the
+way; the review's findings and those two answers are what the specs are
+built on. One Phase holds three Epics this time —
+`.scratch/phase-11-paper-first-review/epic-1-math-paper-first` (數學 leads on
+paper; `docs/adr/0001-math-leads-on-paper.md`), `epic-2-chinese-review` (the
+review behind 已會: stage-1 PRD RULE-3 amended, RULE-7 added, stage-2 OQ-10
+taken up) and `epic-3-records` (the records and the verification). So an
+Epic number restarts at 1 inside each Phase, and a Phase may hold more than
+one Epic. Each `spec.md` quotes the owner's words and names the coach's
+defaults as the coach's.
+
 ## When a skill says "publish to the issue tracker"
 
 Create the file inside the Epic directory, creating directories as needed:

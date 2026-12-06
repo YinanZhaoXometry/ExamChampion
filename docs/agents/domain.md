@@ -2,7 +2,7 @@
 
 How the engineering skills should consume this repo's domain documentation when exploring the codebase.
 
-Layout: **single-context**: one glossary and one folder of decision records. This repo keeps both under `docs/`, not at the repo root. No domain document exists yet (2026-11-24).
+Layout: **single-context**: one glossary and one folder of decision records. This repo keeps both under `docs/`, not at the repo root. The glossary exists since 2026-11-27; the first decision record, `docs/adr/0001-math-leads-on-paper.md`, since 2026-12-06 (phase 11) — its shape is the one to copy: status, date, who decided, context, decision, consequences, with the coach's defaults named apart from the owner's words.
 
 ## Before exploring, read these
 

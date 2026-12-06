@@ -14,7 +14,7 @@ IDs: R2, FR-2.
 
 **Blocked by:** 01-scaffold-tracer.
 
-**Status:** ready-for-agent
+**Status:** done
 
 - [x] sections render 小一→小六 in school order, each with grade chip + 共 N 個
 - [x] every row shows its state badge; read-only here (only marking changes state, another epic)

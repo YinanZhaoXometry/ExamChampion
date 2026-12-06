@@ -12,7 +12,7 @@ IDs: R5.
 
 **Blocked by:** 01-sheet-tracer.
 
-**Status:** ready-for-agent
+**Status:** done
 
 - [x] layoutSheet: 10 blocks per page, order preserved, overflow pages in order
 - [x] preview renders one A4 page section per layout page; 20 items → exactly 2 pages

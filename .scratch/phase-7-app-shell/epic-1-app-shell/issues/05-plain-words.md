@@ -6,7 +6,7 @@ Spec: [spec.md](../spec.md) (Implementation Decisions: strings on the 數學 scr
 
 **Blocked by:** 04-one-name-and-palette (the same 設定 file).
 
-**Status:** ready-for-agent
+**Status:** done
 
 - [x] the goal's empty state reads 還沒有考試目標——建立一個，首頁會開始倒計時。 with no id
 - [x] 設定's introduction reads 年級、消滅閾值與紅綠燈窗口；改動後首頁推薦會自動更新。 and its 判分方式 row reads 判分方式：自己報 對 / 錯（屏幕作答與紙本批改）

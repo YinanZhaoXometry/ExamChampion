@@ -6,7 +6,7 @@ Spec: [spec.md](../spec.md) (Implementation Decisions: ownership columns, unique
 
 **Blocked by:** 03-guard-and-corner.
 
-**Status:** ready-for-agent
+**Status:** done
 
 - [x] one migration adds `user_id` to the 生字詞 and Sheet tables, replaces the unique index on the text with one on the user and the text, and changes nothing else
 - [x] a 生字詞 added, pasted or edited carries the signed-in user; a duplicate is refused only within that user's List; two users can each add 聰明

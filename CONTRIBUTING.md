@@ -168,8 +168,31 @@ git worktree add ../exam-champion-phase-<N>-<lane> -b phase/<N>-<slug>/<lane> ph
 git worktree remove ../exam-champion-phase-<N> && git branch -d phase/<N>-<slug>
 ```
 
-## 4. Current state (2026-12-01)
+## 4. Current state (2026-12-06)
 
+- **Phase 11 built (2026-12-06).** The gap review of 2026-12-05 (the owner:
+  「我感觉我的理解跟我的实际需求与实际做出来的有差距」) and their two answers
+  turned both halves. 數學 leads on paper (the owner: 「紙上为主」): `/math`
+  opens on a 列印練習 card and the 學習本's detail pane prints first; 單題死磕
+  stays as the screen option (`docs/adr/0001-math-leads-on-paper.md`). 語文's
+  已會 is no longer the end: a known 生字詞 returns on a 默寫 Sheet as 待複習,
+  marking moves it along the coach's schedule (3, 7, 14, 30 days, then 穩固),
+  標回未會 sets one back by hand, and a pinyin correction is kept on the
+  生字詞 (migration 0010 — the List reads its columns, so apply it before the
+  first request). The owner's child reads pinyin (「普教中，读得懂」), so the
+  默寫 prompt stays. Spec and issues:
+  `.scratch/phase-11-paper-first-review/`. Out of scope, as the review found
+  them: 我的年級 living on `/math/settings`, recommendations over private
+  questions, 批量重練, editing questions in `/admin`, the AI key, the HK
+  glyph forms (OQ-4, parked).
+- **Phases 8–10 built (2026-12-03).** Same day, on the owner's orders; not
+  listed here until 2026-12-06. 8: 我的年級 as a setting, the Sheet as one
+  row per 生字詞 (a 14mm 田字格 per character, its pinyin above it), 每字寫幾遍
+  (migration 0009). 9: the synapse design system and the `AppShell` sidebar
+  (phase 7's header bar is gone), a login card that names the product, the
+  landing at `/`; its regression — the sidebar hid 數學 from 語文 screens —
+  was fixed the same day. 10: the 字庫 follows 我的年級 and has no grade
+  filter. The owner's words are in AGENTS.md §What this is.
 - **Phase 7 built (2026-12-01).** Stage 3, the shell of the merged app, is
   merged on `main`: every signed-in screen of 語文 and 數學 wears one header
   bar — the screen's name, its own actions, the subject switch 語文｜數學,
@@ -439,6 +462,42 @@ rule.>
   request data, the sign-in page and the root `not-found.tsx` included,
   declares `export const instant = false`. Run `pnpm build` before a merge
   that adds or moves a route: the dev server does not catch this.
+- **A migration comes out as `0010_lucky_river_moon.sql`** (2026-12-06):
+  drizzle-kit invents a tag when it is given none, and writes it into
+  `_journal.json` and the snapshot's name — renaming the `.sql` afterwards
+  leaves the journal pointing at a file that is gone. Name it at the source:
+  `pnpm db:generate --name review_stage` gives `0010_review_stage.sql`. A
+  hand-added statement (a backfill) goes after the generated ones and ends
+  with `--> statement-breakpoint`; drizzle-kit will not overwrite it.
+- **A script's click lands on the first button that reads the same, one row
+  too early** (2026-12-06): phase 11's walk meant to set 圖書館 back to 未會
+  and flipped 一鳴驚人, the first 已會 row — the rest of that run then
+  "verified" a path that had no due word in it. Find the row first (the `li`
+  whose first span is the word), then its button; and read the database after
+  each step to see which row moved.
+- **`grep -rn "x" src --include=*.ts` answers `no matches found:
+  --include=*.ts` and runs nothing** (2026-12-06): zsh expands an unquoted
+  `*` in any word of the command, and with no matching file it aborts the
+  whole command. Quote the flag — `--include='*.ts'` — as any word carrying
+  `*`, `?` or `{}`.
+- **`res.getSetCookie is not a function` in a Node script** (2026-12-06): the
+  method sits on the headers — `res.headers.getSetCookie()` — and it is the
+  one way to read several `set-cookie` lines from a sign-in response.
+- **The 訂正單 needs no click to be printed from a script** (2026-12-06): on
+  `/math/print/[sessionId]` the print view `#print-sheet` is always in the
+  DOM — hidden on screen, shown by `@media print` — so the DevTools protocol's
+  `Page.printToPDF` (with `preferCSSPageSize`) on that page gives the same
+  paper 「📚 合訂列印」 would, one A4 page per question; `pdfinfo` counts the
+  pages and `pdftotext -layout` reads them.
+- **A server action can be called straight from a script** (2026-12-06): its
+  id is in `.next/dev/server/server-reference-manifest.json` (the entry whose
+  `exportedName` is the function's, under `filename`). `POST` the page's URL
+  with `Next-Action: <id>`, `Accept: text/x-component`,
+  `Content-Type: text/plain;charset=UTF-8`, an `origin` header and the
+  session cookie, and the body a JSON array of the arguments; the RSC reply
+  carries the action's return value. This is the way to reach what the
+  screen offers no button for — phase 11 used it to fire 完成批改 twice at
+  one Sheet at once and read one `ok` and one `already_marked`.
 
 ## 7. AI agent collaboration rules
 

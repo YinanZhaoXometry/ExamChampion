@@ -6,7 +6,7 @@ Spec: [spec.md](../spec.md) · UI: [EXPERIENCE.md](../../../../docs/initiative-e
 
 **Blocked by:** 02-chinese-screens, 03-math-screens, 04-one-name-and-palette, 05-plain-words, 06-not-found-and-error.
 
-**Status:** ready-for-agent
+**Status:** done
 
 - [x] each of ux-shengzi-list, ux-sheet-print, ux-marking-loop, ux-recall-sheet and ux-users carries one line naming what ux-app-shell supersedes in it
 - [x] the directory map lists the stage-3 initiative, the run's place beside its epic and this phase's folder; the code-boundaries table names the shell's model and the corner's name; AGENTS.md and CONTRIBUTING.md carry phase 7

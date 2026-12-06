@@ -12,7 +12,7 @@ Patterns, Flow 1 · IDs: R4, FR-4.
 
 **Blocked by:** 01-sheet-tracer.
 
-**Status:** ready-for-agent
+**Status:** done
 
 - [x] picker lists only not-known rows, grouped 小一→小六; empty grade renders 已全部掌握
 - [x] selection count updates live (aria-live); 生成 disabled at 0, reads 生成中… while saving

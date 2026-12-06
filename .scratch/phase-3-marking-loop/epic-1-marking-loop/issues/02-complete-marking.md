@@ -13,7 +13,7 @@ UI: UX spines Component Patterns (marking bar, confirm), State Patterns, Flow
 
 **Blocked by:** 01-marking-tracer.
 
-**Status:** ready-for-agent
+**Status:** done
 
 - [x] 完成批改 with 3 of 18 tapped: those 3 生字詞 become not_known, the other 15 known, session marked with marked_at
 - [x] re-opening a marked session is read-only (no toggles, 已批改於 date)
