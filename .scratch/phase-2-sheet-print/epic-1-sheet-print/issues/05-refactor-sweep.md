@@ -11,7 +11,7 @@ Spec: [spec.md](../spec.md) · IDs: — (build-quality pass; behavior frozen to
 
 **Blocked by:** 02-picker, 03-sheet-layout, 04-pinyin-edit.
 
-**Status:** ready-for-agent
+**Status:** done
 
 - [x] all tests still green; no behavior change (Done-when checks of 02–04 still pass)
 - [x] print domain modules match the spec's Implementation Decisions layout

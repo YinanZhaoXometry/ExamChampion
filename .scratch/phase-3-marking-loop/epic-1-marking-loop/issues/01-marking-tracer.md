@@ -14,7 +14,7 @@ Spec: [spec.md](../spec.md) · UI:
 
 **Blocked by:** None (phase-2 tables are on `main`).
 
-**Status:** ready-for-agent
+**Status:** done
 
 - [x] /marking lists sessions with date, grade chip, count, status badge; empty state points to the picker
 - [x] /marking/[id] renders the session's items as tap rows; tap toggles the danger state

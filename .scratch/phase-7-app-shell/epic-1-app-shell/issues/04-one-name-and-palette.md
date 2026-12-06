@@ -6,7 +6,7 @@ Spec: [spec.md](../spec.md) (Implementation Decisions: tab titles through one te
 
 **Blocked by:** 02-chinese-screens, 03-math-screens.
 
-**Status:** ready-for-agent
+**Status:** done
 
 - [x] the tab reads `<name> | Exam Champion` on 字庫, 列印練習紙, 批改, the marking view, 數學, 題庫, 學習本, 練習, 列印練習 (list and detail), 設定, 題庫管理後台 and 登入; the 語文 Sheet preview's tab is the bare `Exam Champion`
 - [x] the printed 訂正單's header reads Exam Champion

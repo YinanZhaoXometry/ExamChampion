@@ -6,7 +6,7 @@ Spec: [spec.md](../spec.md) (Testing Decisions) · IDs: all.
 
 **Blocked by:** 01-shell-tracer, 02-chinese-screens, 03-math-screens, 04-one-name-and-palette, 05-plain-words, 06-not-found-and-error, 07-docs-and-spines.
 
-**Status:** ready-for-agent
+**Status:** done
 
 - [x] no hand-rolled header, dead header prop or duplicated shell class list remains
 - [x] the spec's verification by running the app runs once more on the final tree: typecheck, lint, unit tests, production build, every signed-in screen signed in and signed out, phone width, the two print views, the two root pages

@@ -6,7 +6,7 @@ Spec: [spec.md](../spec.md) (Implementation Decisions: the legacy claim) · IDs:
 
 **Blocked by:** 04-ownership.
 
-**Status:** ready-for-agent
+**Status:** done
 
 - [x] with owner-less rows in the database and an account given, the command assigns every one of them to that account and prints how many 生字詞 and how many Sheets it moved
 - [x] after the claim, that account's List shows the claimed 生字詞 with their states and hints, and /marking lists the claimed Sheets, which open and print as before

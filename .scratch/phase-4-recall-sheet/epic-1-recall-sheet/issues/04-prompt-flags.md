@@ -14,7 +14,7 @@ preview, the owner's reference label) · UI:
 
 **Blocked by:** 03-hint-edit.
 
-**Status:** ready-for-agent
+**Status:** done
 
 - [x] a one-character 生字詞 with no hint shows 單字未有提示; a word never does
 - [x] the flag goes while the owner types a hint into it, before the field is left

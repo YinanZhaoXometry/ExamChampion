@@ -23,9 +23,30 @@ The school grade a 生字詞 is filed under; the fixed set 小一…小六.
 _Avoid_: level, class
 
 **known / not known (已會 / 未會)**:
-The state of a 生字詞. New entries start not known; only marking changes it
-after creation.
+The state of a 生字詞. New entries start not known; marking changes it after
+creation — and, since phase 11 (2026-12-06), so does the owner, by 標回未會
+on the List. Not known is what either kind of Sheet picks; known is not the
+end of the word: see review.
 _Avoid_: mastered, learned, shaky
+
+**review (複習)**:
+The check a known 生字詞 comes back for on a 默寫 Sheet (phase 11). The
+schedule — three days after it became 已會, then 7, 14 and 30 days after each
+pass — is the coach's default of 2026-12-05, open to the owner's veto. A
+passed review moves the word one step; a failed one (the owner taps it on the
+Sheet, or sets it back by hand) makes it not known and the count starts over.
+_Avoid_: test, revision, spaced repetition
+
+**待複習 (due for review)**:
+What a known 生字詞 shows as once its review is due: on the List's chip, and
+as its own group on the 默寫 picker, ticked by default. Display only — the
+state on the row is still known.
+_Avoid_: pending, expired, due card
+
+**穩固 (settled)**:
+What a known 生字詞 shows as after it passed all four reviews; nothing more
+is scheduled for it. Display only.
+_Avoid_: mastered, permanent, done
 
 **Batch**:
 The 生字詞 picked for one Sheet.
@@ -47,6 +68,12 @@ A text a user gives a 生字詞 so the child can tell which one its pinyin means
 such as a word it belongs in. Kept on the 生字詞; printed on recall Sheets
 only, with every character the Sheet asks for hidden.
 _Avoid_: clue, note, gloss
+
+**corrected reading (拼音改正)**:
+A pinyin line the owner typed over a Sheet's prompt. Kept on the Sheet item
+and — since phase 11 — on the 生字詞 the way the hint is, so the next Sheet
+carries it; an empty one means derive the reading again.
+_Avoid_: override, custom pinyin
 
 **user (用戶)**:
 A parent who signed up, with an email and a password or — since the 數學

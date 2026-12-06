@@ -11,7 +11,7 @@ Spec: [spec.md](../spec.md) · IDs: — (build-quality pass; behavior frozen to
 
 **Blocked by:** 01-recall-tracer, 02-kind-picker, 03-hint-edit, 04-prompt-flags.
 
-**Status:** ready-for-agent
+**Status:** done
 
 - [x] all tests still green and typecheck and lint clean; no behavior change (the Done-when checks of 01–04 still hold)
 - [x] the 抄寫 and 默寫 previews render through one block shell, differing only in what each block shows

@@ -8,7 +8,7 @@ Spec: [spec.md](../spec.md) (Implementation Decisions: reading the session, two 
 
 **Blocked by:** 01-auth-tracer.
 
-**Status:** ready-for-agent
+**Status:** done
 
 - [x] signed out, a visit to /list, /print, /print/[id], /marking or /marking/[id] lands on `/login` with `callbackURL` set; signing in returns to that page
 - [x] signed in, every one of those screens opens and shows the signed-in email and 登出 in its header

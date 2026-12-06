@@ -23,6 +23,8 @@ Responsive web, desktop-first, phone-usable, zh-Hant only, light theme only. No 
 
 Two people sit at the screen, one at a time. On 語文 screens it is the parent, who operates everything while the child only ever writes on paper (stage-1 RULE-1). On 數學 screens it is the student, who practises and reports 對 or 錯 under the parent's management, on the one account a family shares (數學 PRD, A8). The shell is the one part both read.
 
+Superseded in part in phase 11 (2026-12-06), by the owner's decision of 2026-12-05, 「紙上为主」: 數學 now leads with 列印練習 — the child writes on paper and the parent grades, as on 語文 — and the screen route (單題死磕) is the optional one. The sentence above still says who sits at the screen when that route is taken. The decision is `docs/adr/0001-math-leads-on-paper.md`.
+
 This spine owns the page shell, the subject switch, the subject nav, the screen actions in the bar, the user corner, the tab title, the not-found and error answers, and the token set of the whole app. It supersedes in the five earlier spine pairs, and only: their `page-shell` component; the "reached from" of the 字庫's header bar, the picker's 列印 link and the sessions list's 批改 link, all three now the subject nav; and three lines of ux-users that phase 6 made stale ("There is no settings screen", "No social sign-in buttons", the corner on five 語文 headers). Everything else in them stands.
 
 Routes are unchanged: 語文 at the root (`/list`, `/print`, `/marking`), 數學 under `/math`, `/admin` where it is, the proxy's protected prefixes as they are. One subject sits at the root and the other under a prefix; that asymmetry is noted, not changed (the stage-1 and stage-2 screens, tests and spines are written against these paths).

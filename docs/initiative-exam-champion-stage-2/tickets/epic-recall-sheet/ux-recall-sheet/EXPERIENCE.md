@@ -28,7 +28,7 @@ Superseded in part by `docs/initiative-exam-champion-stage-3/tickets/epic-app-sh
 
 - The kind is chosen once per Sheet and stored on it; a Sheet cannot change kind afterwards.
 - Sheets made before this stage read as 抄寫.
-- Only 未會 rows appear on the picker, whichever kind is chosen.
+- Only 未會 rows appear on the picker, whichever kind is chosen. (Superseded in part in phase 11, 2026-12-06: a 默寫 Sheet also takes the 已會 words due for review — stage-2 OQ-10.)
 
 ## Voice and Tone
 

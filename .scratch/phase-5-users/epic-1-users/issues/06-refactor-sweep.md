@@ -6,7 +6,7 @@ Spec: [spec.md](../spec.md) · IDs: — (build-quality pass; behavior frozen to 
 
 **Blocked by:** 01-auth-tracer, 02-login-page, 03-guard-and-corner, 04-ownership, 05-legacy-claim.
 
-**Status:** ready-for-agent
+**Status:** done
 
 - [x] all tests still green and typecheck and lint clean; no behavior change (the Done-when checks of 01–05 still hold)
 - [x] the session read is one function, called first in every page and action; an ownership filter is one helper, not a hand-written `and(...)` in each query

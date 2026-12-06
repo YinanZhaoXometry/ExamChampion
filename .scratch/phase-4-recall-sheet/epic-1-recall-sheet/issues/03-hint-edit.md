@@ -15,7 +15,7 @@ hint, the List dialog, preview data) · UI:
 
 **Blocked by:** 01-recall-tracer.
 
-**Status:** ready-for-agent
+**Status:** done
 
 - [x] 單個錄入 saves the 提示 with a new 生字詞 and with an edited one; leaving it blank clears the hint
 - [x] the 默寫 preview's pinyin is correctable and persists, as on a 抄寫 Sheet

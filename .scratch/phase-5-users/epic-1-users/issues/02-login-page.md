@@ -9,7 +9,7 @@ Spec: [spec.md](../spec.md) (Implementation Decisions: signing up and in, what t
 
 **Blocked by:** 01-auth-tracer.
 
-**Status:** ready-for-agent
+**Status:** done
 
 - [x] `/login` shows the 登入 form by default; 沒有帳號？註冊 switches to 註冊 and the URL carries `?mode=signup`; a refresh keeps the mode
 - [x] an empty email or password shows its line under the field and sends nothing; a sign-up password under eight characters is refused the same way

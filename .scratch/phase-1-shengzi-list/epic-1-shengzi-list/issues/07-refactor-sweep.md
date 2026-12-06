@@ -15,7 +15,7 @@ slices 02–06).
 **Blocked by:** 02-add-single, 03-paste-batch, 04-list-view, 05-filters,
 06-edit-remove.
 
-**Status:** ready-for-agent
+**Status:** done
 
 - [x] all tests still green after the sweep; no behavior change (Done-when checks of 02–06 still pass)
 - [x] duplicated logic consolidated; grade set and state labels defined exactly once

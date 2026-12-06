@@ -25,6 +25,7 @@ Superseded in part by `docs/initiative-exam-champion-stage-3/tickets/epic-app-sh
 | Preview `/print/[id]` | 生成練習紙 | Print toolbar (返回字庫, 列印, `print:hidden`) + the sheet: one block per 生字詞, ten per A4 page |
 
 - Only 未會 rows appear on the picker (R4: pick any 生字詞 that is not known); a grade with none renders its empty state 已全部掌握.
+- Superseded in part in phase 11 (2026-12-06): on a 默寫 Sheet the picker also shows the 已會 words due for review, as a 待複習 group above the 年級.
 - Per-section 全選本組 selects that grade's rows; a clear-all link resets.
 - A 生字詞 already on an open (unmarked) session still appears — batches may overlap; the owner decides.
 

@@ -14,7 +14,7 @@ Voice and Tone, State Patterns, Accessibility Floor · IDs: R1, FR-1, RULE-3
 
 **Blocked by:** 01-scaffold-tracer.
 
-**Status:** ready-for-agent
+**Status:** done
 
 - [x] adding a new 生字詞 with a 年級 puts it in the List, state 未會, correct 年級 section
 - [x] duplicate text (trimmed) anywhere in the List is refused inline with everything typed retained, per the UX error pattern

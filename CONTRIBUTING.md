@@ -168,8 +168,31 @@ git worktree add ../exam-champion-phase-<N>-<lane> -b phase/<N>-<slug>/<lane> ph
 git worktree remove ../exam-champion-phase-<N> && git branch -d phase/<N>-<slug>
 ```
 
-## 4. Current state (2026-12-01)
+## 4. Current state (2026-12-06)
 
+- **Phase 11 built (2026-12-06).** The gap review of 2026-12-05 (the owner:
+  「我感觉我的理解跟我的实际需求与实际做出来的有差距」) and their two answers
+  turned both halves. 數學 leads on paper (the owner: 「紙上为主」): `/math`
+  opens on a 列印練習 card and the 學習本's detail pane prints first; 單題死磕
+  stays as the screen option (`docs/adr/0001-math-leads-on-paper.md`). 語文's
+  已會 is no longer the end: a known 生字詞 returns on a 默寫 Sheet as 待複習,
+  marking moves it along the coach's schedule (3, 7, 14, 30 days, then 穩固),
+  標回未會 sets one back by hand, and a pinyin correction is kept on the
+  生字詞 (migration 0010 — the List reads its columns, so apply it before the
+  first request). The owner's child reads pinyin (「普教中，读得懂」), so the
+  默寫 prompt stays. Spec and issues:
+  `.scratch/phase-11-paper-first-review/`. Out of scope, as the review found
+  them: 我的年級 living on `/math/settings`, recommendations over private
+  questions, 批量重練, editing questions in `/admin`, the AI key, the HK
+  glyph forms (OQ-4, parked).
+- **Phases 8–10 built (2026-12-03).** Same day, on the owner's orders; not
+  listed here until 2026-12-06. 8: 我的年級 as a setting, the Sheet as one
+  row per 生字詞 (a 14mm 田字格 per character, its pinyin above it), 每字寫幾遍
+  (migration 0009). 9: the synapse design system and the `AppShell` sidebar
+  (phase 7's header bar is gone), a login card that names the product, the
+  landing at `/`; its regression — the sidebar hid 數學 from 語文 screens —
+  was fixed the same day. 10: the 字庫 follows 我的年級 and has no grade
+  filter. The owner's words are in AGENTS.md §What this is.
 - **Phase 7 built (2026-12-01).** Stage 3, the shell of the merged app, is
   merged on `main`: every signed-in screen of 語文 and 數學 wears one header
   bar — the screen's name, its own actions, the subject switch 語文｜數學,

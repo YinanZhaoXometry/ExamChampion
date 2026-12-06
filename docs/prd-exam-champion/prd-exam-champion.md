@@ -89,6 +89,9 @@ Realized by FR-1, FR-4, FR-5, FR-6 and FR-7.
 
 - FR-4. The owner can pick into a Batch any 生字詞 that is not known; the
   not-known ones are visible while picking. The owner's example is 20.
+  (2026-12-06, phase 11: on a 默寫 Sheet the owner can also pick a known
+  生字詞 whose review is due — stage-2 OQ-10, on the coach's default; a 抄寫
+  Sheet still takes the not-known ones only.)
 
 **Make the Sheet**
 
@@ -109,7 +112,14 @@ Realized by FR-1, FR-4, FR-5, FR-6 and FR-7.
 - RULE-2. All text the app shows and prints is Traditional Chinese.
 - RULE-3. Every 生字詞 is known or not known. It becomes known when a Sheet
   it is on is marked and the owner does not mark it; it becomes not known
-  when the owner marks it.
+  when the owner marks it — or when the owner sets it back by hand from the
+  List (標回未會; added 2026-12-06, phase 11).
+- RULE-7. A known 生字詞 returns for review on a 默寫 Sheet: three days
+  after it became known, then 7, 14 and 30 days after each pass. A passed
+  review moves it one step along; a failed one makes it not known.
+  [Added 2026-12-06, phase 11. A coach default of 2026-12-05: stated to the
+  owner before they ordered the phase and not opposed — not the owner's
+  decision; the numbers are open to their veto.]
 
 ## Non-goals
 
@@ -157,7 +167,11 @@ All are the owner's to answer.
    which the owner has not said. Needed before the recall Sheet is built;
    blocks FR-6. Deferred by the owner on 2026-11-25. Still the owner's on
    2026-11-27: the stage-2 PRD (its FR-9, Open questions) passes this gate
-   on a tagged default.
+   on a tagged default. **Answered 2026-12-05 by the owner** — asked
+   「学校中文是普教中还是粵教中，孩子读得懂汉语拼音吗？」 they said
+   「普教中，读得懂」: the school teaches Chinese in Putonghua and the child
+   reads pinyin, so the recall Sheet's pinyin prompt stays as built.
+   Recorded 2026-12-06 (phase 11).
 2. OQ-2. On a recall Sheet, what tells the child which character to write
    when one pinyin matches many? Needed before the recall Sheet is built;
    blocks FR-6. Taken up on 2026-11-27 by the stage-2 PRD (its FR-9, FR-10),

@@ -12,7 +12,7 @@ UX spines Component Patterns (Sheet block), State Patterns (pinyin corrected)
 
 **Blocked by:** 01-sheet-tracer.
 
-**Status:** ready-for-agent
+**Status:** done
 
 - [x] editing a block's pinyin and leaving the field persists it; the printed sheet uses the edited value
 - [x] re-printing the same session later shows the corrected pinyin (session snapshot semantics)

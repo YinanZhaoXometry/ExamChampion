@@ -15,7 +15,7 @@ Spec: [spec.md](../spec.md) · UI:
 
 **Blocked by:** None (can start immediately).
 
-**Status:** ready-for-agent
+**Status:** done
 
 - [x] one migration adds the Sheet's kind (default 抄寫) and the 生字詞's hint (empty by default); a Sheet made before opens and prints as 抄寫
 - [x] the sheet seed can make one 默寫 Sheet whose two 生字詞 carry a hint each, idempotent

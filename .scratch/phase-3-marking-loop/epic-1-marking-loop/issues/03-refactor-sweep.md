@@ -10,7 +10,7 @@ Spec: [spec.md](../spec.md) · IDs: — (build-quality pass; behavior frozen to
 
 **Blocked by:** 01-marking-tracer, 02-complete-marking.
 
-**Status:** ready-for-agent
+**Status:** done
 
 - [x] all tests still green; no behavior change (Done-when checks of 01–02 still pass)
 - [x] marking modules match the spec's Implementation Decisions layout

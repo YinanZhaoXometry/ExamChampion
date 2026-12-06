@@ -6,7 +6,7 @@ Spec: [spec.md](../spec.md) (Implementation Decisions: one page shell component;
 
 **Blocked by:** 01-shell-tracer.
 
-**Status:** ready-for-agent
+**Status:** done
 
 - [x] /print, /print/[id], /marking and /marking/[id] wear the shell; no link to another screen remains in the bar of a 語文 screen
 - [x] 批改 is one tap from /list and /print; 列印練習紙 is one tap from /list and /marking

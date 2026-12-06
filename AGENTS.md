@@ -81,6 +81,38 @@ marks, is unit-tested); `src/app/retired-values.test.ts` reads `src` for the
 colors and the name the design retired. The inside of the 數學 screens still
 has no spine: their Traffic Lights are told by color alone.
 
+Phases 8–10 (2026-12-03, on the owner's orders of that day; all three merged
+the same day) had no paragraph here until 2026-12-06. Phase 8: 我的年級
+stored in `user_settings.grade` (its first home was a select in the 字庫
+header, replaced by phase 10), the Sheet as one row per 生字詞 with one 14mm
+田字格 per character and that character's pinyin above it, and 每字寫幾遍 1–5
+on the picker (migration 0009); the owner's words are in
+`.scratch/phase-8-vocab-grade-sheet-grid/…/spec.md`. Phase 9: the synapse
+design system — its token set in `globals.css`, the shadcn subset in
+`src/components/ui`, the `AppShell` sidebar in place of stage 3's header bar,
+a login card that names the product, the landing at `/` — on the owner's pick
+「照搬 synapse 体系」; its regression (the sidebar hid 數學 from every 語文
+screen; the owner's report 「数学的功能没有了」) was fixed the same day
+(`.scratch/bug-sidebar-subject-switch/`). Phase 10: the 字庫 has no grade
+filter — it shows 我的年級's 生字詞 alone, and the grade is set in 設定
+(`/math/settings`), on the owner's words 「另外关于字库我不需要一个按照年级筛选的东西，我只需要设置我是几年级的学生即可，然后就会展示我这个年级的生字，年级应该是在设置里设置的内容，作为用户信息」.
+
+Phase 11 (2026-12-06) turns both halves to what the owner asked for in the
+gap review of 2026-12-05, on their order 「完成上述的 Phase 11 的修复清单的 plan」. **數學 leads on paper**: asked 「數學这一半，你想要的主干是哪一条？」 they chose 「紙上为主」, the option described to them as: 跟語文一致：首頁和學習本以「生成列印練習」为主入口，孩子只写纸、家长批改；屏幕练习（單題死磕）降为可选. So `/math` leads with a 列印練習 card and the 學習本's detail pane
+prints first; 單題死磕 stays as the screen option
+(`docs/adr/0001-math-leads-on-paper.md`). **語文: 已會 is no longer the end**:
+a known 生字詞 comes back on a 默寫 Sheet (the picker's 待複習 group), marking
+moves it along — a pass to the next interval, a miss back to 未會 — and
+標回未會 on the List sets one back by hand (four columns on `shengzi`,
+migration 0010). On pinyin, asked 「学校中文是普教中还是粵教中，孩子读得懂汉语拼音吗？」, the owner said 「普教中，读得懂」: the 默寫 prompt stays as built
+(stage-1 OQ-1 answered). The review itself, and these details of it, are the
+coach's defaults of 2026-12-05 — stated to the owner before they ordered the
+phase and not opposed, so open to their veto and never to be cited as their
+decision: the schedule (3, 7, 14, 30 days, then 穩固), the labels 待複習 and
+穩固, the group ticked by default, the pinyin correction saved to the 生字詞;
+and on the 數學 card, 10 questions by default and `pickForPrint`'s order.
+Tracker: `.scratch/phase-11-paper-first-review/`.
+
 Application code exists since Phase 1 (2026-11-27): see Commands below for
 the stack and scripts, and docs/project-structure.md for the layout. The env
 vars are in §State truth. Repo shape: single repo, single context. One
@@ -116,7 +148,8 @@ Application commands (from `package.json`; install first with
     pnpm test            # vitest unit tests (each domain's pure seams)
     pnpm typecheck       # tsc --noEmit
     pnpm lint            # eslint
-    pnpm db:generate     # drizzle-kit: generate migrations from src/db/schema.ts
+    pnpm db:generate --name <slug>   # drizzle-kit: generate migrations from src/db/schema.ts
+                         # (--name gives the file its name; without it drizzle-kit invents one)
     pnpm db:migrate      # drizzle-kit: apply migrations (needs .env.local)
     pnpm seed:dev        # dev seed: one hardcoded 生字詞, idempotent
     pnpm seed:sheet recall  # dev seed: one copy Sheet with two items; with `recall`, a 默寫 Sheet

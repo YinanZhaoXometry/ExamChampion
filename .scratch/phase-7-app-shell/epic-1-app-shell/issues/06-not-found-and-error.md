@@ -6,7 +6,7 @@ Spec: [spec.md](../spec.md) (Implementation Decisions: a not-found page and an e
 
 **Blocked by:** 01-shell-tracer.
 
-**Status:** ready-for-agent
+**Status:** done
 
 - [x] an address that does not exist answers 找不到這一頁 in Traditional Chinese: inside the shell when signed in, a bare card with 返回字庫 when signed out
 - [x] a 數學 detail page whose id is not the user's answers the same page, with 返回首頁 under /math

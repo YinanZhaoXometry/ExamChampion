@@ -12,7 +12,7 @@ labels) · UI: [EXPERIENCE.md](../../../../docs/initiative-exam-champion-stage-2
 
 **Blocked by:** 01-recall-tracer.
 
-**Status:** ready-for-agent
+**Status:** done
 
 - [x] the switch is a real radio group (fieldset with a legend) above the 年級 sections, two options each with its one-line note; 抄寫 is selected on load
 - [x] 生成練習紙 with 默寫 chosen creates a Sheet that opens as 默寫; with 抄寫, one that opens as 抄寫

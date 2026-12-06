@@ -6,7 +6,7 @@ Spec: [spec.md](../spec.md) (Implementation Decisions: auth library, the auth do
 
 **Blocked by:** None (can start immediately).
 
-**Status:** ready-for-agent
+**Status:** done
 
 - [x] one migration adds the user, session, account and verification tables; no existing table changes
 - [x] the auth instance allows email and password only: eight characters at least, no email verification, no social provider

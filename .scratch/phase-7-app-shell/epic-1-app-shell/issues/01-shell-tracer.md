@@ -6,7 +6,7 @@ Spec: [spec.md](../spec.md) (Implementation Decisions: one page shell component;
 
 **Blocked by:** None (can start immediately).
 
-**Status:** ready-for-agent
+**Status:** done
 
 - [x] the shell's model is pure and tested: the subject of every route (the five 語文 screens, the seven 數學 screens, `/admin` → none, an unknown path → none); the child-to-parent mapping (a Sheet preview → 列印練習紙, a marking view → 批改, 練習 → 學習本, a 列印練習 detail → 列印練習); the two rows in order and labels
 - [x] the signed-in user the session read returns carries the name and the role; the corner's name is a pure function with tests: Google's name kept, an email shown as it is, 匿名 never

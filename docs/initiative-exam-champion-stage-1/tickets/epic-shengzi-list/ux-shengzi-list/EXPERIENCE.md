@@ -53,7 +53,7 @@ Behavioral. Visual specs live in `DESIGN.md`, section Components.
 | Edit dialog | Row edit action | The 單個錄入 dialog, prefilled with the row's word and grade. Same pending, error, and refresh behavior. |
 | Remove | Row remove action 刪除 | `window.confirm(確定刪除？)` → hard delete, no undo. The owner corrects a mistake by re-adding. |
 | Grade section | List body | Fixed 小一→小六 order; header carries the grade chip and 共 N 個. [ASSUMPTION: section counts respect the active filter, showing the filtered total] |
-| State badge | Every row | Read-only in this epic: only marking (epic-marking-loop) changes state after creation. No toggle exists on this screen. |
+| State badge | Every row | Read-only in this epic: only marking (epic-marking-loop) changes state after creation. No toggle exists on this screen. (Superseded in part in phase 11, 2026-12-06: the badge also shows 待複習 and 穩固, and a 已會 row offers 標回未會.) |
 | Filter pills | Filter row | One active pill per group; a click updates the list and the URL together. |
 
 ## State Patterns
