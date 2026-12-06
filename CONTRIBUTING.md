@@ -170,7 +170,8 @@ git worktree remove ../exam-champion-phase-<N> && git branch -d phase/<N>-<slug>
 
 ## 4. Current state (2026-12-06)
 
-- **Phase 11 built (2026-12-06).** The gap review of 2026-12-05 (the owner:
+- **Phase 11 built and merged (2026-12-06, `ddfb3ba`).** The gap review of
+  2026-12-05 (the owner:
   「我感觉我的理解跟我的实际需求与实际做出来的有差距」) and their two answers
   turned both halves. 數學 leads on paper (the owner: 「紙上为主」): `/math`
   opens on a 列印練習 card and the 學習本's detail pane prints first; 單題死磕
@@ -184,7 +185,9 @@ git worktree remove ../exam-champion-phase-<N> && git branch -d phase/<N>-<slug>
   `.scratch/phase-11-paper-first-review/`. Out of scope, as the review found
   them: 我的年級 living on `/math/settings`, recommendations over private
   questions, 批量重練, editing questions in `/admin`, the AI key, the HK
-  glyph forms (OQ-4, parked).
+  glyph forms (OQ-4, parked). Not on production at the day's end: migration
+  0010 has to reach Neon before this code deploys, and the Neon connection
+  was blocked (§6, the proxy rule).
 - **Phases 8–10 built (2026-12-03).** Same day, on the owner's orders; not
   listed here until 2026-12-06. 8: 我的年級 as a setting, the Sheet as one
   row per 生字詞 (a 14mm 田字格 per character, its pinyin above it), 每字寫幾遍
@@ -498,6 +501,21 @@ rule.>
   carries the action's return value. This is the way to reach what the
   screen offers no button for — phase 11 used it to fire 完成批改 twice at
   one Sheet at once and read one `ok` and one `already_marked`.
+- **Neon answers `write CONNECTION_CLOSED` again** (2026-12-06): Clash Verge
+  came back from a restart without the `DOMAIN-SUFFIX,neon.tech,DIRECT` rule,
+  although the global merge file still carries it — the core's controller
+  (`curl --unix-socket /var/run/clash-verge-service/users/501/verge-mihomo.sock
+  -H "Authorization: Bearer <its secret>" http://localhost/rules`) listed 516
+  rules and none named neon. The runtime config is root-owned: nothing but the
+  owner's 重新激活 in the Verge UI — or re-selecting the profile — puts the
+  rule back. Ask for that click. Do not switch the proxy's mode or patch its
+  config to get past it. Until then no migration reaches Neon.
+- **`main` runs against Neon from the main checkout** (2026-12-06): its
+  `.env.local` points at production, so once a phase whose pages read new
+  columns is merged, every run on `main` and every deploy of it fails until
+  the phase's migration has reached Neon. Apply the migration there first —
+  the migrator with `prepare: false` against the pooled URL, run from the
+  main checkout so its `src/db/migrations` is the one read — then deploy.
 
 ## 7. AI agent collaboration rules
 

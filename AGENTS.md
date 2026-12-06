@@ -111,7 +111,11 @@ phase and not opposed, so open to their veto and never to be cited as their
 decision: the schedule (3, 7, 14, 30 days, then 穩固), the labels 待複習 and
 穩固, the group ticked by default, the pinyin correction saved to the 生字詞;
 and on the 數學 card, 10 questions by default and `pickForPrint`'s order.
-Tracker: `.scratch/phase-11-paper-first-review/`.
+Tracker: `.scratch/phase-11-paper-first-review/`. Merged to `main` the same
+day (`ddfb3ba`). The owner chose 「顺手上线」 for the finishing — migration
+0010 on Neon, then a Vercel redeploy — and it was still to do at the day's
+end: the Neon connection waits on a proxy rule only the owner can reactivate
+(CONTRIBUTING §6), and the new code must not deploy before its migration.
 
 Application code exists since Phase 1 (2026-11-27): see Commands below for
 the stack and scripts, and docs/project-structure.md for the layout. The env
