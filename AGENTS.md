@@ -117,6 +117,38 @@ day (`ddfb3ba`). The owner chose 「顺手上线」 for the finishing — migrat
 end: the Neon connection waits on a proxy rule only the owner can reactivate
 (CONTRIBUTING §6), and the new code must not deploy before its migration.
 
+Phase 12 (the owner's list of 2026-12-06, built and merged to `main` on
+2026-12-07) is that list on the Sheet and on 批改, ordered as written:
+「列印练习纸的页面：默写功能 需要支持一键选择多个生
+字，比如15个，这个数量可以设置并且记忆在用户的个人设置中。另外选中的字，预览
+练习纸的时候每个字之间间隔太大，点击打印以后也是…另外这个打印预览内容和纸
+张边缘之间没有任何margin」 and 「批改列表需要支持删除，批改里面的字现在一个
+字一行太占位置，可以调整成多个字一行，但是需要方便鼠标点击。批改页面也需要
+有个入口重新预览已经生成好的练习纸并重新打印。」 Tracker:
+`.scratch/phase-12-sheet-pick-marking/` (two epics: the Sheet, 批改). **一鍵
+選字**: one button on the picker ticks a saved count of 未會 生字詞 — the count
+is the user's own, `user_settings.sheet_pick_count` (migration 0011), changed
+on 設定 beside 年級. **The 默寫 Sheet packs**: `layoutRecall` runs the words
+side by side and wraps them, rows to a page by height; stage 1's grid of two
+columns × five rows, which phase 8's smaller block left spread over the page,
+is gone. 抄寫's layout is the owner's pick of 2026-12-03 and is untouched.
+**The page draws its own margin**: the preview page prints with an `@page`
+of its own that says `margin: 0` and pads each page 14mm itself — a print
+dialog set to no margins overrides whatever `@page` asks for, which is how
+the Sheet reached the paper's edge; the 數學 sheets still print on the global
+14mm. **批改**: the words are tiles several to a row, a wide button each; a
+card of `/marking` offers 刪除 — the Sheet and its items go, the words keep
+the states their marking gave — and both the card and the marking view's
+header link to the Sheet's preview, where 列印 is. Coach defaults of the day,
+open to the owner's veto and never to be cited as their decision: the gaps
+(6mm between two words, 4mm between two rows, a 6mm slot for the hint above
+every block); the count's default of 15 and its range 5–30; which words 一鍵
+選字 takes (the List's order) and that it replaces the ticked 未會 words, on
+a 抄寫 Sheet too; delete as a real delete behind a confirm; a card naming its
+Sheet's first eight words. Production has none of it as of 2026-12-07: it
+waits on the same proxy rule as phase 11, and migrations 0010 and 0011 have
+to reach Neon before this code deploys.
+
 Application code exists since Phase 1 (2026-11-27): see Commands below for
 the stack and scripts, and docs/project-structure.md for the layout. The env
 vars are in §State truth. Repo shape: single repo, single context. One

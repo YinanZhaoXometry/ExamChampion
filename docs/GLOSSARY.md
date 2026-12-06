@@ -81,6 +81,14 @@ features came in, by the owner's decision of 2026-11-30 — through Google. Owns
 one List and its Sheets. The owner is the user who builds the app.
 _Avoid_: account, family
 
+**一鍵選字 (quick pick)**:
+The picker's one button (phase 12, the owner's request of 2026-12-06): it
+ticks the saved number of not-known 生字詞, the first in the List's order —
+and on a 默寫 Sheet the words due for review before them. The number is the
+user's own setting, 一鍵選字數量, on 設定; its default of 15 and its range
+5–30 are the coach's defaults of that day.
+_Avoid_: auto-select, select all, batch pick
+
 **duplicate (重複)**:
 A 生字詞 whose trimmed text already exists anywhere in the List, whatever its
 年級; duplicates are skipped at entry, and moving between grades is an edit.

@@ -168,8 +168,24 @@ git worktree add ../exam-champion-phase-<N>-<lane> -b phase/<N>-<slug>/<lane> ph
 git worktree remove ../exam-champion-phase-<N> && git branch -d phase/<N>-<slug>
 ```
 
-## 4. Current state (2026-12-06)
+## 4. Current state (2026-12-07)
 
+- **Phase 12 built and merged (2026-12-07; ordered 2026-12-06).** The owner's
+  list on the 列印練習紙 page and on 批改, as written. 一鍵選字: one button on
+  the picker ticks a saved count of 未會 生字詞 (`user_settings.sheet_pick_count`,
+  migration 0011, changed on 設定). A 默寫 Sheet packs its words side by side
+  and wraps them — stage 1's two columns × five rows, which phase 8's smaller
+  block left spread over the page, are gone — and each page of the 語文 Sheet
+  draws its own 14mm margin: the preview page prints with an `@page` of its
+  own that says `margin: 0`, because a print dialog set to no margins
+  overrides whatever `@page` asks for (§6). 批改: the words are tiles several
+  to a row; a card of /marking offers 刪除 and links to the Sheet's preview,
+  as the marking view's header does. The coach's defaults are listed in
+  AGENTS.md §What this is. Spec and issues:
+  `.scratch/phase-12-sheet-pick-marking/`. Not on production: with phase
+  11's, migrations 0010 and 0011 have to reach Neon before this code deploys
+  (§6, the proxy rule). Found on the way and left as it was: the 數學 sheets
+  rely on the global `@page` margin and would lose it the same way.
 - **Phase 11 built and merged (2026-12-06, `ddfb3ba`).** The gap review of
   2026-12-05 (the owner:
   「我感觉我的理解跟我的实际需求与实际做出来的有差距」) and their two answers
@@ -282,9 +298,9 @@ git worktree remove ../exam-champion-phase-<N> && git branch -d phase/<N>-<slug>
 | --- | --- | --- | --- |
 | `src/features/auth/` | sign-in: the auth library's four tables (schema, `user.role`), the auth instance (email + password, and Google when its keys are set; no image, no IP address, no user agent stored), the session read (`requireUser`, and `requirePageUser` for pages; the user's id, email, name and role), the browser client, the /login card and its pure form seams, the names shown for a user (the 題庫's; the page shell's corner) | writes only its own tables; sets no other domain's data | stage-2 PRD FR-12, RULE-5, RULE-6 (the provider widened by the owner, 2026-11-30); UX spines `ux-users/`; math-champion AD-4 |
 | `src/features/list/` | the 生字詞 record: schema, queries, entry and hint validation/parse (pure seam), view/filters, dialogs and pills | the only write path to a 生字詞's text, 年級 and hint outside the Sheet preview (server actions: add single/batch, update, remove) | PRD FR-1 to FR-3, RULE-1 to RULE-3; stage-2 PRD FR-10; UX spines `ux-shengzi-list/`, `ux-recall-sheet/`; glossary |
-| `src/features/sheet/` | the Sheet: print-session schema (kind, status), the printed hint (`printedHint`, flags; pure seams), session planning, layout, pinyin, marking seam (`applyMarking`), picker, preview blocks and marking view | print sessions and items (create, pinyin, kind); a 生字詞's hint from the preview only; its state (marking, RULE-3) | PRD FR-4 to FR-7; stage-2 PRD FR-8 to FR-11, RULE-4; UX spines `ux-sheet-print/`, `ux-marking-loop/`, `ux-recall-sheet/` |
+| `src/features/sheet/` | the Sheet: print-session schema (kind, status), the printed hint (`printedHint`, flags; pure seams), session planning, layout (`layoutRecall` packs a 默寫 page, `layoutSheet` counts a 抄寫 one), pinyin, marking seam (`markingTargets`), picker-model and picker, preview blocks, the marking view, the session card | print sessions and items (create, pinyin, kind; delete since phase 12, which leaves every 生字詞 as it is); a 生字詞's hint from the preview only; its state (marking, RULE-3); the user's 一鍵選字數量 (`updateSheetPickCount`) | PRD FR-4 to FR-7; stage-2 PRD FR-8 to FR-11, RULE-4; UX spines `ux-sheet-print/`, `ux-marking-loop/`, `ux-recall-sheet/` |
 | `src/app/` | route shells (`/login`, `/list`, `/print`, `/print/[id]`, `/marking`, `/marking/[id]`, redirect, loading skeleton), `api/auth/[...all]` (the library's one HTTP entry), `proxy.ts` (the cookie glance), the page shell and its pure model (the bar with the subject switch and the user corner, the subject nav, on every signed-in screen), the root not-found and error pages, `retired-values.test.ts`, global layout; the 數學 shells that came with phase 6: `math/` (`/math`, `/math/book`, `/math/bank`, `/math/practice/[questionId]`, `/math/print`, `/math/print/[sessionId]`, `/math/settings`), `(admin)/admin`, `api/agent/chat`, `api/uploads/presign` | — | UX spines (DESIGN.md tokens; `ux-app-shell/` for the shell); RULE-2; math-champion AD-4 for `/admin` |
-| `src/features/bank/`, `book/`, `practice/`, `print/`, `goals/`, `settings/`, `agent/`, `transitions/`, with `src/lib/` and `src/components/` | 數學, as math-champion built it: its tables, its server actions and writers, the Learning Transition seam each change goes through, the AI and storage seams, the Markdown and diagram renderers | its own tables only; reads the user through `@/features/auth` | Math Champion's PRD and spine, archived under `docs/math-champion/` (`FR-n`, `AD-n`, `B-n`) |
+| `src/features/bank/`, `book/`, `practice/`, `print/`, `goals/`, `settings/`, `agent/`, `transitions/`, with `src/lib/` and `src/components/` | 數學, as math-champion built it: its tables, its server actions and writers, the Learning Transition seam each change goes through, the AI and storage seams, the Markdown and diagram renderers | its own tables only; reads the user through `@/features/auth`. Since phase 12 `settings/` holds 語文's 一鍵選字數量 too, written by `setSheetPickCount` outside the transition | Math Champion's PRD and spine, archived under `docs/math-champion/` (`FR-n`, `AD-n`, `B-n`) |
 
 The rules bind from the first line of code (they did: PRD RULE-1 to RULE-3
 are cited in the epic and the spec). The list domain owns the 生字詞 and its
@@ -516,6 +532,46 @@ rule.>
   the phase's migration has reached Neon. Apply the migration there first —
   the migrator with `prepare: false` against the pooled URL, run from the
   main checkout so its `src/db/migrations` is the one read — then deploy.
+  Phase 12 adds migration 0011 to the same wait (2026-12-07).
+
+- **The printed Sheet began at the paper's edge** (2026-12-06): `@page {
+  margin: 14mm }` does print 14mm — from headless Chrome it does — but a
+  print dialog whose margins are set to none overrides whatever `@page` asks
+  for, and that is what the owner's dialog was set to. A margin the paper
+  must keep is drawn by the page itself: that page prints with `@page {
+  margin: 0 }` and pads its own page boxes. `@page` cannot be scoped by a
+  class, so the 語文 Sheet's preview page renders its own `@page` in a
+  `<style>`; the 數學 sheets still print on the global 14mm.
+- **A field is missing on the first load after an edit** (2026-12-06): after
+  `queries.ts` gained a column, the first request to the page that reads it
+  rendered from the old query — the row had no `sheetPickCount` — and the
+  next refresh had it. Seen twice in one phase, on the dev server only; the
+  cause was not run down. Reload once before trusting a first look at an
+  edited server module, and walk a phase's last check on `pnpm build` +
+  `pnpm start`, which cannot be stale.
+- **`Page.printToPDF`'s margin parameters do not override `@page`**
+  (2026-12-06): with `preferCSSPageSize` the page's own margins win, so a
+  dialog set to no margins cannot be reached through the parameters. Force it
+  from outside — inject `@page { margin: 0 !important }` — and compare
+  `pdftotext -bbox` of the two PDFs with `cmp`. The parameters want doubles:
+  an integer `0` is refused. With `displayHeaderFooter: true` and no page
+  margin, no header or footer prints.
+- **`Network.setCookie` fails with `Sanitizing cookie failed` on a
+  production build** (2026-12-06): without `BETTER_AUTH_URL` the library
+  names its cookie `__Secure-better-auth.session_token` in production, and
+  the `__Secure-` prefix needs `secure: true` on the cookie set over
+  DevTools; the dev server's `better-auth.session_token` does not.
+  `localhost` takes a Secure cookie.
+- **`psql -c` with several statements answers only the last** (2026-12-06):
+  `psql -Atc "select …; select …"` prints the last statement's rows alone,
+  which reads as if the first ones returned nothing. One `-c` per statement.
+- **A multi-line `node -e '…'` edit dies with `parse error`, and a
+  line-indexed edit lands one line low** (2026-12-06): zsh parses the script's
+  braces and quotes before node sees them — feed a script on stdin (`node
+  - <<'EOF' … EOF`). And `lines.splice(n, …)` takes a 0-based index while
+  anchors read from a 1-based listing: every replacement in the directory map
+  landed one line low and kept the old line. Read `git diff` before the
+  commit; a helper that takes a line number subtracts the one itself.
 
 ## 7. AI agent collaboration rules
 

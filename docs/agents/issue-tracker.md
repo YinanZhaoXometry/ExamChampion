@@ -106,6 +106,14 @@ Epic number restarts at 1 inside each Phase, and a Phase may hold more than
 one Epic. Each `spec.md` quotes the owner's words and names the coach's
 defaults as the coach's.
 
+**Ordered as a list (recorded 2026-12-07, phase 12):** the owner wrote the
+requests out themselves — six lines on the 列印練習紙 page and on 批改 — with
+no review and no PRD before them, so there is no BMad epic. One Phase holds
+two Epics (`.scratch/phase-12-sheet-pick-marking/epic-1-sheet/`,
+`epic-2-marking/`), cut along the two screens the owner named. Each
+`spec.md` quotes their lines verbatim, says what was wrong in the code, and
+names the coach's defaults as the coach's.
+
 ## When a skill says "publish to the issue tracker"
 
 Create the file inside the Epic directory, creating directories as needed:

@@ -141,7 +141,8 @@ export function MarkingView({
   if (marked) {
     return (
       <div>
-        <ul className={TILES}>
+        {/* pt-2: the first row's tags stand above their tiles. */}
+        <ul className={cn(TILES, "pt-2")}>
           {items.map((item) => {
             const known = item.state === "known";
             return (
