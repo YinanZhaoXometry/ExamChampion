@@ -9,25 +9,24 @@ import { db } from "@/db";
 import { auth } from "@/features/auth";
 import { getQuestionForUser } from "@/features/bank";
 
+import { PRINT_SESSION_MAX_QUESTIONS } from "./pick";
 import { revalidateKeys } from "./revalidate-keys";
 import { printSessionItems, printSessions } from "./schema";
 
 /**
  * print 葉動作層（AD-1 / epic 07）：
- * - createSession：三入口（book 批量 / bank 單題 / print 選題器）共用建會話口；
+ * - createSession：三入口（book 批量 / bank 單題 / print 選題器）共用建會話口（phase 11 起首頁主角卡是第四個；題數上限與各選題入口同在 pick.ts）；
  * - finishSession：手動提前標記完成；
  * - 逐題批改（屬 Learning Transition：同步更新紅綠燈、消滅進度與推薦快照）
  *   統一走 `features/transitions` 的 `recordAttempt`，底層在單一事務內調用
  *   `print.gradePrintSessionItemInTx` + `practice.recordAttemptInTx`。
  */
 
-const PRINT_SESSION_MAX_QUESTIONS = 100;
-
 const createSessionInputSchema = z.object({
   questionIds: z
     .array(z.uuid("questionId 須為 UUID"))
     .min(1, "至少選擇一道題目")
-    .max(PRINT_SESSION_MAX_QUESTIONS),
+    .max(PRINT_SESSION_MAX_QUESTIONS, `一次最多列印 ${PRINT_SESSION_MAX_QUESTIONS} 題`),
 });
 
 export type CreateSessionInput = z.input<typeof createSessionInputSchema>;

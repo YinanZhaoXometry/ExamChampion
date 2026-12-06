@@ -5,7 +5,10 @@ import { after } from "next/server";
 import { redirect } from "next/navigation";
 
 import { getQuestionsByIds, listTags } from "@/features/bank";
-import { isInBook } from "@/features/book";
+import { getDefaultBook, getBookQuestions, isInBook } from "@/features/book";
+import { createSession } from "@/features/print";
+import { PrintLeadCard } from "@/features/print/lead-card";
+import { pickForPrint } from "@/features/print/pick";
 import { AddToBookButton } from "@/features/book/components";
 import { GoalHero, GoalManager } from "@/features/goals/components";
 import {
@@ -188,12 +191,17 @@ export default async function HomePage() {
   if (!session) redirect("/login");
 
   const userId = session.user.id;
-  const [recent, goals, tags, rule, snapshot] = await Promise.all([
+  const [recent, goals, tags, rule, snapshot, bookItems] = await Promise.all([
     getRecentGoal(userId),
     listGoals(userId),
     listTags(userId),
     ruleCandidates(userId),
     getRecommendations(userId),
+    // 列印練習主角卡的題（phase 11 epic 1）：只讀默認本——首頁不替用戶建本，
+    // 沒有本 = 學習本空的。
+    getDefaultBook(userId).then((book) =>
+      book ? getBookQuestions(userId, book.id) : [],
+    ),
   ]);
 
   // 快照渲染（rank 序）；行對應的題目已下架/消失時跳過該行（防禦——快照
@@ -284,6 +292,15 @@ export default async function HomePage() {
       <div className="mx-auto max-w-4xl px-6 py-6">
         <GoalHero recent={recent} next={next} />
 
+        {/* 列印練習主角卡（phase 11 epic 1 issue 01；owner 2026-12-05「紙上为主」）：
+            紙上路線是主幹，排在推薦區前；題由 pickForPrint 挑，createSession 由
+            路由層注入（AD-11，同 curateStudyBook）。 */}
+        <PrintLeadCard
+          bookCount={bookItems.length}
+          questionIds={pickForPrint(bookItems).map((item) => item.questionId)}
+          onCreate={createSession}
+        />
+
         <RecoSection
           cards={cardViews}
           noGrade={noGrade}
@@ -301,7 +318,7 @@ export default async function HomePage() {
           <div>
             <p className="font-bold text-[#334155]">學習本</p>
             <p className="mt-1 text-sm text-[#94a3b8]">
-              收錄題目、紅綠燈軌跡與掌握進度都在這裡。
+              收錄題目、紅綠燈軌跡與掌握進度都在這裡；每一題都能印到紙上練。
             </p>
           </div>
           <Link
