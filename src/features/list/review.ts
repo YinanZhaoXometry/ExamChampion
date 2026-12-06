@@ -60,8 +60,14 @@ export function reviewAfterPassed(prev: ReviewFields, now: Date): ReviewFields {
   };
 }
 
-/** Whether a 默寫 Sheet may take this word to check it. */
-export function isDueForReview(row: ReviewFields, now: Date): boolean {
+/**
+ * Whether a 默寫 Sheet may take this word to check it. Reads only the state
+ * and the due time, so any row shape carrying them can ask.
+ */
+export function isDueForReview(
+  row: Pick<ReviewFields, "state" | "nextReviewAt">,
+  now: Date,
+): boolean {
   return (
     row.state === "known" &&
     row.nextReviewAt !== null &&

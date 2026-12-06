@@ -1,4 +1,4 @@
-import { and, asc, eq } from "drizzle-orm";
+import { and, asc, eq, isNotNull, lte } from "drizzle-orm";
 
 import { db } from "@/db";
 import { shengzi } from "./schema";
@@ -24,4 +24,23 @@ export function listNotKnownShengzi(userId: string) {
     .select({ id: shengzi.id, text: shengzi.text, grade: shengzi.grade })
     .from(shengzi)
     .where(and(eq(shengzi.userId, userId), eq(shengzi.state, "not_known")));
+}
+
+/**
+ * The 生字詞 a 默寫 Sheet offers to check (phase 11): this user's 已會 words
+ * whose review is due — 待複習. `now` is the same clock reading the picker
+ * shows, and planSession asks it again on the save with its own.
+ */
+export function listDueForReviewShengzi(userId: string, now: Date) {
+  return db
+    .select({ id: shengzi.id, text: shengzi.text, grade: shengzi.grade })
+    .from(shengzi)
+    .where(
+      and(
+        eq(shengzi.userId, userId),
+        eq(shengzi.state, "known"),
+        isNotNull(shengzi.nextReviewAt),
+        lte(shengzi.nextReviewAt, now),
+      ),
+    );
 }

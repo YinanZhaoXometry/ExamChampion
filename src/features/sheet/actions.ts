@@ -34,8 +34,10 @@ export type CreateSessionResult =
 
 /**
  * Server action for 生成練習紙 (stage-1 slice 02; phase 4 issue 02 gives it
- * the kind; phase 8 issue 03 the 每字寫幾遍): intersect the picked ids with
- * this user's still-not-known rows, snapshot them into a session of the
+ * the kind; phase 8 issue 03 the 每字寫幾遍; phase 11 the words due for
+ * review): intersect the picked ids with what this Sheet's kind may take —
+ * this user's 未會 rows on either kind, 已會 rows due for review on a 默寫
+ * Sheet — and snapshot them into a session of the
  * chosen kind with pinyin-pro-filled pinyin. The session is read first and a
  * kind outside the two — or a 每字寫幾遍 outside 1–5 on a copy Sheet — is
  * refused before anything is read from the database; both are then fixed on
@@ -55,19 +57,27 @@ export async function createPrintSession(
   if (kind === "copy" && !isRepetitions(repetitions)) {
     return { ok: false, reason: "invalid_repetitions" };
   }
-  const notKnown = await db
+  const now = new Date();
+  // Every word of the List with what planSession reads (phase 11): a 未會
+  // word joins either kind, a 已會 word a 默寫 Sheet once its review is due.
+  const candidates = await db
     .select({
       id: shengzi.id,
       text: shengzi.text,
       grade: shengzi.grade,
       state: shengzi.state,
+      nextReviewAt: shengzi.nextReviewAt,
+      pinyin: shengzi.pinyin,
     })
     .from(shengzi)
     .where(eq(shengzi.userId, user.id));
-  const { items } = planSession(input.pickedIds, notKnown);
+  const { items } = planSession(input.pickedIds, candidates, { kind, now });
   if (items.length === 0) {
     return { ok: false, reason: "empty" };
   }
+  // A reading the owner corrected on an earlier Sheet is kept on the 生字詞
+  // (phase 11); it travels onto this Sheet, the rest are derived.
+  const corrected = new Map(candidates.map((row) => [row.id, row.pinyin]));
 
   const id = await db.transaction(async (tx) => {
     const [session] = await tx
@@ -80,7 +90,7 @@ export async function createPrintSession(
         itemIndex: item.index,
         shengziId: item.shengziId,
         text: item.text,
-        pinyin: pinyinFor(item.text),
+        pinyin: corrected.get(item.shengziId) || pinyinFor(item.text),
         grade: item.grade,
       })),
     );

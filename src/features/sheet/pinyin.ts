@@ -1,6 +1,13 @@
 import { pinyin } from "pinyin-pro";
 
-import { GRADE_CODES, type GradeCode } from "@/features/list/constants";
+import {
+  GRADE_CODES,
+  type GradeCode,
+  type StateCode,
+} from "@/features/list/constants";
+import { isDueForReview } from "@/features/list/review";
+
+import type { SheetKind } from "./constants";
 
 /**
  * Per-character pinyin (phase 8 issue 02): one syllable per character of the
@@ -55,22 +62,36 @@ export type SessionPlanItem = {
   grade: GradeCode;
 };
 
+/** What planSession reads on a 生字詞: a subset of its row. */
+export type PlanRow = {
+  id: string;
+  text: string;
+  grade: string;
+  state: StateCode;
+  nextReviewAt: Date | null;
+};
+
 /**
- * Session planning (picker → server action): intersect the picked ids with
- * the rows that are still not_known, order by grade then text, number 1..n.
- * The 生字詞's id travels onto the item, so marking and the hint reach it
- * even if its text is edited later (fix/marking-after-text-edit).
+ * Session planning (picker → server action): take the picked ids this Sheet's
+ * kind may have — a 未會 word on either kind; a 已會 word only on a 默寫
+ * Sheet, and only once its review is due (phase 11; decided here on the
+ * server, so a stale picker cannot put one on out of turn) — order by grade
+ * then text, number 1..n. The 生字詞's id travels onto the item, so marking
+ * and the hint reach it even if its text is edited later
+ * (fix/marking-after-text-edit).
  */
 export function planSession(
   pickedIds: string[],
-  notKnownRows: { id: string; text: string; grade: string; state: string }[],
+  rows: PlanRow[],
+  sheet: { kind: SheetKind; now: Date },
 ): { items: SessionPlanItem[] } {
   const picked = new Set(pickedIds);
-  const items = notKnownRows
+  const items = rows
     .filter(
       (row) =>
         picked.has(row.id) &&
-        row.state === "not_known" &&
+        (row.state === "not_known" ||
+          (sheet.kind === "recall" && isDueForReview(row, sheet.now))) &&
         GRADE_CODES.includes(row.grade as GradeCode),
     )
     .sort(
