@@ -15,6 +15,7 @@ import {
   validateHint,
   validateSingleEntry,
 } from "./entries";
+import { reviewAfterNotKnown } from "./review";
 
 export type AddSingleResult =
   | { ok: true }
@@ -203,5 +204,30 @@ export async function removeShengzi(
     return { ok: false, reason: "not_found" };
   }
   revalidatePath("/list");
+  return { ok: true };
+}
+
+/**
+ * Server action for the row's 標回未會 (phase 11): a 已會 word the child got
+ * wrong at school goes back to 未會, and its review schedule is cleared with
+ * it — the word joins the next Sheet like any other 未會 word. The way back
+ * is marking it 已會 again on a Sheet. Another user's id is not found.
+ */
+export async function markNotKnown(
+  id: string,
+): Promise<{ ok: true } | Refused | NotFound> {
+  const user = await requireUser();
+  if (!user) return UNAUTHORIZED;
+  const updated = await db
+    .update(shengzi)
+    .set({ ...reviewAfterNotKnown(), updatedAt: new Date() })
+    .where(ownedRow(shengzi, id, user.id))
+    .returning({ id: shengzi.id });
+  if (updated.length === 0) {
+    return { ok: false, reason: "not_found" };
+  }
+  // The picker (/print) offers 未會 words: one set back joins it now.
+  revalidatePath("/list");
+  revalidatePath("/print");
   return { ok: true };
 }

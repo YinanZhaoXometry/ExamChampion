@@ -9,6 +9,8 @@
  * veto (review.test.ts pins them, so a change is a seen decision).
  */
 
+import type { DisplayState } from "./constants";
+
 /** Days until the next review, by how many reviews the word has passed. */
 export const REVIEW_INTERVALS_DAYS = [3, 7, 14, 30] as const;
 
@@ -21,9 +23,6 @@ export type ReviewFields = {
   /** When the next review is due; null: nothing scheduled. */
   nextReviewAt: Date | null;
 };
-
-/** What a 生字詞 shows as: the RULE-3 pair plus the two derived states. */
-export type DisplayState = "not_known" | "due" | "known" | "settled";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 

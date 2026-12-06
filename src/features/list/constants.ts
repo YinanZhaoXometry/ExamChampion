@@ -50,3 +50,22 @@ export type StateCode = (typeof STATES)[number]["code"];
 export function stateLabel(code: string): string {
   return STATES.find((s) => s.code === code)?.label ?? code;
 }
+
+/**
+ * What the List and the picker call a 生字詞 (phase 11): the RULE-3 pair and
+ * the two states the review derives from 已會 (review.ts) — 待複習 is a 已會
+ * word whose review is due, 穩固 one that passed all four reviews. The state
+ * on the row stays one of STATES; this is display only.
+ */
+export const DISPLAY_STATES = [
+  { code: "not_known", label: "未會" },
+  { code: "due", label: "待複習" },
+  { code: "known", label: "已會" },
+  { code: "settled", label: "穩固" },
+] as const;
+
+export type DisplayState = (typeof DISPLAY_STATES)[number]["code"];
+
+export function displayStateLabel(code: DisplayState): string {
+  return DISPLAY_STATES.find((s) => s.code === code)?.label ?? code;
+}

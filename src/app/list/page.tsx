@@ -2,14 +2,22 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { requirePageUser } from "@/features/auth/session";
-import { DEFAULT_GRADE, GRADES, gradeLabel, stateLabel } from "@/features/list/constants";
+import {
+  DEFAULT_GRADE,
+  GRADES,
+  displayStateLabel,
+  gradeLabel,
+  type DisplayState,
+} from "@/features/list/constants";
 import {
   AddSingleDialog,
   EditDialog,
+  MarkNotKnownButton,
   PasteBatchDialog,
   RemoveButton,
   type ShengziFormRow,
 } from "@/features/list/components";
+import { displayState, type ReviewFields } from "@/features/list/review";
 import { FILTER_GROUPS, filterHref, filterRows, resolveFilters } from "@/features/list/filters";
 import { vocabGradeFor } from "@/features/list/my-grade";
 import { listShengzi } from "@/features/list/queries";
@@ -26,6 +34,28 @@ export const instant = false;
 // The tab reads the screen's name under the root layout's template (phase 7 issue 04).
 export const metadata: Metadata = { title: "字庫" };
 
+// What a word's chip wears by what it shows as (phase 11): the label carries
+// the meaning, the colour only repeats it.
+const CHIP_CLASS: Record<DisplayState, string> = {
+  not_known: "bg-[#f1f5f9] text-[#475569]",
+  due: "bg-[#fef3c7] text-[#92400e]",
+  known: "bg-[#dcfce7] text-[#166534]",
+  settled: "bg-[#d1fae5] text-[#065f46]",
+};
+
+// One line on each chip: what the state means for the next Sheet.
+function chipTitle(row: ReviewFields, shown: DisplayState): string {
+  if (shown === "not_known") return "還沒會：下一次抄寫或默寫會帶上它";
+  if (shown === "due") return "已會，但到了該回頭默一遍的時候：下一次默寫會帶上它";
+  if (shown === "settled") return "已會，四次複習都通過：不用再複習";
+  const again = row.nextReviewAt?.toLocaleDateString("zh-HK", {
+    month: "numeric",
+    day: "numeric",
+    timeZone: "Asia/Hong_Kong",
+  });
+  return `已會；${again} 再回頭默一遍`;
+}
+
 /**
  * The List (字庫) — slice 05's state filter + slice 06's row actions. Phase
  * 10 (owner, 2026-12-03: 「不需要一个按照年级筛选的东西」): the grade is no
@@ -34,7 +64,9 @@ export const metadata: Metadata = { title: "字庫" };
  * all six under a prompt to go set it. Filtered-empty renders the
  * sections' 暫無生字詞 states; only a truly empty ledger shows the
  * 尚未錄入生字詞 card (EXPERIENCE.md State Patterns). A signed-out visitor
- * is sent to /login first (phase 5 issue 03, FR-13).
+ * is sent to /login first (phase 5 issue 03, FR-13). Phase 11: each row's
+ * chip follows the review behind 已會 (待複習, 穩固), and a 已會 row offers
+ * 標回未會; the 狀態 pills still sort by the RULE-3 pair.
  */
 export default async function ListPage({
   searchParams,
@@ -50,6 +82,8 @@ export default async function ListPage({
   const myGrade = vocabGradeFor(settings.grade);
   const filters = resolveFilters(params, myGrade);
   const rows = filterRows(allRows, filters);
+  // One reading of the clock per render: every chip derives from the same now.
+  const now = new Date();
   // One section for 我的年級; without one, the six in school order.
   const sections = groupByGrade(
     rows,
@@ -143,24 +177,27 @@ export default async function ListPage({
                   <p className="mt-3 text-sm text-[#94a3b8]">暫無生字詞</p>
                 ) : (
                   <ul className="mt-3 divide-y divide-[#f1f5f9]">
-                    {section.rows.map((row) => (
-                      <li key={row.id} className="flex items-center justify-between py-2">
-                        <span className="text-sm font-bold text-[#1e293b]">{row.text}</span>
-                        <span className="flex items-center gap-3">
-                          <span
-                            className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${
-                              row.state === "known"
-                                ? "bg-[#dcfce7] text-[#166534]"
-                                : "bg-[#f1f5f9] text-[#475569]"
-                            }`}
-                          >
-                            {stateLabel(row.state)}
+                    {section.rows.map((row) => {
+                      // The chip follows the review too (phase 11): 已會 shows
+                      // as 待複習 once its review is due, 穩固 after four passes.
+                      const shown = displayState(row, now);
+                      return (
+                        <li key={row.id} className="flex items-center justify-between py-2">
+                          <span className="text-sm font-bold text-[#1e293b]">{row.text}</span>
+                          <span className="flex items-center gap-3">
+                            <span
+                              title={chipTitle(row, shown)}
+                              className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${CHIP_CLASS[shown]}`}
+                            >
+                              {displayStateLabel(shown)}
+                            </span>
+                            {row.state === "known" && <MarkNotKnownButton row={formRow(row)} />}
+                            <EditDialog row={formRow(row)} />
+                            <RemoveButton row={formRow(row)} />
                           </span>
-                          <EditDialog row={formRow(row)} />
-                          <RemoveButton row={formRow(row)} />
-                        </span>
-                      </li>
-                    ))}
+                        </li>
+                      );
+                    })}
                   </ul>
                 )}
               </section>
