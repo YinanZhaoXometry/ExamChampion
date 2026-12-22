@@ -1,179 +1,200 @@
-import {
-  BOX_GAP_MM,
-  BOX_MM,
-  HINT_SLOT_MM,
-  PAGE_HEIGHT_MM,
-  PAGE_MARGIN_MM,
-  PAGE_WIDTH_MM,
-  PINYIN_LINE_MM,
-  ROW_GAP_MM,
-  WORD_GAP_MM,
-} from "./constants";
+import { COPY_ROWS, GRID_COLS, RECALL_ROWS } from "./constants";
 
 /**
- * The sheet pagination seam (spec, Testing Decisions), one way per kind.
+ * The sheet pagination seam (spec, Testing Decisions), one notebook for both
+ * kinds (phase 15; the owner, 2026-12-22: 「所有最终列印的纸应该是基于语文的
+ * 方格本来的，即A4纸张的主体部分被画上了语文本子的方格」). Each page is the
+ * page of a 方格本: a lattice of GRID_COLS squares per square-row, a pinyin
+ * band above every square, and — on a 默寫 Sheet — the hint area above the
+ * band. The unused squares stay gridded and blank, as a 本子's page does.
  *
- * A 抄寫 page is counted (phase 8 issue 03): its block is the pinyin line,
- * a model row and 每字寫幾遍 practice rows, in two columns, so a count of
- * blocks says when the page is full.
- *
- * A 默寫 page is packed (phase 12 issue 01). Its block is one line of boxes
- * as wide as its characters, so the words run side by side and wrap like
- * text, and a page is full when its rows no longer fit the height. Stage 1
- * laid ten blocks out as two columns × five rows, and a block that phase 8
- * shrank to one line kept that grid: each 生字詞 alone in a cell half a page
- * wide (the owner, 2026-12-06: 「每个字之间间隔太大」).
+ * A 抄寫 block (phase 8's model row and 每字寫幾遍 rows) is kept whole and
+ * runs side by side with the next, one blank square between two. A 默寫 word
+ * (phase 12's packed words) is kept whole the same way. Both wrap to the next
+ * band or square-row, and a page is full when the next band no longer fits
+ * the page's square-rows. Stage 1's two columns (superseded by the order of
+ * 2026-12-22) and phase 12's word and row gaps are gone: the squares are
+ * contiguous, the way the notebook rules them.
  *
  * Both are laid out on the paper the constants name — A4 portrait with the
  * margin each page draws itself — and the screen preview renders the same
  * numbers in millimetres, so it shows the paper.
  */
 
-/** What a page holds between its margins. */
-const PAGE_CONTENT_WIDTH_MM = PAGE_WIDTH_MM - 2 * PAGE_MARGIN_MM;
-const PAGE_CONTENT_HEIGHT_MM = PAGE_HEIGHT_MM - 2 * PAGE_MARGIN_MM;
-
-/* ── 抄寫 ──────────────────────────────────────────────────────────── */
-
-/** The page's own furniture (the section's breathing room at the top). */
-const COPY_PAGE_HEADER_MM = 14;
-
-/** The gap between two blocks in a column. */
-const COPY_BLOCK_GAP_MM = 4;
-
-const COPY_COLUMNS = 2;
-
-/**
- * Blocks per A4 page on a 抄寫 Sheet (phase 8 issue 03): a block is the
- * pinyin line (~5mm) + one model row + N practice rows of BOX_MM boxes with
- * BOX_GAP_MM between them, in two columns. Never fewer than two — a page
- * always holds at least one row of the grid.
- */
-export function copyPerPage(repetitions: number): number {
-  const blockMm = 5 + BOX_MM + BOX_GAP_MM + repetitions * (BOX_MM + BOX_GAP_MM);
-  const rows = Math.floor(
-    (PAGE_CONTENT_HEIGHT_MM - COPY_PAGE_HEADER_MM) / (blockMm + COPY_BLOCK_GAP_MM),
-  );
-  return Math.max(2, rows * COPY_COLUMNS);
-}
-
 export type SheetItem = { id: string; text: string; pinyin: string };
 
-export type SheetPage<T extends SheetItem = SheetItem> = {
-  pageNumber: number;
-  blocks: T[];
+/** A 生字詞 (or 抄寫 block) placed on the lattice. */
+export type Placement<T> = {
+  item: T;
+  /** The square-row the placement starts on, 0-based. */
+  row: number;
+  /** The square the placement starts on, 0-based. */
+  col: number;
+  /** Square-rows one write of the word wraps into. */
+  lines: number;
+  /** Square-rows the whole placement spans (a 抄寫 block writes it 每字寫幾遍+1 times). */
+  blockRows: number;
 };
 
-/** A 抄寫 Sheet's pages: `perPage` blocks each, in the order they were made. */
-export function layoutSheet<T extends SheetItem>(
+export type NotebookPage<T> = {
+  pageNumber: number;
+  placements: Placement<T>[];
+};
+
+/** Square-rows one write of a word wraps into on the lattice. */
+export function linesFor(charCount: number): number {
+  return Math.ceil(charCount / GRID_COLS);
+}
+
+/** Squares one line of a word takes: the row holds no more than GRID_COLS. */
+export function colsFor(charCount: number): number {
+  return Math.min(Math.max(1, charCount), GRID_COLS);
+}
+
+/**
+ * A 默寫 Sheet's pages: the words run side by side in the order they were
+ * made — the next word joins the row one blank square after the last while
+ * it fits, and otherwise starts the next square-row — and a page is full
+ * when the next word no longer fits under the rows already placed. Whatever
+ * a block carries beyond the SheetItem shape (a hint, a 生字詞 id) pages
+ * with it.
+ */
+export function layoutRecallNotebook<T extends SheetItem>(
   items: T[],
-  perPage: number,
-): SheetPage<T>[] {
-  const pages: SheetPage<T>[] = [];
-  for (let start = 0; start < items.length; start += perPage) {
-    pages.push({
-      pageNumber: pages.length + 1,
-      blocks: items.slice(start, start + perPage),
-    });
-  }
-  return pages;
-}
-
-/* ── 默寫 ──────────────────────────────────────────────────────────── */
-
-/** Boxes in one line of a block: as many as the page's width holds. */
-export const BOXES_PER_LINE = Math.floor(
-  (PAGE_CONTENT_WIDTH_MM + BOX_GAP_MM) / (BOX_MM + BOX_GAP_MM),
-);
-
-/** A 默寫 block's width (mm): one box per character, BOX_GAP_MM apart. */
-export function blockWidthMm(charCount: number): number {
-  return charCount * BOX_MM + Math.max(0, charCount - 1) * BOX_GAP_MM;
-}
-
-/**
- * A 默寫 block's height on paper (mm): the hint slot, the pinyin line, and
- * the boxes — a line of BOXES_PER_LINE at a time. It follows from the
- * character count alone: the pinyin that does not line up with the
- * characters prints in the pinyin slot, not on a line of its own, so the
- * layout can be decided before the sheet is rendered.
- */
-export function blockHeightMm(charCount: number): number {
-  const lines = Math.max(1, Math.ceil(charCount / BOXES_PER_LINE));
-  return (
-    HINT_SLOT_MM + PINYIN_LINE_MM + lines * BOX_MM + (lines - 1) * BOX_GAP_MM
-  );
-}
-
-export type SheetRow<T> = { blocks: T[] };
-
-export type RecallPage<T> = {
-  pageNumber: number;
-  rows: SheetRow<T>[];
-};
-
-/**
- * A 默寫 Sheet's pages (phase 12 issue 01): the blocks run into rows in the
- * order they were made — the next word joins the open row while it fits,
- * WORD_GAP_MM after the last, and otherwise starts the next row — and the
- * rows fill a page until the next would run past the page's height. A word
- * wider than the page has a row to itself, its boxes wrapping. Whatever a
- * block carries beyond the SheetItem shape (a hint, a 生字詞 id) pages with
- * it.
- */
-export function layoutRecall<T extends SheetItem>(items: T[]): RecallPage<T>[] {
-  // A one-line block's height: every block of a row that has more than one.
-  const LINE_MM = HINT_SLOT_MM + PINYIN_LINE_MM + BOX_MM;
-
-  const pages: RecallPage<T>[] = [];
-  let rows: SheetRow<T>[] = [];
-  let row: T[] = [];
-  // Millimetres: the page's height in use, the open row's width in use and
-  // the open row's height (a block alone in its row may be two lines tall).
-  let pageMm = 0;
-  let rowMm = 0;
-  let rowHeightMm = LINE_MM;
-
-  const closeRow = () => {
-    rows.push({ blocks: row });
-    pageMm += rowHeightMm;
-    row = [];
-    rowMm = 0;
-    rowHeightMm = LINE_MM;
-  };
-  const openRow = (heightMm: number) => {
-    if (rows.length === 0) return;
-    // The row does not fit under the ones already on the page: a new page.
-    if (pageMm + ROW_GAP_MM + heightMm > PAGE_CONTENT_HEIGHT_MM) {
-      pages.push({ pageNumber: pages.length + 1, rows });
-      rows = [];
-      pageMm = 0;
-    } else {
-      pageMm += ROW_GAP_MM;
-    }
-    rowHeightMm = heightMm;
-  };
+  rows: number = RECALL_ROWS,
+): NotebookPage<T>[] {
+  const pages: NotebookPage<T>[] = [];
+  let placements: Placement<T>[] = [];
+  let row = 0;
+  let col = 0;
+  // The square-rows the word on this row spans: a word wider than the row
+  // wraps, and the next word starts under all of it.
+  let deepLines = 1;
 
   for (const item of items) {
-    const charCount = Math.max(1, Array.from(item.text).length);
-    const width = blockWidthMm(charCount);
-    const height = blockHeightMm(charCount);
-    const tooWide = width > PAGE_CONTENT_WIDTH_MM;
-    // The next word joins the open row while it fits; a wider one never
-    // joins a row that is open.
-    if (row.length > 0 && (tooWide || rowMm + WORD_GAP_MM + width > PAGE_CONTENT_WIDTH_MM)) {
-      closeRow();
+    const chars = Math.max(1, Array.from(item.text).length);
+    const lines = linesFor(chars);
+    const cols = colsFor(chars);
+    // One blank square between two words of a row; a new row never opens
+    // with one.
+    let next = col > 0 ? col + 1 : 0;
+    if (next + cols > GRID_COLS) {
+      row += deepLines;
+      next = 0;
+      deepLines = 1;
     }
-    if (row.length === 0) {
-      openRow(height);
-    } else {
-      rowMm += WORD_GAP_MM;
+    if (row + lines > rows) {
+      pages.push({ pageNumber: pages.length + 1, placements });
+      placements = [];
+      row = 0;
+      next = 0;
+      deepLines = 1;
     }
-    row.push(item);
-    rowMm += Math.min(width, PAGE_CONTENT_WIDTH_MM);
-    if (tooWide) closeRow();
+    placements.push({ item, row, col: next, lines, blockRows: lines });
+    col = next + cols;
+    deepLines = lines;
   }
-  if (row.length > 0) closeRow();
-  if (rows.length > 0) pages.push({ pageNumber: pages.length + 1, rows });
+  if (placements.length > 0) {
+    pages.push({ pageNumber: pages.length + 1, placements });
+  }
   return pages;
+}
+
+/**
+ * A 抄寫 Sheet's pages: the blocks (one model row of the word, then its
+ * 每字寫幾遍 empty rows — phase 8) run side by side the way 默寫's words do,
+ * and a band closes when the next block no longer fits its width. A band's
+ * height is its tallest block — taller ones stand deeper into the band — so
+ * the next band starts under the deepest. A page is full when the next band
+ * no longer fits the page's square-rows. A block taller than a whole page
+ * (a very long word at five repetitions) overflows it, as stage 1's blocks
+ * did; no real 生字詞 makes one.
+ */
+export function layoutCopyNotebook<T extends SheetItem>(
+  items: T[],
+  repetitions: number,
+  rows: number = COPY_ROWS,
+): NotebookPage<T>[] {
+  const pages: NotebookPage<T>[] = [];
+  let placements: Placement<T>[] = [];
+  // The band being filled: its first square-row and its tallest block.
+  let bandTop = 0;
+  let bandHeight = 0;
+  let col = 0;
+
+  for (const item of items) {
+    const chars = Math.max(1, Array.from(item.text).length);
+    const lines = linesFor(chars);
+    const cols = colsFor(chars);
+    const blockRows = (repetitions + 1) * lines;
+    // One blank square between two blocks of a band; a new band never opens
+    // with one.
+    let next = col > 0 ? col + 1 : 0;
+    if (next + cols > GRID_COLS) {
+      bandTop += bandHeight;
+      bandHeight = 0;
+      next = 0;
+    }
+    if (bandTop + Math.max(bandHeight, blockRows) > rows) {
+      pages.push({ pageNumber: pages.length + 1, placements });
+      placements = [];
+      bandTop = 0;
+      bandHeight = 0;
+      next = 0;
+    }
+    placements.push({ item, row: bandTop, col: next, lines, blockRows });
+    col = next + cols;
+    bandHeight = Math.max(bandHeight, blockRows);
+  }
+  if (placements.length > 0) {
+    pages.push({ pageNumber: pages.length + 1, placements });
+  }
+  return pages;
+}
+
+/** One square of the lattice: whose word it belongs to and what it holds. */
+export type GridCell = {
+  itemId: string;
+  /** The character of the 生字詞 this square carries, 0-based. */
+  charIndex: number;
+  /** The word's first square — where a 默寫 hint prints above. */
+  isFirst: boolean;
+  /** A 抄寫 model square (the character prints inside); a 默寫 square is never one. */
+  isModel: boolean;
+};
+
+/**
+ * A page's full lattice (phase 15): the placements' squares into their
+ * positions, every square the words leave blank — so the paper renders one
+ * grid in row-major order and the unused squares stay ruled. A 抄寫 block's
+ * row `n` is write `⌊n / lines⌋` (0 = the model row) and its line
+ * `n mod lines`; a character past the word's length (the wrap remainder) is
+ * left blank.
+ */
+export function gridCells<T extends SheetItem>(
+  placements: Placement<T>[],
+  rows: number,
+): (GridCell | null)[][] {
+  const matrix: (GridCell | null)[][] = Array.from({ length: rows }, () =>
+    Array.from({ length: GRID_COLS }, () => null),
+  );
+  for (const placement of placements) {
+    const chars = Math.max(1, Array.from(placement.item.text).length);
+    const lineCols = colsFor(chars);
+    for (let blockRow = 0; blockRow < placement.blockRows; blockRow++) {
+      const write = Math.floor(blockRow / placement.lines);
+      const lineIndex = blockRow % placement.lines;
+      for (let blockCol = 0; blockCol < lineCols; blockCol++) {
+        const charIndex = lineIndex * lineCols + blockCol;
+        if (charIndex >= chars) break;
+        matrix[placement.row + blockRow][placement.col + blockCol] = {
+          itemId: placement.item.id,
+          charIndex,
+          isFirst: blockRow === 0 && blockCol === 0,
+          isModel: write === 0,
+        };
+      }
+    }
+  }
+  return matrix;
 }

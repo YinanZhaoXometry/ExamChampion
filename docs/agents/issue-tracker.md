@@ -141,6 +141,18 @@ FR-16 and FR-17 (and the stage-2 PRD's FR-10) their notes, when the phase's
 records were written. As with phases 6 and 13, the spec was not committed on
 `main` before the worktree opened: it reached `main` with the merge.
 
+**Requested in one message (recorded 2026-12-22, phase 15):** the owner wrote
+the request themselves — every finally-printed 語文 Sheet is the page of a
+方格本, the A4 body gridded, the pinyin above its own square — with no review
+and no PRD before it, so there is no BMad epic. One Phase holds one Epic
+(`.scratch/phase-15-grid-notebook/epic-1-grid-notebook/`). Its `spec.md`
+quotes the request verbatim, reads what the code had (stage 1's two columns,
+phase 12's packed words — both superseded), and names the coach's defaults as
+the coach's. The walk opened a fix inside issue 02 — a blank square carried
+the 默寫 hint area on a 抄寫 Sheet and squeezed its 田字格 — and was closed
+there. As with phases 6, 13 and 14, the spec was not committed on `main`
+before the worktree opened: it reached `main` with the merge.
+
 ## When a skill says "publish to the issue tracker"
 
 Create the file inside the Epic directory, creating directories as needed:

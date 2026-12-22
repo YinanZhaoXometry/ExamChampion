@@ -219,6 +219,33 @@ the box the user is typing in, which shows what was typed until the text is
 saved or looked up. Tracker: `.scratch/phase-14-traditional-only/`. No
 migration; production waits on the same Neon step as phases 11–13.
 
+Phase 15 (2026-12-22, the owner's request of that day, built and merged to
+`main` the same day) makes every 語文 Sheet print as the 方格本. The owner's
+words, verbatim: 「所有最终列印的纸应该是基于语文的方格本来的，即A4纸张的主体
+部分被画上了语文本子的方格，如果有注音则注明在对应的方格的上方」. Both kinds
+now render on one notebook lattice (phase 15, `layout.ts` rewritten): 13 田字格
+to a row — the phase 8 14mm box, now contiguous with one 0.3mm line between
+squares — and the body gridded to the bottom, the unused squares ruled and
+blank; a character's pinyin prints in the band above its own square, and the
+band is on every square, blank or filled — the ruling of a 拼音田字格本; on a
+默寫 Sheet phase 12's 6mm hint slot sits above the band and the printed hint
+(RULE-4's □) over the word's first square. A 抄寫 block (phase 8's model row
+and 每字寫幾遍 rows) and a 默寫 word are kept whole, one blank square between
+two, wrapping to the next band or square-row (`layoutCopyNotebook` /
+`layoutRecallNotebook` / `gridCells`, pure and tested). The preview's editing
+stays — pinyin on both kinds, the hint on 默寫, save on blur, the paper shows
+the saved text (phase 14) — but moved into a screen-only strip above each
+page: it cannot live inside the lattice. Stage 1's two-column pick for 抄寫
+(2026-12-03) is superseded by this order, as are phase 12's word and row
+gaps. Coach defaults of the day, open to the owner's veto and never to be
+cited as their decision: the band on every square; the blank square between
+two words; a 抄寫 page now holds sixteen two-character blocks at two
+repetitions (was eight in two columns) and a 默寫 page forty; the hint area
+kept on every 默寫 square; the strip's place above the page. Not touched:
+the 數學 sheets (「语文的方格本」 names the 語文 notebook; they keep the
+global `@page`), 查字's screen 田字格, 批改, the picker. No migration;
+production waits on the same Neon step as phases 11–14.
+
 Application code exists since Phase 1 (2026-11-27): see Commands below for
 the stack and scripts, and docs/project-structure.md for the layout. The env
 vars are in §State truth. Repo shape: single repo, single context. One
