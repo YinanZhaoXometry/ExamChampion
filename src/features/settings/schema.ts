@@ -1,4 +1,10 @@
-import { integer, pgTable, text, timestamp } from "drizzle-orm/pg-core";
+import {
+  boolean,
+  integer,
+  pgTable,
+  text,
+  timestamp,
+} from "drizzle-orm/pg-core";
 
 /**
  * user_settings（spec B1）：與 user 1:1，userId 直接作主鍵。
@@ -11,6 +17,9 @@ import { integer, pgTable, text, timestamp } from "drizzle-orm/pg-core";
  * 「一鍵選字」勾選幾個未會生字詞。數學沒有任何地方讀它，掌握重放與推薦重算
  * 都與它無關，所以它不走 Learning Transition，有自己的寫入器；
  * transitions 的 upsert 不碰這一欄。
+ * lookupAutoAdd 為語文的「查過的字自動加入字庫」（phase 13）：查字頁查過的
+ * 字是否自動成為生字詞，預設開（owner 2026-12-22：「可以默认将这个字加入到
+ * 我的语文生词本里」）。同樣沒有數學的地方讀它，同樣有自己的寫入器。
  */
 export const userSettings = pgTable("user_settings", {
   userId: text("user_id").primaryKey(),
@@ -18,6 +27,7 @@ export const userSettings = pgTable("user_settings", {
   masteryThreshold: integer("mastery_threshold").notNull().default(3),
   lightsWindow: integer("lights_window").notNull().default(8),
   sheetPickCount: integer("sheet_pick_count").notNull().default(15),
+  lookupAutoAdd: boolean("lookup_auto_add").notNull().default(true),
   updatedAt: timestamp("updated_at", { withTimezone: true })
     .notNull()
     .defaultNow(),

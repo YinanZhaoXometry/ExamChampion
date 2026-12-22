@@ -13,9 +13,17 @@ import { NextResponse, type NextRequest } from "next/server";
  * would only hand the action a page it cannot read.
  *
  * The 數學 screens came in under /math with their own /admin (phase 6); the
- * pages read the session themselves, and /admin re-checks the role.
+ * pages read the session themselves, and /admin re-checks the role. 查字 is
+ * 語文's fourth protected screen (phase 13).
  */
-const PROTECTED_PREFIXES = ["/list", "/print", "/marking", "/math", "/admin"];
+const PROTECTED_PREFIXES = [
+  "/list",
+  "/lookup",
+  "/print",
+  "/marking",
+  "/math",
+  "/admin",
+];
 
 export default function proxy(request: NextRequest) {
   const { pathname, search } = request.nextUrl;

@@ -34,14 +34,16 @@ exam-champion/
 │                                     claim-legacy.ts (the one-time claim: every row without a user
 │                                     becomes the named account's; same-text rows are skipped and
 │                                     named, to merge by hand)
-├── src/                      exists  The app (Phases 1-12). Layout mirrors math-champion
-│   ├── proxy.ts              exists  Next 16's middleware: a cookie-less visit to /list, /print,
-│   │                             /marking, /math or /admin goes to /login?callbackURL=…; server
-│   │                             actions pass through
+├── src/                      exists  The app (Phases 1-13). Layout mirrors math-champion
+│   ├── proxy.ts              exists  Next 16's middleware: a cookie-less visit to /list, /lookup,
+│   │                             /print, /marking, /math or /admin goes to /login?callbackURL=…;
+│   │                             server actions pass through
 │   ├── app/                  exists  Route shells: layout (lang zh-Hant; the title template
 │   │   │                             `<name> | Exam Champion`), page (redirect), not-found.tsx and
 │   │   │                             error.tsx (the root pages, in Traditional Chinese; phase 7),
-│   │   │                             list/ (the 字庫 screen, loading skeleton), print/ (picker)
+│   │   │                             list/ (the 字庫 screen, loading skeleton), lookup/ (查字, the
+│   │   │                             character lookup since phase 13: one input, 查詢, the switch
+│   │   │                             自動加入字庫, the results as large bold 田字格), print/ (picker)
 │   │   │                             and print/[id] (the preview: a stack of A4 pages, each drawing
 │   │   │                             its own 14mm margin since phase 12 — copy blocks two to a row,
 │   │   │                             recall blocks packed side by side), marking/ (the list of
@@ -85,7 +87,7 @@ exam-champion/
 │   │                                 tables renamed sheets / sheet_items, 0008 user.role and the
 │   │                                 數學 tables, 0009 每字寫幾遍 on Sheets, 0010 the review behind 已會 —
 │   │                                 four columns on 生字詞, with its one-time backfill, 0011 一鍵選字數量
-│   │                                 on user_settings)
+│   │                                 on user_settings, 0012 自動加入字庫 on it)
 │   ├── env.ts                exists  The single zod-validated env entry: every key of AGENTS.md
 │                                   §State truth
 │   ├── components/           exists  ui/ (phase 9: the shadcn subset ported from synapse —
@@ -101,11 +103,19 @@ exam-champion/
 │       │                           review_level, next_review_at, pinyin), queries (by user; the words due for
 │       │                           review; since phase 12 the picker's two reads keep the List's order),
 │       │                           review), actions (server actions, the only write path to a 生字詞 and its
-│       │                           hint outside the Sheet preview; 標回未會), entries (pure seam: 生字詞 + hint
+│       │                           hint outside the Sheet preview; 標回未會), writers (insertShengziRows,
+│       │                           since phase 13: rows straight in, for 查字's checked characters),
+│       │                           entries (pure seam: 生字詞 + hint
 │       │                           validation), review (pure seam, phase 11: the schedule behind 已會 and what a
 │       │                           word shows as), my-grade (我的年級 → the 生字詞 grade, phase 8), view
 │       │                           (groupByGrade), filters, constants (年級, states, display states, hint cap),
 │       │                           components (dialogs, the row buttons); *.test.ts beside
+│       ├── lookup/            exists  查字, the character lookup (phase 13): lookup (pure seam: which characters
+│       │                           a lookup takes, in the order typed, what it skips, which are new to
+│       │                           a List; tested), actions (lookupChars, addLookedUp, setLookupAutoAdd —
+│       │                           each the signed-in user's own; files in only through the list's
+│       │                           insertShengziRows), constants (the cap, the messages), components
+│       │                           (the input, 查詢, the switch, the 田字格 results); *.test.ts beside
 │       ├── auth/             exists  The sign-in domain (phase 5, merged with math-champion's in phase 6): schema (the auth library's user,
 │       │                           session, account, verification; user.role), index (the auth instance:
 │       │                           email + password, Google when its two keys are set; name = what the
@@ -153,8 +163,9 @@ exam-champion/
 │       ├── goals/             exists  數學: Exam Goals and the Recommendation Snapshot. schema
 │       │                           (exam_goals, recommendations, reco_events), queries, writers,
 │       │                           reco and the AI rerank with its rule fallback; *.test.ts beside
-│       ├── settings/          exists  user_settings: 數學's grade, Mastery threshold and lights window, and
-│       │                           since phase 12 語文's 一鍵選字數量 (a writer of its own, no transition).
+│       ├── settings/          exists  user_settings: 數學's grade, Mastery threshold and lights window, since
+│       │                           phase 12 語文's 一鍵選字數量 and since phase 13 語文's 自動加入字庫
+│       │                           (each a writer of its own, no transition).
 │       │                           schema, queries, writers, components
 │       ├── agent/             exists  數學: the AI agent — chat messages (schema), the chat pane
 │       │                           and dock, Question Extraction (upload, extraction, confirm)
@@ -187,7 +198,8 @@ exam-champion/
 │   │                                  deployment.md (the Google, R2 and AI credentials guide)
 │   ├── GLOSSARY.md           exists  Term authority; the 語文 terms since 2026-11-27, Math
 │   │                                  Champion's since 2026-11-30 (section 數學), the shell's since 2026-12-01,
-│   │                                  the review's since 2026-12-06 (phase 11), 一鍵選字's that day too (phase 12)
+│   │                                  the review's since 2026-12-06 (phase 11), 一鍵選字's that day too (phase 12),
+│   │                                  查字's and 自動加入字庫's since 2026-12-22 (phase 13)
 │   ├── adr/                  exists  Decision records, 0001-<slug>.md. 0001-math-leads-on-paper.md
 │   │                                  (AD-1, the owner's 2026-12-05: 數學's main route is paper; written in phase 11)
 │   ├── initiative-exam-champion-stage-1/  exists  BMad ticket tree for stage 1 (closed: its three
@@ -266,6 +278,10 @@ exam-champion/
 │   │                                 默寫 page, 02 the page's own margin, 03 一鍵選字), epic-2-marking
 │   │                                 (issues 01 the tiles, 02 刪除, 03 the way back to the Sheet, 04 the
 │   │                                 records), each with spec.md, epic.md and issues/
+│   ├── phase-13-lookup/       done    Phase 13 (2026-12-22; the owner's request of that day in one
+│   │                                 message, no PRD before it and no BMad epic): epic-1-lookup with
+│   │                                 spec.md, epic.md and issues/01-auto-add-setting, 02-lookup-seam,
+│   │                                 03-screen, 04-records-and-verify
 ├── .agents/skills/           exists  67 project skills, canonical copies (28 BMad, 39 Matt Pocock)
 ├── .claude/skills/           exists  67 relative symlinks into .agents/skills/ (Claude Code)
 ├── skills-lock.json          exists  Pins each project skill to its source, commit, and hash

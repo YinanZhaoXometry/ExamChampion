@@ -12,6 +12,7 @@ import {
   Menu,
   NotebookPen,
   Printer,
+  Search,
   Settings,
   Shield,
   Trophy,
@@ -37,6 +38,7 @@ import {
  */
 const ICONS: Record<string, typeof Home> = {
   "book-open": BookOpen,
+  search: Search,
   printer: Printer,
   "check-circle": CheckCircle,
   home: Home,
