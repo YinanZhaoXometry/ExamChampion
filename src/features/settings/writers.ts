@@ -26,6 +26,7 @@ export async function getUserSettingsInTx(
     masteryThreshold: row.masteryThreshold,
     lightsWindow: row.lightsWindow,
     sheetPickCount: row.sheetPickCount,
+    lookupAutoAdd: row.lookupAutoAdd,
   };
 }
 
@@ -77,5 +78,24 @@ export async function setSheetPickCount(
     .onConflictDoUpdate({
       target: userSettings.userId,
       set: { sheetPickCount, updatedAt: now },
+    });
+}
+
+/**
+ * 自動加入字庫（phase 13）：同樣是語文的設定，不是 Learning Transition，
+ * 有自己的寫入器。只寫這一欄：第一次寫入時其餘欄取預設值，之後原值不動。
+ * 值是否為 boolean 由呼叫的 server action 把關。
+ */
+export async function setLookupAutoAdd(
+  userId: string,
+  lookupAutoAdd: boolean,
+  now: Date = new Date(),
+): Promise<void> {
+  await db
+    .insert(userSettings)
+    .values({ userId, lookupAutoAdd, updatedAt: now })
+    .onConflictDoUpdate({
+      target: userSettings.userId,
+      set: { lookupAutoAdd, updatedAt: now },
     });
 }

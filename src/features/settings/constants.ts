@@ -30,6 +30,13 @@ export const SHEET_PICK_COUNT_MIN = 5;
 export const SHEET_PICK_COUNT_MAX = 30;
 export const DEFAULT_SHEET_PICK_COUNT = 15;
 
+/**
+ * 查過的字自動加入字庫（phase 13；owner 2026-12-22：「可以默认将这个字加入
+ * 到我的语文生词本里」）：查字頁查過的字預設自動成為生字詞。開關放在查字頁
+ * （不在設定頁）是教練的默認，待 owner 否決。客戶端可用（純常量）。
+ */
+export const DEFAULT_LOOKUP_AUTO_ADD = true;
+
 export function isSheetPickCount(value: unknown): value is number {
   return (
     typeof value === "number" &&

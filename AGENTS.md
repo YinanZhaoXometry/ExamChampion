@@ -152,6 +152,35 @@ Sheet's first eight words. Production has none of it as of 2026-12-07: it
 waits on the same proxy rule as phase 11, and migrations 0010 and 0011 have
 to reach Neon before this code deploys.
 
+Phase 13 (2026-12-22, the owner's request of that day, built and merged to
+`main` the same day) is
+查字, the character lookup: a 語文 screen with one input — type one or more
+characters, tap 查詢 — and each Chinese character comes back in the order
+typed as a model character, large and bold in a 田字格 in system Kai, to show
+the child how it is written. The owner's words, verbatim: 「关于这个项目我希望
+增加一个专门用于这个语文文字查询的前端。里面最好不要有太复杂的 UI 界面，
+就是一个输入框：你可以输入一个或者多个文字，点击查询。它会依次查询，把查询
+到的结果依次列在下面，用大字、方格里的粗体字显示。这个的目的是为了告诉孩
+子这个字是怎么写的。」 **自動加入字庫**: a switch under the input, on by
+default (their 「同时查询完以后我希望提供一个设置功能，可以默认将这个字加入
+到我的语文生词本里」; `user_settings.lookup_auto_add`, migration 0012) — each
+looked-up character the List lacks becomes a one-character 未會 生字詞 under 我的
+年級; with it off the lookup adds nothing and one button under the results
+adds the lookup's new characters. The route is `/lookup`, in the sidebar
+after 字庫; stage-1 PRD RULE-1 (the child never looks at a screen) gains its
+one exception here, and the PRD gained FR-16 and FR-17. Coach defaults of the
+day, open to the owner's veto and never to be cited as their decision: that a
+lookup displays and looks nothing up — no pinyin above the glyph, because
+pinyin-pro reads a character on its own by frequency (了 liǎo, 乾 qián), no
+meaning, no stroke order (the 2026-11-25 non-goals stand); the switch's place
+(on 查字, not 設定) and its label; that a character typed twice shows once;
+the cap of 50; that non-Chinese input is skipped and named in one line; that
+a character which is only part of a longer 生字詞 (聰 of 聰明) still becomes a
+生字詞 of its own; 小三 as the grade when 我的年級 names none. Tracker:
+`.scratch/phase-13-lookup/`. Production has none of it: migration 0012 waits
+with 0010 and 0011 for the Neon step (CONTRIBUTING §6), and this code must
+not deploy before them.
+
 Application code exists since Phase 1 (2026-11-27): see Commands below for
 the stack and scripts, and docs/project-structure.md for the layout. The env
 vars are in §State truth. Repo shape: single repo, single context. One

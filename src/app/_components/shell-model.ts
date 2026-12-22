@@ -40,6 +40,8 @@ export const NAV_GROUPS: Readonly<
       label: "語文",
       items: [
         { href: "/list", label: "字庫", icon: "book-open" },
+        // 查字 (phase 13): the character lookup, which files into the List.
+        { href: "/lookup", label: "查字", icon: "search" },
         { href: "/print", label: "列印練習紙", icon: "printer" },
         { href: "/marking", label: "批改", icon: "check-circle" },
       ],
@@ -102,6 +104,7 @@ export function shellSubject(rawPathname: string): ShellSubject {
   const pathname = stripTrailingSlash(rawPathname);
   if (
     isUnder(pathname, "/list") ||
+    isUnder(pathname, "/lookup") ||
     isUnder(pathname, "/print") ||
     isUnder(pathname, "/marking")
   ) {

@@ -15,8 +15,9 @@ import {
 // and which item the screen marks (phase 7 issue 01; phase 9 issue 02, the
 // synapse sidebar). Pure: no React, no Next.
 describe("shellSubject", () => {
-  it("names 語文 for its three screens and what lies below them", () => {
+  it("names 語文 for its four screens and what lies below them", () => {
     expect(shellSubject("/list")).toBe("chinese");
+    expect(shellSubject("/lookup")).toBe("chinese");
     expect(shellSubject("/print")).toBe("chinese");
     expect(shellSubject("/print/6f1a2c3e-0000-4000-8000-000000000001")).toBe("chinese");
     expect(shellSubject("/marking/6f1a2c3e-0000-4000-8000-000000000002")).toBe("chinese");
@@ -47,16 +48,19 @@ describe("shellSubject", () => {
   it("matches whole path segments and ignores a trailing slash", () => {
     expect(shellSubject("/mathematics")).toBe("none");
     expect(shellSubject("/printer")).toBe("none");
+    expect(shellSubject("/lookups")).toBe("none");
     expect(shellSubject("/list/")).toBe("chinese");
+    expect(shellSubject("/lookup/")).toBe("chinese");
     expect(shellSubject("/math/")).toBe("math");
   });
 });
 
 // Seam: the sidebar's grouped items (phase 9 issue 02).
 describe("NAV_GROUPS", () => {
-  it("groups 語文 as its three screens and 數學 with 奧數 beside 題庫", () => {
+  it("groups 語文 as its four screens, 查字 after 字庫, and 數學 with 奧數 beside 題庫", () => {
     expect(NAV_GROUPS.chinese.flatMap((g) => g.items.map((i) => i.label))).toEqual([
       "字庫",
+      "查字",
       "列印練習紙",
       "批改",
     ]);
@@ -102,6 +106,7 @@ describe("sidebarGroups", () => {
 describe("currentNavItem", () => {
   it("marks the screen's own item, its parent below it, and nothing off the row", () => {
     expect(currentNavItem("chinese", "/list", "")?.label).toBe("字庫");
+    expect(currentNavItem("chinese", "/lookup", "")?.label).toBe("查字");
     expect(currentNavItem("chinese", "/print/6f1a2c3e-0000-4000-8000-000000000001", "")?.label).toBe("列印練習紙");
     expect(currentNavItem("math", "/math/practice/6f1a2c3e-0000-4000-8000-000000000003", "")?.label).toBe("學習本");
     expect(currentNavItem("math", "/math/print/6f1a2c3e-0000-4000-8000-000000000004", "")?.label).toBe("列印練習");
