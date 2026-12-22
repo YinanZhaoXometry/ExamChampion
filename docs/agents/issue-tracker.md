@@ -114,6 +114,18 @@ two Epics (`.scratch/phase-12-sheet-pick-marking/epic-1-sheet/`,
 `spec.md` quotes their lines verbatim, says what was wrong in the code, and
 names the coach's defaults as the coach's.
 
+**Requested in one message (recorded 2026-12-22, phase 13):** the owner wrote
+the request themselves — a 語文 screen that looks a character up and shows it
+large and bold in a 方格, and a setting that files what was looked up into
+the List — with no review and no PRD before it, so there is no BMad epic.
+One Phase holds one Epic (`.scratch/phase-13-lookup/epic-1-lookup/`). Its
+`spec.md` quotes the request verbatim, reads what the code had, and names
+the coach's defaults as the coach's. The stage-1 PRD gained FR-16, FR-17,
+UJ-2 and RULE-1's one exception when the phase's records were written. Its
+spec was not committed on `main` before the worktree opened, as phase 6's
+was not: it was committed with the Phase branch and reached `main` with the
+merge.
+
 ## When a skill says "publish to the issue tracker"
 
 Create the file inside the Epic directory, creating directories as needed:

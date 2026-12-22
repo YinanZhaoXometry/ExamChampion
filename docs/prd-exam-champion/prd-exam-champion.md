@@ -20,7 +20,7 @@ updated: "2026-11-27"
 - [Vision](#vision): what this is, for whom, why now
 - [Users and journeys](#users-and-journeys): the owner's session, UJ-1
 - [Glossary](#glossary): 生字詞, List, 年級, known, Batch, Sheet
-- [Features and requirements](#features-and-requirements): FR-1 to FR-7
+- [Features and requirements](#features-and-requirements): FR-1 to FR-7, FR-16, FR-17
 - [Rules](#rules): RULE-1 to RULE-3
 - [Non-goals](#non-goals): no screen for the child, 生字詞 only
 - [MVP scope](#mvp-scope): first version, what could wait
@@ -60,6 +60,12 @@ owner prints it. The child writes on the paper. The owner then marks the
 生字詞 the child still does not know; every other 生字詞 on the Sheet counts
 as known. Next time the ones still not known are there to be picked again.
 Realized by FR-1, FR-4, FR-5, FR-6 and FR-7.
+
+UJ-2. The owner shows the child how a character is written (added
+2026-12-22, phase 13). The owner types one or more characters and taps 查詢;
+each comes back as a model character, large and bold in a 田字格, and the
+child looks at it. With 自動加入字庫 on, each character is in the List from
+then on. Realized by FR-16 and FR-17.
 
 ## Glossary
 
@@ -115,10 +121,30 @@ Realized by FR-1, FR-4, FR-5, FR-6 and FR-7.
   置」 and 「批改列表需要支持删除」 — and the list and the marking view link
   to the Sheet's preview, to look at it and print it again.)
 
+**Look a character up** (added 2026-12-22, phase 13)
+
+- FR-16. The owner can type one or more characters and see each one as a
+  model character — large, bold, in a 田字格 — in the order typed, to show
+  the child how it is written. The owner: 「你可以输入一个或者多个文字，
+  点击查询。它会依次查询，把查询到的结果依次列在下面，用大字、方格里的粗体字
+  显示。这个的目的是为了告诉孩子这个字是怎么写的」. [ASSUMPTION: the
+  coach's — a lookup displays and looks nothing up: no pinyin over the glyph
+  (pinyin-pro reads a character on its own by frequency), no meaning, no
+  stroke order; what is not a Chinese character is skipped and named; a
+  character typed twice shows once; 50 characters at most per lookup.]
+- FR-17. A setting, on by default, files every looked-up character into the
+  List as a 生字詞 of its own; the owner can switch it off and add by hand
+  instead. The owner: 「我希望提供一个设置功能，可以默认将这个字加入到我的
+  语文生词本里」. [ASSUMPTION: the coach's — the switch sits on the 查字
+  screen, saved as it is flipped; a new 生字詞 is one character, 未會, filed
+  under 我的年級; a character the List already has is left as it is.]
+
 ## Rules
 
 - RULE-1. In this stage, the child never uses the app or looks at a screen
-  for it.
+  for it. (2026-12-22, phase 13: one exception, by the owner's request —
+  the child looks at 查字's model characters, FR-16, at the owner's side.
+  The child still has no login and no practice on a screen.)
 - RULE-2. All text the app shows and prints is Traditional Chinese.
 - RULE-3. Every 生字詞 is known or not known. It becomes known when a Sheet
   it is on is marked and the owner does not mark it; it becomes not known
@@ -134,11 +160,14 @@ Realized by FR-1, FR-4, FR-5, FR-6 and FR-7.
 ## Non-goals
 
 - No practice on a screen and no login for the child (owner, 2026-11-25).
+  (查字, phase 13, is a display the child looks at, not practice: RULE-1's
+  exception.)
 - Nothing in this stage but remembering 生字詞: no other part of Chinese
   Language, no other subject (owner, 2026-11-25).
 - No sound or speech, no Cantonese romanization, no stroke-order animation,
   no preloaded official character list, and nothing stored about the child
-  beyond the List (accepted by the owner, 2026-11-25).
+  beyond the List (accepted by the owner, 2026-11-25). (查字, phase 13,
+  keeps these: it shows the device's own glyph and looks nothing up.)
 
 ## MVP scope
 

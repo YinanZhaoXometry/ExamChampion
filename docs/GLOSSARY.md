@@ -89,6 +89,23 @@ user's own setting, 一鍵選字數量, on 設定; its default of 15 and its ran
 5–30 are the coach's defaults of that day.
 _Avoid_: auto-select, select all, batch pick
 
+**查字 (lookup)**:
+The character lookup screen (phase 13, the owner's request of 2026-12-22):
+the owner types one or more characters, taps 查詢, and each Chinese
+character comes back in the order typed as a model character — large, bold,
+in a 田字格 in system Kai — for the child to see how it is written. A lookup
+displays and looks nothing up: no pinyin over the glyph, no meaning, no
+stroke order.
+_Avoid_: dictionary, search, 查詢生字
+
+**自動加入字庫 (auto-add)**:
+The 查字 screen's switch, on by default: every looked-up character the List
+lacks becomes a 生字詞 of its own — one character, 未會, under 我的年級; one
+the List already has is left as it is. Off, a lookup adds nothing and a
+button under the results adds its new characters. The switch's place and
+label are the coach's defaults of 2026-12-22.
+_Avoid_: auto-save, bookmark, collect
+
 **duplicate (重複)**:
 A 生字詞 whose trimmed text already exists anywhere in the List, whatever its
 年級; duplicates are skipped at entry, and moving between grades is an edit.

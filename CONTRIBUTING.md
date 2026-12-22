@@ -168,8 +168,27 @@ git worktree add ../exam-champion-phase-<N>-<lane> -b phase/<N>-<slug>/<lane> ph
 git worktree remove ../exam-champion-phase-<N> && git branch -d phase/<N>-<slug>
 ```
 
-## 4. Current state (2026-12-07)
+## 4. Current state (2026-12-22)
 
+- **Phase 13 built and merged (2026-12-22; requested the same day).** 查字,
+  the character lookup (the owner: 「就是一个输入框：你可以输入一个或者多
+  个文字，点击查询。它会依次查询，把查询到的结果依次列在下面，用大字、方
+  格里的粗体字显示」): `/lookup`, under 語文 after 字庫 — one input, 查詢,
+  and each Chinese character in the order typed as a model character, large
+  and bold in a 田字格 in system Kai. It displays and looks nothing up; the
+  pinyin the Sheet prints above each box is left out, because pinyin-pro
+  reads a character on its own by frequency (§6). 自動加入字庫: a switch on
+  the screen, on by default (`user_settings.lookup_auto_add`, migration
+  0012) — each looked-up character the List lacks becomes a one-character
+  未會 生字詞 under 我的年級, through the list domain's `insertShengziRows`;
+  with it off, a button adds the lookup's new characters. Stage-1 PRD RULE-1
+  gained its one exception (the child looks at these), and FR-16 and FR-17
+  were added. The coach's defaults are listed in AGENTS.md §What this is.
+  Spec and issues: `.scratch/phase-13-lookup/`. Not on production: migration
+  0012 waits with 0010 and 0011 (§6, the proxy rule). Found on the way and
+  left as it was: a single-character 生字詞 prints its 默寫 prompt from the
+  same isolated reading (§6), which the owner's pinyin correction on the
+  preview already covers.
 - **Phase 12 built and merged (2026-12-07, `69afe5a`; ordered 2026-12-06).** The owner's
   list on the 列印練習紙 page and on 批改, as written. 一鍵選字: one button on
   the picker ticks a saved count of 未會 生字詞 (`user_settings.sheet_pick_count`,
@@ -298,15 +317,18 @@ git worktree remove ../exam-champion-phase-<N> && git branch -d phase/<N>-<slug>
 | Module | Owns | Writes | Governed by |
 | --- | --- | --- | --- |
 | `src/features/auth/` | sign-in: the auth library's four tables (schema, `user.role`), the auth instance (email + password, and Google when its keys are set; no image, no IP address, no user agent stored), the session read (`requireUser`, and `requirePageUser` for pages; the user's id, email, name and role), the browser client, the /login card and its pure form seams, the names shown for a user (the 題庫's; the page shell's corner) | writes only its own tables; sets no other domain's data | stage-2 PRD FR-12, RULE-5, RULE-6 (the provider widened by the owner, 2026-11-30); UX spines `ux-users/`; math-champion AD-4 |
-| `src/features/list/` | the 生字詞 record: schema, queries, entry and hint validation/parse (pure seam), view/filters, dialogs and pills | the only write path to a 生字詞's text, 年級 and hint outside the Sheet preview (server actions: add single/batch, update, remove) | PRD FR-1 to FR-3, RULE-1 to RULE-3; stage-2 PRD FR-10; UX spines `ux-shengzi-list/`, `ux-recall-sheet/`; glossary |
+| `src/features/list/` | the 生字詞 record: schema, queries, entry and hint validation/parse (pure seam), view/filters, dialogs and pills | the only write path to a 生字詞's text, 年級 and hint outside the Sheet preview (server actions: add single/batch, update, remove; since phase 13 also `insertShengziRows`, not an action, which 查字's actions call with characters they have checked) | PRD FR-1 to FR-3, RULE-1 to RULE-3; stage-2 PRD FR-10; UX spines `ux-shengzi-list/`, `ux-recall-sheet/`; glossary |
+| `src/features/lookup/` | 查字 (phase 13): the lookup seam (which characters a lookup takes, in what order, what it skips, which are new to a List; pure), its server actions (`lookupChars`, `addLookedUp`, `setLookupAutoAdd`) and the screen (the input, the switch, the 田字格 results) | a 生字詞 only through the list's `insertShengziRows` — one-character, 未會, under 我的年級; the user's 自動加入字庫 through the settings writer `setLookupAutoAdd` | PRD FR-16, FR-17, RULE-1's one exception, RULE-3, RULE-5; glossary (查字, 自動加入字庫) |
 | `src/features/sheet/` | the Sheet: print-session schema (kind, status), the printed hint (`printedHint`, flags; pure seams), session planning, layout (`layoutRecall` packs a 默寫 page, `layoutSheet` counts a 抄寫 one), pinyin, marking seam (`markingTargets`), picker-model and picker, preview blocks, the marking view, the session card | print sessions and items (create, pinyin, kind; delete since phase 12, which leaves every 生字詞 as it is); a 生字詞's hint from the preview only; its state (marking, RULE-3); the user's 一鍵選字數量 (`updateSheetPickCount`) | PRD FR-4 to FR-7; stage-2 PRD FR-8 to FR-11, RULE-4; UX spines `ux-sheet-print/`, `ux-marking-loop/`, `ux-recall-sheet/` |
-| `src/app/` | route shells (`/login`, `/list`, `/print`, `/print/[id]`, `/marking`, `/marking/[id]`, redirect, loading skeleton), `api/auth/[...all]` (the library's one HTTP entry), `proxy.ts` (the cookie glance), the page shell and its pure model (the bar with the subject switch and the user corner, the subject nav, on every signed-in screen), the root not-found and error pages, `retired-values.test.ts`, global layout; the 數學 shells that came with phase 6: `math/` (`/math`, `/math/book`, `/math/bank`, `/math/practice/[questionId]`, `/math/print`, `/math/print/[sessionId]`, `/math/settings`), `(admin)/admin`, `api/agent/chat`, `api/uploads/presign` | — | UX spines (DESIGN.md tokens; `ux-app-shell/` for the shell); RULE-2; math-champion AD-4 for `/admin` |
-| `src/features/bank/`, `book/`, `practice/`, `print/`, `goals/`, `settings/`, `agent/`, `transitions/`, with `src/lib/` and `src/components/` | 數學, as math-champion built it: its tables, its server actions and writers, the Learning Transition seam each change goes through, the AI and storage seams, the Markdown and diagram renderers | its own tables only; reads the user through `@/features/auth`. Since phase 12 `settings/` holds 語文's 一鍵選字數量 too, written by `setSheetPickCount` outside the transition | Math Champion's PRD and spine, archived under `docs/math-champion/` (`FR-n`, `AD-n`, `B-n`) |
+| `src/app/` | route shells (`/login`, `/list`, `/lookup` since phase 13, `/print`, `/print/[id]`, `/marking`, `/marking/[id]`, redirect, loading skeleton), `api/auth/[...all]` (the library's one HTTP entry), `proxy.ts` (the cookie glance), the page shell and its pure model (the bar with the subject switch and the user corner, the subject nav, on every signed-in screen), the root not-found and error pages, `retired-values.test.ts`, global layout; the 數學 shells that came with phase 6: `math/` (`/math`, `/math/book`, `/math/bank`, `/math/practice/[questionId]`, `/math/print`, `/math/print/[sessionId]`, `/math/settings`), `(admin)/admin`, `api/agent/chat`, `api/uploads/presign` | — | UX spines (DESIGN.md tokens; `ux-app-shell/` for the shell); RULE-2; math-champion AD-4 for `/admin` |
+| `src/features/bank/`, `book/`, `practice/`, `print/`, `goals/`, `settings/`, `agent/`, `transitions/`, with `src/lib/` and `src/components/` | 數學, as math-champion built it: its tables, its server actions and writers, the Learning Transition seam each change goes through, the AI and storage seams, the Markdown and diagram renderers | its own tables only; reads the user through `@/features/auth`. Since phase 12 `settings/` holds 語文's 一鍵選字數量 too, written by `setSheetPickCount` outside the transition, and since phase 13 語文's 自動加入字庫, likewise by `setLookupAutoAdd` | Math Champion's PRD and spine, archived under `docs/math-champion/` (`FR-n`, `AD-n`, `B-n`) |
 
 The rules bind from the first line of code (they did: PRD RULE-1 to RULE-3
 are cited in the epic and the spec). The list domain owns the 生字詞 and its
 hint; the sheet domain reads the List and writes a hint only through its own
-server action, which runs the list's `validateHint`. Keep the per-directory
+server action, which runs the list's `validateHint`; the lookup domain
+(phase 13) reads the List and files a character in only through the list's
+`insertShengziRows`. Keep the per-directory
 owner lines in
 [docs/project-structure.md](docs/project-structure.md) in step with this
 table. The 數學 code reads the session the same way, through the library
@@ -573,6 +595,28 @@ rule.>
   anchors read from a 1-based listing: every replacement in the directory map
   landed one line low and kept the old line. Read `git diff` before the
   commit; a helper that takes a line number subtracts the one itself.
+- **pinyin-pro reads a character on its own by frequency** (2026-12-22):
+  `pinyin("了")` is `liǎo`, `乾` is `qián`, `還` is `huán` — right for the
+  idiom it learned, wrong for the word a child meets (了然 excepted). In a
+  生字詞 the neighbours pick the reading (銀行 → yín xíng); a single character
+  has none, and `polyphonic: true` gives one reading too. So 查字 prints no
+  pinyin above its glyph, and a one-character 生字詞 — which 自動加入字庫
+  now makes common — prints its 默寫 prompt from that isolated reading,
+  until the owner corrects it on the preview (it is saved on the 生字詞).
+- **Chrome takes `Kaiti TC Regular` at every weight** (2026-12-22): the
+  family ships Bold and Black faces (`fc-list` shows them in the asset
+  `Kaiti.ttc`), but `CSS.getPlatformFontsForNode` reports
+  `STKaitiTC-Regular` for 400, 700, 800 and 900 alike — the bold on 查字's
+  glyphs is the browser's synthetic one, which reads cleanly at 100px. To
+  see which face a page really uses, ask the protocol, not the CSS:
+  `CSS.enable` needs `DOM.enable` first, then `DOM.getDocument` →
+  `DOM.querySelector` → `CSS.getPlatformFontsForNode`.
+- **A tab shares the browser's cookies** (2026-12-22): a session cookie set
+  with `Network.setCookie` on one page target is on every target of the same
+  profile, so a "signed out" check in a second tab is signed in. Call
+  `Network.clearBrowserCookies` on it before the navigation — or believe
+  `curl -s -o /dev/null -w '%{redirect_url}' http://localhost:<port>/<path>`,
+  which needs no browser.
 
 ## 7. AI agent collaboration rules
 
