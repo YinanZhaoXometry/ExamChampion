@@ -261,7 +261,7 @@ commit that adds or moves a directory.
 
     AGENTS.md              ← this file: hard constraints and commands
     CONTRIBUTING.md        ← reading order, env setup, workflow, gotchas
-    README.md              ← intro + pointers only
+    README.md              ← what it is and does, screenshots, the local-development quick start, pointers
     docs/                  ← all planning; also BMad's output folder
       agents/              ← per-repo config the engineering skills read
     .scratch/              ← the issue tracker: specs, epics, issues, committed

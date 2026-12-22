@@ -39,3 +39,4 @@ yarn-error.log*
 # Python bytecode caches: every `uv run _bmad/scripts/*.py` leaves one behind.
 __pycache__/
 .venv/
+.env*

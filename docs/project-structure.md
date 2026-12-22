@@ -10,7 +10,7 @@ split.
 exam-champion/
 ├── AGENTS.md                 exists  Hard constraints and commands. The rulebook agents load
 ├── CONTRIBUTING.md           exists  Reading order, env setup, workflow, gotchas
-├── README.md                 exists  Intro + pointers only
+├── README.md                 exists  What it is and does, screenshots, the local-development quick start, pointers
 ├── .gitignore                exists  macOS junk, editor folders, __pycache__/, node_modules, .next, .env*;
 │                                     keeps .env.example
 ├── .env.example              exists  Env template: DATABASE_URL, BETTER_AUTH_SECRET and the optional
@@ -204,6 +204,9 @@ exam-champion/
 │   │                                  here and what changed), product/ (its PRD and initiative),
 │   │                                  architecture/ (its spine, AD-1…AD-12), reviews/,
 │   │                                  deployment.md (the Google, R2 and AI credentials guide)
+│   ├── assets/                exists  The README's screenshots (2026-12-22): eight JPEGs of the
+│   │                                  語文 and 數學 screens, taken on the local database with a
+│   │                                  throwaway account
 │   ├── GLOSSARY.md           exists  Term authority; the 語文 terms since 2026-11-27, Math
 │   │                                  Champion's since 2026-11-30 (section 數學), the shell's since 2026-12-01,
 │   │                                  the review's since 2026-12-06 (phase 11), 一鍵選字's that day too (phase 12),
