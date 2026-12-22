@@ -1,3 +1,5 @@
+import { toTraditional } from "@/features/list/traditional";
+
 import { LOOKUP_MAX_CHARS } from "./constants";
 
 /**
@@ -37,11 +39,16 @@ export type ParsedLookup =
  * punctuation, symbols — is skipped and named once each; spaces separate and
  * are not named. Nothing Chinese is `empty`; past LOOKUP_MAX_CHARS distinct
  * characters is `too_many`.
+ *
+ * The typed text is Traditional first (phase 14, RULE-8; the owner: 「即使我
+ * 查字的时候输入的是简体，但最终查询到的应该是对应的繁体字」): converted
+ * whole, as words, before it is split — 头发 shows 頭 and 髮 — so a character
+ * typed in either script shows one cell, in its Traditional form.
  */
 export function parseLookup(raw: string): ParsedLookup {
   const chars: string[] = [];
   const skipped: string[] = [];
-  for (const char of Array.from(raw)) {
+  for (const char of Array.from(toTraditional(raw))) {
     if (/\s/.test(char)) continue;
     if (isHan(char)) {
       if (!chars.includes(char)) chars.push(char);

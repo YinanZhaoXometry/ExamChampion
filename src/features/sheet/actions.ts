@@ -153,7 +153,7 @@ export async function updateSessionItemPinyin(input: {
 }
 
 export type UpdateHintResult =
-  | { ok: true }
+  | { ok: true; hint: string }
   | Refused
   | NotFound
   | { ok: false; reason: "hint_too_long" };
@@ -162,7 +162,9 @@ export type UpdateHintResult =
  * Server action for the hint input on a recall Sheet's preview (phase 4
  * issue 03, FR-10): the hint is saved to the 生字詞 itself, so every later
  * Sheet carries it. A blank clears it. The cap is the list domain's
- * validateHint, the same rule the 單個錄入 dialog goes through.
+ * validateHint, the same rule the 單個錄入 dialog goes through — and its
+ * conversion to Traditional (phase 14, RULE-8), so the hint as stored comes
+ * back: the preview then shows and prints that, not what was typed.
  */
 export async function updateShengziHint(input: {
   shengziId: string;
@@ -178,11 +180,11 @@ export async function updateShengziHint(input: {
     .update(shengzi)
     .set({ hint: result.hint, updatedAt: new Date() })
     .where(ownedRow(shengzi, input.shengziId, user.id))
-    .returning({ id: shengzi.id });
+    .returning({ hint: shengzi.hint });
   if (updated.length === 0) {
     return { ok: false, reason: "not_found" };
   }
-  return { ok: true };
+  return { ok: true, hint: updated[0].hint };
 }
 
 export type UpdateSheetPickCountResult =

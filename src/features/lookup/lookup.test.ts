@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 
+import { toTraditional } from "@/features/list/traditional";
+
 import { LOOKUP_MAX_CHARS } from "./constants";
 import { isHan, newCharacters, parseLookup } from "./lookup";
 
@@ -7,9 +9,18 @@ import { isHan, newCharacters, parseLookup } from "./lookup";
 // no database — the owner's 「你可以输入一个或者多个文字」 becomes a list
 // of characters in the order typed.
 
-/** `n` distinct characters from the unified block's start (一, 丁, …). */
+/**
+ * `n` distinct characters from the unified block's start (一, 丁, …) that
+ * the conversion to Traditional leaves alone, so that the cap is counted on
+ * what was asked for.
+ */
 function distinct(n: number): string[] {
-  return Array.from({ length: n }, (_, i) => String.fromCodePoint(0x4e00 + i));
+  const chars: string[] = [];
+  for (let code = 0x4e00; chars.length < n; code += 1) {
+    const char = String.fromCodePoint(code);
+    if (isHan(char) && toTraditional(char) === char) chars.push(char);
+  }
+  return chars;
 }
 
 describe("isHan", () => {
@@ -44,6 +55,29 @@ describe("parseLookup", () => {
 
   it("shows a character typed twice once, at its first place", () => {
     expect(parseLookup("爸爸媽媽")).toEqual({ ok: true, chars: ["爸", "媽"], skipped: [] });
+  });
+
+  // Phase 14 (RULE-8; the owner: 「即使我查字的时候输入的是简体，但最终
+  // 查询到的应该是对应的繁体字」).
+  it("answers Simplified with the Traditional form", () => {
+    expect(parseLookup("妈书")).toEqual({ ok: true, chars: ["媽", "書"], skipped: [] });
+    expect(parseLookup("后")).toEqual({ ok: true, chars: ["後"], skipped: [] });
+    expect(parseLookup("妈a书，")).toEqual({
+      ok: true,
+      chars: ["媽", "書"],
+      skipped: ["a", "，"],
+    });
+  });
+
+  it("reads the typed text as words before it splits: 头发 is 頭 and 髮", () => {
+    expect(parseLookup("头发")).toEqual({ ok: true, chars: ["頭", "髮"], skipped: [] });
+    expect(parseLookup("周末")).toEqual({ ok: true, chars: ["週", "末"], skipped: [] });
+  });
+
+  it("shows one cell for a character typed in both scripts, and leaves Traditional as typed", () => {
+    expect(parseLookup("妈 媽")).toEqual({ ok: true, chars: ["媽"], skipped: [] });
+    expect(parseLookup("裡著線")).toEqual({ ok: true, chars: ["裡", "著", "線"], skipped: [] });
+    expect(parseLookup("岩")).toEqual({ ok: true, chars: ["岩"], skipped: [] });
   });
 
   it("skips what is not a character and names each once, in order; spaces are not named", () => {

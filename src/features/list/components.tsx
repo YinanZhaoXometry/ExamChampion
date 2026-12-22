@@ -10,7 +10,7 @@ import {
   SHENGZI_GONE_MESSAGE,
   type GradeCode,
 } from "./constants";
-import { parseTokens } from "./entries";
+import { parseTokens } from "./tokens";
 import { goToSignIn } from "@/features/auth/client";
 
 import { addShengzi, addShengziBatch, markNotKnown, removeShengzi, updateShengzi } from "./actions";

@@ -1,9 +1,11 @@
 import { describe, expect, it } from "vitest";
 
-import { parseTokens, planBatchInsert, validateEditEntry, validateHint, validateSingleEntry } from "./entries";
+import { planBatchInsert, validateEditEntry, validateHint, validateSingleEntry } from "./entries";
 
 // Seam: the list domain's entry logic (spec, Testing Decisions).
 // validateSingleEntry: trim, reject empty, reject duplicates anywhere in the List.
+// Phase 14 (RULE-8): every text goes through toTraditional first, so a duplicate
+// is decided on the Traditional text.
 describe("validateSingleEntry", () => {
   it("accepts new text and trims surrounding whitespace", () => {
     const result = validateSingleEntry("  聰明  ", []);
@@ -40,14 +42,18 @@ describe("validateSingleEntry", () => {
       text: "友誼",
     });
   });
-});
 
-// parseTokens + planBatchInsert: the paste path (slice 03).
-describe("parseTokens", () => {
-  it("splits on newlines and spaces, trims, and drops empties", () => {
-    expect(parseTokens("聰明\n努力 友誼")).toEqual(["聰明", "努力", "友誼"]);
-    expect(parseTokens("  聰明  \n\n  努力 ")).toEqual(["聰明", "努力"]);
-    expect(parseTokens("")).toEqual([]);
+  // Phase 14 (RULE-8): Simplified typed in, Traditional stored.
+  it("stores the Traditional form of a Simplified word", () => {
+    expect(validateSingleEntry("聪明", [])).toEqual({ ok: true, text: "聰明" });
+    expect(validateSingleEntry("  书  ", [])).toEqual({ ok: true, text: "書" });
+    expect(validateSingleEntry("头发", [])).toEqual({ ok: true, text: "頭髮" });
+  });
+
+  it("decides a duplicate on the Traditional text, whichever script was typed", () => {
+    expect(validateSingleEntry("聪明", ["聰明"])).toEqual({ ok: false, reason: "duplicate" });
+    expect(validateSingleEntry("聰明", ["聰明"])).toEqual({ ok: false, reason: "duplicate" });
+    expect(validateSingleEntry("聰明", [])).toEqual({ ok: true, text: "聰明" });
   });
 });
 
@@ -75,6 +81,19 @@ describe("planBatchInsert", () => {
 
   it("returns empty plans for an empty block", () => {
     expect(planBatchInsert("  \n ", [])).toEqual({ toInsert: [], skipped: [] });
+  });
+
+  // Phase 14 (RULE-8): each token converts on its own, so a Traditional word
+  // pasted beside a Simplified one is left as it was.
+  it("converts each token, and collapses repeats across the scripts", () => {
+    expect(planBatchInsert("书 头发 书\n聰明 聪明", ["聰明"])).toEqual({
+      toInsert: ["書", "頭髮"],
+      skipped: ["書", "聰明", "聰明"],
+    });
+    expect(planBatchInsert("聪明 長征", [])).toEqual({
+      toInsert: ["聰明", "長征"],
+      skipped: [],
+    });
   });
 });
 
@@ -112,6 +131,12 @@ describe("validateEditEntry", () => {
       text: "聰明",
     });
   });
+
+  // Phase 14 (RULE-8).
+  it("stores the Traditional form of a Simplified text, and matches duplicates across the scripts", () => {
+    expect(validateEditEntry("a", "头发", rows)).toEqual({ ok: true, text: "頭髮" });
+    expect(validateEditEntry("a", "努力", rows)).toEqual({ ok: false, reason: "duplicate" });
+  });
 });
 
 // validateHint: the hint of a 生字詞 (phase 4 issue 03; stage-2 PRD FR-10).
@@ -130,5 +155,11 @@ describe("validateHint", () => {
   it("counts characters, not UTF-16 units", () => {
     expect(validateHint("𠮷".repeat(20))).toEqual({ ok: true, hint: "𠮷".repeat(20) });
     expect(validateHint("𠮷".repeat(21))).toEqual({ ok: false, reason: "hint_too_long" });
+  });
+
+  // Phase 14 (RULE-8): a hint is Chinese text the Sheet prints.
+  it("stores the Traditional form of a Simplified hint, and leaves a Traditional one as typed", () => {
+    expect(validateHint("妈妈的手")).toEqual({ ok: true, hint: "媽媽的手" });
+    expect(validateHint("著名")).toEqual({ ok: true, hint: "著名" });
   });
 });

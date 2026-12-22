@@ -21,7 +21,8 @@ exam-champion/
 ├── package.json              exists  pnpm (pinned by packageManager); scripts: dev, build, lint,
 │                                     typecheck, test, db:generate, db:migrate, seed:dev, seed:sheet,
 │                                     seed:auth, seed:demo, claim:legacy. The ai, aws-sdk, katex,
-│                                     mermaid and remark/rehype dependencies are the 數學 features'
+│                                     mermaid and remark/rehype dependencies are the 數學 features';
+│                                     opencc-js (phase 14) converts Simplified to Traditional
 ├── public/                   exists  Next.js static assets (scaffold defaults)
 ├── scripts/                  exists  seed-dev.ts (one hardcoded 生字詞), idempotent; seed-sheet.ts
 │                                     (a Sheet with two items: a copy Sheet by default,
@@ -106,13 +107,19 @@ exam-champion/
 │       │                           hint outside the Sheet preview; 標回未會), writers (insertShengziRows,
 │       │                           since phase 13: rows straight in, for 查字's checked characters),
 │       │                           entries (pure seam: 生字詞 + hint
-│       │                           validation), review (pure seam, phase 11: the schedule behind 已會 and what a
+│       │                           validation; since phase 14 every text and hint goes through
+│       │                           toTraditional first), traditional (phase 14: toTraditional, the
+│       │                           Simplified-to-Traditional converter on OpenCC, server side only;
+│       │                           its test also walks the client components' imports), tokens
+│       │                           (parseTokens, the paste split, read on the client since phase 14),
+│       │                           review (pure seam, phase 11: the schedule behind 已會 and what a
 │       │                           word shows as), my-grade (我的年級 → the 生字詞 grade, phase 8), view
 │       │                           (groupByGrade), filters, constants (年級, states, display states, hint cap),
 │       │                           components (dialogs, the row buttons); *.test.ts beside
 │       ├── lookup/            exists  查字, the character lookup (phase 13): lookup (pure seam: which characters
 │       │                           a lookup takes, in the order typed, what it skips, which are new to
-│       │                           a List; tested), actions (lookupChars, addLookedUp, setLookupAutoAdd —
+│       │                           a List, the typed text Traditional first since phase 14; tested),
+│       │                           actions (lookupChars, addLookedUp, setLookupAutoAdd —
 │       │                           each the signed-in user's own; files in only through the list's
 │       │                           insertShengziRows), constants (the cap, the messages), components
 │       │                           (the input, 查詢, the switch, the 田字格 results); *.test.ts beside
@@ -133,7 +140,8 @@ exam-champion/
 │                                   `sheet_items` since phase 6): schema (a Sheet with its kind and 每字寫幾遍,
 │                                   items with a pinyin snapshot and their 生字詞's id, status enum), actions (create
 │                                   session, update item pinyin — saved to the 生字詞 too since phase 11 —, update
-│                                   a 生字詞's hint, completeMarking per RULE-3 and RULE-7, since phase 12 the 一鍵選字
+│                                   a 生字詞's hint — returned as stored, Traditional since phase 14 —,
+│                                   completeMarking per RULE-3 and RULE-7, since phase 12 the 一鍵選字
 │                                   count and deleteSheet), queries (listSessions names a Sheet's words), hint
 │                                   (printedHint, needsHint, isFullyHidden, isNotAReading; pure seams), pinyin
 │                                   (pinyin-pro wrapper that drops a character it cannot read; planSession, which
@@ -282,6 +290,10 @@ exam-champion/
 │   │                                 message, no PRD before it and no BMad epic): epic-1-lookup with
 │   │                                 spec.md, epic.md and issues/01-auto-add-setting, 02-lookup-seam,
 │   │                                 03-screen, 04-records-and-verify
+│   ├── phase-14-traditional-only/  done  Phase 14 (2026-12-22; the owner's request of that day in one
+│   │                                 message, no PRD before it and no BMad epic): epic-1-traditional-only
+│   │                                 with spec.md, epic.md and issues/01-converter, 02-write-paths,
+│   │                                 03-walk-and-records, 04-preview-hint-as-stored
 ├── .agents/skills/           exists  67 project skills, canonical copies (28 BMad, 39 Matt Pocock)
 ├── .claude/skills/           exists  67 relative symlinks into .agents/skills/ (Claude Code)
 ├── skills-lock.json          exists  Pins each project skill to its source, commit, and hash

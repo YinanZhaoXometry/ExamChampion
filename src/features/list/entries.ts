@@ -1,10 +1,17 @@
 import { HINT_MAX_LENGTH, type StateCode } from "./constants";
+import { toTraditional } from "./traditional";
+import { parseTokens } from "./tokens";
 
 /**
  * Pure entry logic for the List (the spec's test seam): validation and
  * parsing live here, database writes stay in the server actions that call
  * these. 生字詞 is unique by trimmed text across the whole List (grilling
  * decision 2026-11-27); a freshly created entry is always not_known (RULE-3).
+ *
+ * Every text and hint goes through toTraditional first (phase 14, RULE-8):
+ * Simplified typed in is Traditional stored, and a duplicate is decided on
+ * the Traditional text. Server side only — the converter's dictionaries are
+ * not for the browser (parseTokens, which the client reads, is in tokens.ts).
  */
 
 export type SingleEntryResult =
@@ -15,7 +22,7 @@ export function validateSingleEntry(
   raw: string,
   existingTexts: string[],
 ): SingleEntryResult {
-  const text = raw.trim();
+  const text = toTraditional(raw).trim();
   if (text.length === 0) {
     return { ok: false, reason: "empty" };
   }
@@ -38,7 +45,7 @@ export type HintResult =
  * cap itself is a constant beside the 年級 set.
  */
 export function validateHint(raw: string): HintResult {
-  const hint = raw.trim();
+  const hint = toTraditional(raw).trim();
   if (Array.from(hint).length > HINT_MAX_LENGTH) {
     return { ok: false, reason: "hint_too_long" };
   }
@@ -59,7 +66,7 @@ export function validateEditEntry(
   raw: string,
   rows: { id: string; text: string }[],
 ): EditEntryResult {
-  const text = raw.trim();
+  const text = toTraditional(raw).trim();
   if (text.length === 0) {
     return { ok: false, reason: "empty" };
   }
@@ -70,27 +77,22 @@ export function validateEditEntry(
   return { ok: true, text };
 }
 
-/** A pasted block splits on newlines and spaces; empty segments vanish. */
-export function parseTokens(raw: string): string[] {
-  return raw
-    .split(/[\n\s]+/)
-    .map((token) => token.trim())
-    .filter((token) => token.length > 0);
-}
-
 export type BatchPlan = { toInsert: string[]; skipped: string[] };
 
 /**
  * Partition a pasted block for insertion (slice 03): tokens already in the
  * List are skipped, duplicates inside the batch are collapsed to their first
- * occurrence, and new tokens keep their original order.
+ * occurrence, and new tokens keep their original order. Each token is
+ * converted on its own (phase 14), so a Traditional word pasted beside a
+ * Simplified one is left as it was; the skipped names are the Traditional.
  */
 export function planBatchInsert(raw: string, existingTexts: string[]): BatchPlan {
   const existing = new Set(existingTexts);
   const seen = new Set<string>();
   const toInsert: string[] = [];
   const skipped: string[] = [];
-  for (const token of parseTokens(raw)) {
+  for (const typed of parseTokens(raw)) {
+    const token = toTraditional(typed);
     if (seen.has(token) || existing.has(token)) {
       skipped.push(token);
       continue;

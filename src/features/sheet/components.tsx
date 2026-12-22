@@ -82,7 +82,7 @@ export function CopyBlock({
   repetitions: number;
 }) {
   const line = useSavedLine(initialPinyin, (value) =>
-    updateSessionItemPinyin({ itemId, pinyin: value }),
+    savePinyin(itemId, value),
   );
   const chars = Array.from(text);
   const syllables = syllablesForLine(line.value, chars.length);
@@ -182,8 +182,10 @@ function PinyinBox({
  * block; phase 8 issue 02's per-character boxes; phase 12 issue 01, the
  * packed Sheet): as wide as its characters, so the words of a row sit side
  * by side. On screen: the pinyin input and the hint input, each saved on
- * blur, and the printed-form note. On paper: the saved hint in its slot —
- * every character a 生字詞 on the Sheet asks for is □ (RULE-4) — then one
+ * blur, and the printed-form note, which follows the saved hint as the paper
+ * does (phase 14: a hint typed in Simplified is saved Traditional, RULE-8,
+ * and the note and the paper show that). On paper: the saved hint in its
+ * slot — every character a 生字詞 on the Sheet asks for is □ (RULE-4) — then one
  * empty 田字格 per character, that character's pinyin above its box. The
  * inputs never print: a browser prints an input's raw value, which would put
  * those characters on paper. When the printed pinyin's syllables do not line
@@ -217,12 +219,17 @@ export function RecallBlock({
   askedTexts: string[];
 }) {
   const pinyin = useSavedLine(initialPinyin, (value) =>
-    updateSessionItemPinyin({ itemId, pinyin: value }),
+    savePinyin(itemId, value),
   );
-  const hint = useSavedLine(initialHint, (value) =>
-    shengziId === null
-      ? Promise.resolve({ ok: false as const, reason: "not_found" as const })
-      : updateShengziHint({ shengziId, hint: value }),
+  const hint = useSavedLine(
+    initialHint,
+    async (value) => {
+      if (shengziId === null) {
+        return { ok: false as const, reason: "not_found" as const };
+      }
+      const result = await updateShengziHint({ shengziId, hint: value });
+      return result.ok ? { ok: true as const, saved: result.hint } : result;
+    },
     (reason) =>
       reason === "hint_too_long"
         ? HINT_TOO_LONG_MESSAGE
@@ -237,7 +244,7 @@ export function RecallBlock({
   // prints in that slot instead and the boxes carry no pinyin.
   const chars = Array.from(text);
   const syllables = syllablesForLine(printedPinyin, chars.length);
-  // The paper carries the hint as saved; the note and the flags follow the typing.
+  // The paper and the note carry the hint as saved; the flags follow the typing.
   const paperHint = printedHint(hint.savedValue, askedTexts);
   const typedHint = printedHint(hint.value, askedTexts);
   const flag = isNotAReading(printedPinyin)
@@ -297,8 +304,8 @@ export function RecallBlock({
             className="w-full border-none bg-transparent text-center text-sm font-semibold text-[#1e293b] placeholder:font-normal placeholder:text-[#cbd5e1] focus:outline-none"
           />
         )}
-        {hint.value.trim() !== "" && typedHint !== hint.value.trim() && (
-          <p className="text-center text-[10px] text-[#64748b]">印出來會是：{typedHint}</p>
+        {paperHint !== hint.savedValue.trim() && (
+          <p className="text-center text-[10px] text-[#64748b]">印出來會是：{paperHint}</p>
         )}
         <SaveStatus {...hint} />
       </div>
@@ -361,14 +368,25 @@ export function Tianzige({ char }: { char?: string }) {
   );
 }
 
+/** The pinyin line's save: the action stores the trimmed value (never converted — it is not Chinese text). */
+async function savePinyin(itemId: string, value: string) {
+  const result = await updateSessionItemPinyin({ itemId, pinyin: value });
+  return result.ok ? { ok: true as const, saved: value.trim() } : result;
+}
+
 /**
  * One editable line of a sheet block: the typed value, whether it still
  * differs from what is saved, and a save that runs when the field is left.
- * A failed or refused save keeps the typed value and says why.
+ * A failed or refused save keeps the typed value and says why. A save hands
+ * back the text as stored — a hint typed in Simplified comes back
+ * Traditional (phase 14, RULE-8) — and that text is what the field shows
+ * (if it was not typed on since) and what the paper prints.
  */
 function useSavedLine<R>(
   initial: string,
-  save: (value: string) => Promise<{ ok: true } | { ok: false; reason: R }>,
+  save: (
+    value: string,
+  ) => Promise<{ ok: true; saved: string } | { ok: false; reason: R }>,
   messageFor: (reason: R) => string = () => SAVE_FAILED,
 ) {
   const [value, setValue] = useState(initial);
@@ -379,11 +397,14 @@ function useSavedLine<R>(
   function persist() {
     if (value === savedValue) return;
     setError(null);
+    const sent = value;
     startTransition(async () => {
       try {
-        const result = await save(value);
+        const result = await save(sent);
         if (result.ok) {
-          setSavedValue(value);
+          const stored = result.saved;
+          setSavedValue(stored);
+          setValue((current) => (current === sent ? stored : current));
         } else if (result.reason === "unauthorized") {
           goToSignIn();
         } else {
