@@ -86,7 +86,8 @@ then on. Realized by FR-16 and FR-17.
 
 - FR-1. The owner can add a 生字詞 to the List and file it under a 年級, by
   hand — one at a time or pasted as a block. No photo recognition, no file
-  import.
+  import. (2026-12-22, phase 14: a 生字詞 typed in Simplified is stored in
+  its Traditional form, and a duplicate is decided on that form — RULE-8.)
 - FR-2. The owner can see the List grouped by 年級, each 生字詞 shown known
   or not known.
 - FR-3. The owner can correct or remove a 生字詞.
@@ -127,7 +128,10 @@ then on. Realized by FR-16 and FR-17.
   model character — large, bold, in a 田字格 — in the order typed, to show
   the child how it is written. The owner: 「你可以输入一个或者多个文字，
   点击查询。它会依次查询，把查询到的结果依次列在下面，用大字、方格里的粗体字
-  显示。这个的目的是为了告诉孩子这个字是怎么写的」. [ASSUMPTION: the
+  显示。这个的目的是为了告诉孩子这个字是怎么写的」 (2026-12-22, phase 14: a
+  character typed in Simplified shows in its Traditional form — the owner:
+  「即使我查字的时候输入的是简体，但最终查询到的应该是对应的繁体字」;
+  RULE-8). [ASSUMPTION: the
   coach's — a lookup displays and looks nothing up: no pinyin over the glyph
   (pinyin-pro reads a character on its own by frequency), no meaning, no
   stroke order; what is not a Chinese character is skipped and named; a
@@ -138,6 +142,7 @@ then on. Realized by FR-16 and FR-17.
   语文生词本里」. [ASSUMPTION: the coach's — the switch sits on the 查字
   screen, saved as it is flipped; a new 生字詞 is one character, 未會, filed
   under 我的年級; a character the List already has is left as it is.]
+  (2026-12-22, phase 14: what is filed is the Traditional character, RULE-8.)
 
 ## Rules
 
@@ -146,6 +151,7 @@ then on. Realized by FR-16 and FR-17.
   the child looks at 查字's model characters, FR-16, at the owner's side.
   The child still has no login and no practice on a screen.)
 - RULE-2. All text the app shows and prints is Traditional Chinese.
+  (2026-12-22, phase 14: of the user's own text too, which RULE-8 says.)
 - RULE-3. Every 生字詞 is known or not known. It becomes known when a Sheet
   it is on is marked and the owner does not mark it; it becomes not known
   when the owner marks it — or when the owner sets it back by hand from the
@@ -156,6 +162,15 @@ then on. Realized by FR-16 and FR-17.
   [Added 2026-12-06, phase 11. A coach default of 2026-12-05: stated to the
   owner before they ordered the phase and not opposed — not the owner's
   decision; the numbers are open to their veto.]
+- RULE-8. Every 生字詞, every hint and every looked-up character is
+  Traditional: text typed in Simplified is converted before it is stored or
+  shown — read as words, to the Hong Kong form — and text already in
+  Traditional is kept as typed. [Added 2026-12-22, phase 14; the owner:
+  「始终记住，我加入字库的永远都是繁体字，以及展示给用户的也是繁体字」.
+  Coach defaults of that day, open to the owner's veto: the Hong Kong
+  standard forms for Simplified input; a character that is both scripts'
+  glyph is read as Simplified; a short list of characters Hong Kong writes
+  as themselves is never rewritten. What is already stored is not rewritten.]
 
 ## Non-goals
 

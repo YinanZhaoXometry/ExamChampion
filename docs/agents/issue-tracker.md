@@ -126,6 +126,21 @@ spec was not committed on `main` before the worktree opened, as phase 6's
 was not: it was committed with the Phase branch and reached `main` with the
 merge.
 
+**Requested in one message (recorded 2026-12-22, phase 14):** the owner wrote
+the request themselves — Simplified typed into 查字 must answer with the
+Traditional character, and, as a standing rule, nothing but Traditional
+enters the List or is shown — with no review and no PRD before it, so there
+is no BMad epic. One Phase holds one Epic
+(`.scratch/phase-14-traditional-only/epic-1-traditional-only/`). Its
+`spec.md` quotes the request verbatim, reads what the code had, and names the
+coach's defaults as the coach's. The conversion rule was settled by probes
+before any code (the spec's issue 01 says what was rejected and why). Issue
+04 was opened by the walk of issue 03 — the preview printed a hint as typed
+— and 03 was closed after it. The stage-1 PRD gained RULE-8, and FR-1,
+FR-16 and FR-17 (and the stage-2 PRD's FR-10) their notes, when the phase's
+records were written. As with phases 6 and 13, the spec was not committed on
+`main` before the worktree opened: it reached `main` with the merge.
+
 ## When a skill says "publish to the issue tracker"
 
 Create the file inside the Epic directory, creating directories as needed:
