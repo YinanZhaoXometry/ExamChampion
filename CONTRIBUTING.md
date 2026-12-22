@@ -170,6 +170,21 @@ git worktree remove ../exam-champion-phase-<N> && git branch -d phase/<N>-<slug>
 
 ## 4. Current state (2026-12-22)
 
+- **Phase 14 built and merged (2026-12-22; requested the same day).** The
+  List is Traditional (the owner: 「始终记住，我加入字库的永远都是繁体字，
+  以及展示给用户的也是繁体字」): one converter, `toTraditional`
+  (`src/features/list/traditional.ts`, OpenCC through `opencc-js`, server
+  side only), turns Simplified into the Hong Kong form — words read as words
+  — and keeps Traditional exactly as typed (a Traditional-only character
+  vouches for its text). It runs on every 語文 write path: 查字's input,
+  新增生字詞, 批量貼上, 編輯, and a hint from the 字庫 or the preview;
+  duplicates are decided on the Traditional text. Stage-1 PRD RULE-8 says it.
+  The browser walk found the preview printing a hint as typed (Simplified)
+  after the save; `updateShengziHint` now returns the hint as stored and the
+  field, the note and the paper show it. The coach's defaults (the Hong Kong
+  forms, the kept list, the known limit) are in AGENTS.md §What this is and
+  the spec. Spec and issues: `.scratch/phase-14-traditional-only/`. No
+  migration; not on production (it waits with phases 11–13 on the Neon step).
 - **Phase 13 built and merged (2026-12-22; requested the same day).** 查字,
   the character lookup (the owner: 「就是一个输入框：你可以输入一个或者多
   个文字，点击查询。它会依次查询，把查询到的结果依次列在下面，用大字、方
@@ -317,9 +332,9 @@ git worktree remove ../exam-champion-phase-<N> && git branch -d phase/<N>-<slug>
 | Module | Owns | Writes | Governed by |
 | --- | --- | --- | --- |
 | `src/features/auth/` | sign-in: the auth library's four tables (schema, `user.role`), the auth instance (email + password, and Google when its keys are set; no image, no IP address, no user agent stored), the session read (`requireUser`, and `requirePageUser` for pages; the user's id, email, name and role), the browser client, the /login card and its pure form seams, the names shown for a user (the 題庫's; the page shell's corner) | writes only its own tables; sets no other domain's data | stage-2 PRD FR-12, RULE-5, RULE-6 (the provider widened by the owner, 2026-11-30); UX spines `ux-users/`; math-champion AD-4 |
-| `src/features/list/` | the 生字詞 record: schema, queries, entry and hint validation/parse (pure seam), view/filters, dialogs and pills | the only write path to a 生字詞's text, 年級 and hint outside the Sheet preview (server actions: add single/batch, update, remove; since phase 13 also `insertShengziRows`, not an action, which 查字's actions call with characters they have checked) | PRD FR-1 to FR-3, RULE-1 to RULE-3; stage-2 PRD FR-10; UX spines `ux-shengzi-list/`, `ux-recall-sheet/`; glossary |
-| `src/features/lookup/` | 查字 (phase 13): the lookup seam (which characters a lookup takes, in what order, what it skips, which are new to a List; pure), its server actions (`lookupChars`, `addLookedUp`, `setLookupAutoAdd`) and the screen (the input, the switch, the 田字格 results) | a 生字詞 only through the list's `insertShengziRows` — one-character, 未會, under 我的年級; the user's 自動加入字庫 through the settings writer `setLookupAutoAdd` | PRD FR-16, FR-17, RULE-1's one exception, RULE-3, RULE-5; glossary (查字, 自動加入字庫) |
-| `src/features/sheet/` | the Sheet: print-session schema (kind, status), the printed hint (`printedHint`, flags; pure seams), session planning, layout (`layoutRecall` packs a 默寫 page, `layoutSheet` counts a 抄寫 one), pinyin, marking seam (`markingTargets`), picker-model and picker, preview blocks, the marking view, the session card | print sessions and items (create, pinyin, kind; delete since phase 12, which leaves every 生字詞 as it is); a 生字詞's hint from the preview only; its state (marking, RULE-3); the user's 一鍵選字數量 (`updateSheetPickCount`) | PRD FR-4 to FR-7; stage-2 PRD FR-8 to FR-11, RULE-4; UX spines `ux-sheet-print/`, `ux-marking-loop/`, `ux-recall-sheet/` |
+| `src/features/list/` | the 生字詞 record: schema, queries, entry and hint validation/parse (pure seam; since phase 14 every text and hint goes through the domain's `toTraditional` first), view/filters, dialogs and pills; the Simplified-to-Traditional converter itself (`traditional.ts`, OpenCC, server side only — `traditional.test.ts` walks the client components' imports) and the paste split `parseTokens` (`tokens.ts`, read on the client) | the only write path to a 生字詞's text, 年級 and hint outside the Sheet preview (server actions: add single/batch, update, remove; since phase 13 also `insertShengziRows`, not an action, which 查字's actions call with characters they have checked) | PRD FR-1 to FR-3, RULE-1 to RULE-3, RULE-8; stage-2 PRD FR-10; UX spines `ux-shengzi-list/`, `ux-recall-sheet/`; glossary |
+| `src/features/lookup/` | 查字 (phase 13): the lookup seam (which characters a lookup takes, in what order, what it skips, which are new to a List; pure — the typed text is Traditional first, since phase 14, converted whole before it is split), its server actions (`lookupChars`, `addLookedUp`, `setLookupAutoAdd`) and the screen (the input, the switch, the 田字格 results) | a 生字詞 only through the list's `insertShengziRows` — one-character, 未會, under 我的年級; the user's 自動加入字庫 through the settings writer `setLookupAutoAdd` | PRD FR-16, FR-17, RULE-1's one exception, RULE-3, RULE-5, RULE-8; glossary (查字, 自動加入字庫, 繁體) |
+| `src/features/sheet/` | the Sheet: print-session schema (kind, status), the printed hint (`printedHint`, flags; pure seams), session planning, layout (`layoutRecall` packs a 默寫 page, `layoutSheet` counts a 抄寫 one), pinyin, marking seam (`markingTargets`), picker-model and picker, preview blocks, the marking view, the session card | print sessions and items (create, pinyin, kind; delete since phase 12, which leaves every 生字詞 as it is); a 生字詞's hint from the preview only (the save returns the hint as stored — Traditional, phase 14 — and `useSavedLine` shows that, never the text as typed); its state (marking, RULE-3); the user's 一鍵選字數量 (`updateSheetPickCount`) | PRD FR-4 to FR-7; stage-2 PRD FR-8 to FR-11, RULE-4, RULE-8; UX spines `ux-sheet-print/`, `ux-marking-loop/`, `ux-recall-sheet/` |
 | `src/app/` | route shells (`/login`, `/list`, `/lookup` since phase 13, `/print`, `/print/[id]`, `/marking`, `/marking/[id]`, redirect, loading skeleton), `api/auth/[...all]` (the library's one HTTP entry), `proxy.ts` (the cookie glance), the page shell and its pure model (the bar with the subject switch and the user corner, the subject nav, on every signed-in screen), the root not-found and error pages, `retired-values.test.ts`, global layout; the 數學 shells that came with phase 6: `math/` (`/math`, `/math/book`, `/math/bank`, `/math/practice/[questionId]`, `/math/print`, `/math/print/[sessionId]`, `/math/settings`), `(admin)/admin`, `api/agent/chat`, `api/uploads/presign` | — | UX spines (DESIGN.md tokens; `ux-app-shell/` for the shell); RULE-2; math-champion AD-4 for `/admin` |
 | `src/features/bank/`, `book/`, `practice/`, `print/`, `goals/`, `settings/`, `agent/`, `transitions/`, with `src/lib/` and `src/components/` | 數學, as math-champion built it: its tables, its server actions and writers, the Learning Transition seam each change goes through, the AI and storage seams, the Markdown and diagram renderers | its own tables only; reads the user through `@/features/auth`. Since phase 12 `settings/` holds 語文's 一鍵選字數量 too, written by `setSheetPickCount` outside the transition, and since phase 13 語文's 自動加入字庫, likewise by `setLookupAutoAdd` | Math Champion's PRD and spine, archived under `docs/math-champion/` (`FR-n`, `AD-n`, `B-n`) |
 
@@ -339,6 +354,42 @@ directly (`auth.api.getSession`), as math-champion wrote it.
 New entries land here, dated: **<symptom>** (<date>): <root cause>. <imperative
 rule.>
 
+- **A hint typed in Simplified printed Simplified after it was saved**
+  (2026-12-22): the preview's `useSavedLine` set its "saved value" to the
+  text as typed, and the paper prints that value — while the database had
+  the Traditional form `validateHint` had converted it to (phase 14). A
+  server action that changes the text on the way in (a trim, a conversion)
+  returns the text as stored, and the hook requires it (`{ ok: true; saved }`
+  — a save that forgets it does not type-check). The first cut named the
+  field `hint` in the action and read `saved` in the hook, which an optional
+  field let through the type check: make such a field required.
+- **OpenCC rewrites good Traditional words when it is run on everything**
+  (2026-12-22): `s2hk` on every input turned 攀岩 → 攀巖, 長征 → 長徵, 東涌 →
+  東湧, and the Hong Kong step rewrote 衛生 → 衞生 and 溫習 → 温習. Converting
+  only on a "Simplified-only" glyph lost 以后 and 什么, whose characters are
+  both scripts' glyph. The rule in `traditional.ts`: a character the reverse
+  (`t2cn`) conversion changes is Traditional only and vouches for its text,
+  which is kept; a character that converts on its own says Simplified was
+  typed; a short list of characters Hong Kong writes as themselves is never
+  rewritten. Change the rule there, nowhere else.
+- **Big5 is not a test for "used in Traditional"** (2026-12-22): Python's
+  `big5` codec (Big5-2003) encodes 万, 体, 儿 and 听; its level 1 still has
+  儿, 听, 坏 and 愿, old characters that share a Simplified glyph. Classify
+  with OpenCC's two directions, not with an encoding.
+- **A comment tripped the "no client import" guard** (2026-12-22): a regex
+  over the whole file matched `entries.ts` in a doc comment. Match import
+  specifiers only, and walk the graph: a client component may reach the
+  converter through a file that is neither client nor server — a `"use
+  server"` file is the wall (Next keeps its imports on the server). Plant a
+  client file that imports the seam to see the guard fail before trusting
+  it.
+- **`grep -rn x src --include=*.ts` fails in zsh** (2026-12-22):
+  `zsh: no matches found: --include=*.ts` — the shell globs the pattern
+  before grep sees it, and an `&&` chain after it never runs. Quote it:
+  `--include='*.ts'`.
+- **`psql -Atc "insert … returning id"` is not just the id** (2026-12-22):
+  the command tag `INSERT 0 1` follows the row, so the "id" fed to the next
+  statement is not a uuid. Read it back in a second statement.
 - **`node`, `npm`, `npx` fail with `command not found: _nvm_lazy_load`**
   (2026-11-24): the interactive shell defines them as functions that call
   nvm's lazy loader, which is not defined in a non-interactive agent shell. A

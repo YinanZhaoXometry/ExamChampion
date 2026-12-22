@@ -114,7 +114,9 @@ Stage-1 terms keep their meanings. One changes and three are added;
   生字詞, not on each Sheet.] On a recall Sheet the hint prints with every
   character hidden that a 生字詞 on that Sheet asks the child to write.
   [ASSUMPTION: hidden by the app, in place of refusing a hint that contains
-  them.]
+  them.] (2026-12-22, phase 14: a hint typed in Simplified is saved and
+  printed in its Traditional form, and the preview shows the hint as saved —
+  stage-1 PRD RULE-8.)
 - FR-11. Before printing a recall Sheet, a user sees each 生字詞 as the child
   will see it, and the app points out the single characters among them that
   have no hint. [ASSUMPTION: only single characters are pointed out; a word's

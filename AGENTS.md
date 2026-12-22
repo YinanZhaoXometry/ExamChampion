@@ -26,9 +26,10 @@ Product vision is BMad's job and lands in `docs/`.
 
 Stack, by decision of 2026-11-26 (math-champion's, reuse where it fits):
 Next.js 16 App Router, TypeScript strict, Tailwind 4, drizzle-orm +
-postgres.js on Postgres, vitest. Dev runs against a local Postgres@17
-database `exam_champion`; production points the same value at the owner's
-Neon project.
+postgres.js on Postgres, vitest; phase 14 (2026-12-22) added `opencc-js` for
+the Simplified-to-Traditional conversion, server side only. Dev runs against
+a local Postgres@17 database `exam_champion`; production points the same
+value at the owner's Neon project.
 
 Stage 2 (「第二版」) was opened on 2026-11-27 on the owner's one-line order
 ("继续做第二版"): the recall kind of Sheet (凭记忆写; stage-1 PRD FR-6) and
@@ -181,6 +182,43 @@ a character which is only part of a longer 生字詞 (聰 of 聰明) still becom
 with 0010 and 0011 for the Neon step (CONTRIBUTING §6), and this code must
 not deploy before them.
 
+Phase 14 (2026-12-22, the owner's request of that day, built and merged to
+`main` the same day) makes the List Traditional. The owner's words, verbatim:
+「现在有个问题是：我希望即使我查字的时候输入的是简体，但最终查询到的应该
+是对应的繁体字。始终记住，我加入字库的永远都是繁体字，以及展示给用户的也
+是繁体字」 **One converter** (`src/features/list/traditional.ts`,
+`toTraditional`; OpenCC through `opencc-js`, server side only — its
+dictionaries are about a megabyte, and a test walks every client component's
+imports to keep it out of them): Simplified to the Hong Kong form, words read
+as words (头发 → 頭髮, 发展 → 發展, 以后 → 以後). **Traditional is kept exactly
+as typed**: a character that is Traditional only (媽, 長, 裡, 著) vouches for
+the text it is in, which is then not converted — 衛生 stays 衛生, 長征 keeps
+its 征 — unless a character that converts on its own was typed beside it
+(爱媽 → 愛媽). It runs on every 語文 write path: 查字's input (converted whole,
+then split, so 妈 and 媽 show one 媽), 新增生字詞, 批量貼上 (token by token),
+編輯, and a hint from the 字庫 or from the preview; a duplicate is decided on
+the Traditional text. Stage-1 PRD RULE-8 says it (FR-1, FR-10, FR-16 and
+FR-17 noted). The browser walk found one leak and closed it: the preview's
+paper printed a hint as typed, in Simplified, until the page was reloaded —
+`updateShengziHint` now returns the hint as stored, and the field, the
+printed-form note and the paper show that. Coach defaults of the day, open to
+the owner's veto and never to be cited as their decision: the Hong Kong
+standard forms for Simplified input (牀, 羣, 峯, 衞, 麪, 温; and 床單 → 牀單,
+群眾 → 羣眾, 山峰 → 山峯 for a Traditional word with a character that also
+converts on its own); a character that is both scripts' glyph is read as
+Simplified (后 → 後, 里 → 裏, 云 → 雲, 几 → 幾, 于 → 於, 丑 → 醜); one of
+several Traditional forms on its own takes OpenCC's choice (发 → 發, 干 →
+幹); a short list is never rewritten, the characters Hong Kong writes as
+themselves (岩准斗征涌划游杰朴涂范伙余凶虱雇霉郁辟占: 攀岩, 准許, 北斗, 長征,
+東涌, 划船, 游泳, names) — one edit to `KEPT_AS_TYPED` changes it; and the
+known limit that a Traditional word made only of characters that are also
+Simplified, which OpenCC's phrases do not protect, is read as Simplified
+(于先生 → 於先生). Not touched: what is already stored (a 生字詞 typed in
+Simplified before this phase stays as it is), the pinyin, the 數學 題庫, and
+the box the user is typing in, which shows what was typed until the text is
+saved or looked up. Tracker: `.scratch/phase-14-traditional-only/`. No
+migration; production waits on the same Neon step as phases 11–13.
+
 Application code exists since Phase 1 (2026-11-27): see Commands below for
 the stack and scripts, and docs/project-structure.md for the layout. The env
 vars are in §State truth. Repo shape: single repo, single context. One
@@ -248,6 +286,7 @@ The symptom and root cause behind each rule:
 - **`.scratch/` is the issue tracker**: committed, never ignored. No GitHub Issues.
 - **One pipeline per scope**: never run BMad's and the Matt Pocock skills over the same scope.
 - **Update the directory map in the same commit** that adds or moves a directory.
+- **The List is Traditional (phase 14; the owner, 2026-12-22: 「我加入字库的永远都是繁体字，以及展示给用户的也是繁体字」).** Every text that becomes a 生字詞's text or hint, and every character 查字 shows, goes through `toTraditional` (`src/features/list/traditional.ts`) before it is stored or shown — through the list's `entries.ts` or the lookup's `lookup.ts`, never by trusting what a client sends. The converter, those two files and `opencc-js` stay out of client components: the dictionaries are about a megabyte, and `traditional.test.ts` walks the imports and fails.
 
 ## Dev workflow
 

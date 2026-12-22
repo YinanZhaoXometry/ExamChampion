@@ -95,8 +95,19 @@ the owner types one or more characters, taps 查詢, and each Chinese
 character comes back in the order typed as a model character — large, bold,
 in a 田字格 in system Kai — for the child to see how it is written. A lookup
 displays and looks nothing up: no pinyin over the glyph, no meaning, no
-stroke order.
+stroke order. Since phase 14 a character typed in Simplified shows in its
+Traditional form (繁體), and one typed in both scripts shows once.
 _Avoid_: dictionary, search, 查詢生字
+
+**繁體 (Traditional)**:
+What the List holds and what the app shows of the user's text (phase 14, the
+owner's standing rule of 2026-12-22: 「我加入字库的永远都是繁体字，以及展示给
+用户的也是繁体字」). Text typed in Simplified is converted before it is stored
+or shown — read as words, to the Hong Kong form (頭髮, 發展, 衞生, 麪條) — and
+text already in Traditional is kept exactly as typed; `toTraditional`, in
+the list domain, is the one converter. A 生字詞 typed in Simplified before
+phase 14 stays as it was stored.
+_Avoid_: 正體, 繁体 (in the app's own text), converted text
 
 **自動加入字庫 (auto-add)**:
 The 查字 screen's switch, on by default: every looked-up character the List
@@ -109,6 +120,7 @@ _Avoid_: auto-save, bookmark, collect
 **duplicate (重複)**:
 A 生字詞 whose trimmed text already exists anywhere in the List, whatever its
 年級; duplicates are skipped at entry, and moving between grades is an edit.
+Decided on the Traditional text (phase 14): 聪明 is a duplicate of 聰明.
 _Avoid_: repeat, conflict
 
 ### 數學 (the terms of Math Champion)
