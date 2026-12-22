@@ -249,7 +249,7 @@ production waits on the same Neon step as phases 11–14.
 Application code exists since Phase 1 (2026-11-27): see Commands below for
 the stack and scripts, and docs/project-structure.md for the layout. The env
 vars are in §State truth. Repo shape: single repo, single context. One
-remote: `origin` = `https://github.com/YinanZhaoXometry/exam-champion`
+remote: `origin` = `https://github.com/YinanZhaoXometry/ExamChampion` (the repo renamed from lowercase `exam-champion` on GitHub, 2026-12-23; the local remote points there)
 (since 2026-12-04; the repo is the owner's renamed `math-champion`, whose
 old `main` is preserved as the branch `math-champion-main`).
 
