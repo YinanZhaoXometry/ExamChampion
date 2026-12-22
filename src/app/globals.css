@@ -206,8 +206,7 @@ body {
  * the preview page prints with @page margin 0, because a print dialog set to
  * no margins overrides whatever @page asks for (the owner, 2026-12-06: the
  * Sheet began at the paper's edge). The numbers are sheet/constants.ts's
- * (PAGE_*_MM, WORD_GAP_MM, ROW_GAP_MM); sheet/paper.test.ts keeps the two
- * together.
+ * (PAGE_*_MM); sheet/paper.test.ts keeps the two together.
  */
 .print-sheet {
   display: flex;
@@ -227,19 +226,97 @@ body {
   box-shadow: var(--elev-raised);
 }
 
-/* A 默寫 page's rows (phase 12 issue 01): the words of a row side by side,
- * their boxes on one line. On screen the rows stand further apart: each
- * block carries its editing lines above what prints. */
-.sheet-rows {
-  display: flex;
-  flex-direction: column;
-  gap: 8mm;
+/*
+ * The 方格本 lattice (phase 15; the owner, 2026-12-22: the printed Sheet is
+ * the page of a 語文本子): 13 squares of 14mm to a row, contiguous — one
+ * 0.3mm line between neighbours, the frame the container's top and left
+ * plus every cell's right and bottom. A square's furniture: on a 默寫 Sheet
+ * the hint area (6mm) then the pinyin band (5mm); on a 抄寫 Sheet the band
+ * alone. The numbers are sheet/constants.ts's (GRID_COLS, BOX_MM,
+ * HINT_SLOT_MM, PINYIN_LINE_MM); sheet/paper.test.ts keeps them together.
+ */
+.notebook-grid {
+  display: grid;
+  grid-template-columns: repeat(13, 14mm);
+  border-top: 0.3mm solid #94a3b8;
+  border-left: 0.3mm solid #94a3b8;
 }
 
-.sheet-row {
+.notebook-cell {
+  box-sizing: border-box;
+  position: relative;
   display: flex;
-  align-items: flex-end;
-  column-gap: 6mm;
+  flex-direction: column;
+  border-right: 0.3mm solid #94a3b8;
+  border-bottom: 0.3mm solid #94a3b8;
+}
+
+.notebook-recall .notebook-cell {
+  height: 25mm;
+}
+
+.notebook-copy .notebook-cell {
+  height: 19mm;
+}
+
+.notebook-hint {
+  height: 6mm;
+  font-size: 3.4mm;
+  font-weight: 600;
+  line-height: 6mm;
+  text-align: center;
+  color: #1e293b;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.notebook-band {
+  height: 5mm;
+  font-size: 3.4mm;
+  line-height: 5mm;
+  text-align: center;
+  color: #1e293b;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.notebook-square {
+  position: relative;
+  flex: 1;
+  border-top: 0.3mm solid #94a3b8;
+}
+
+.notebook-square::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  border-left: 1px dashed #94a3b8;
+}
+
+.notebook-square::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 0;
+  right: 0;
+  border-top: 1px dashed #94a3b8;
+}
+
+/* A pinyin line that does not split one-to-one prints across the word's
+ * bands (never a misaligned square), over them. */
+.notebook-pinyin-line {
+  position: absolute;
+  left: 0;
+  z-index: 1;
+  margin: 0;
+  background: #ffffff;
+  font-size: 3.4mm;
+  text-align: center;
+  color: #1e293b;
+  white-space: nowrap;
+  overflow: hidden;
 }
 
 @media print {
@@ -264,26 +341,9 @@ body {
     break-inside: avoid;
   }
 
-  .print-page:last-child {
+  /* Each page sits in its own wrapper (the editing strip's sibling), so the
+   * last page is the one in the last wrapper. */
+  .print-sheet > div:last-child > .print-page {
     break-after: auto;
-  }
-
-  .sheet-rows {
-    gap: 4mm;
-  }
-}
-
-/*
- * On paper only (ux-recall-sheet, Recall block): the computed hint of a
- * 默寫 block. A browser prints an input's raw value, so the hint input is
- * print-hidden and this static text carries what the child reads.
- */
-.print-only {
-  display: none;
-}
-
-@media print {
-  .print-only {
-    display: block;
   }
 }

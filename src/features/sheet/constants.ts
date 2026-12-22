@@ -36,9 +36,6 @@ export const SAVE_FAILED = "儲存失敗，請再試一次";
  */
 export const BOX_MM = 14;
 
-/** The gap between a row's boxes (mm), and between a block's rows. */
-export const BOX_GAP_MM = 2;
-
 /**
  * The paper a Sheet prints on (phase 12 issue 02; owner, 2026-12-06: the
  * printed Sheet had no margin to the paper's edge): A4 portrait, and the
@@ -51,20 +48,30 @@ export const PAGE_HEIGHT_MM = 297;
 export const PAGE_MARGIN_MM = 14;
 
 /**
- * The two lines above a 默寫 block's boxes (phase 12 issue 01): the hint's
- * slot — kept on every block, empty or not, so a row's pinyin lines up and a
- * hint typed on the preview has its place — and each box's pinyin.
+ * The two lines above a 默寫 square (phase 12 issue 01's slot and line,
+ * phase 15): the hint's area — kept above every square of the kind, empty or
+ * not, so the rows line up and a hint typed on the preview has its place —
+ * and each square's pinyin band. The band is on every square of both kinds,
+ * blank or filled: the ruling of a 拼音田字格本.
  */
 export const HINT_SLOT_MM = 6;
 export const PINYIN_LINE_MM = 5;
 
 /**
- * What separates two 生字詞 on a 默寫 Sheet (phase 12 issue 01; the owner,
- * 2026-12-06: the words stood too far apart): side by side, and row from row.
- * Within a 生字詞 the boxes keep BOX_GAP_MM.
+ * The notebook lattice (phase 15; owner, 2026-12-22: 「所有最终列印的纸应该
+ * 是基于语文的方格本来的，即A4纸张的主体部分被画上了语文本子的方格」): the
+ * squares are contiguous, one line between neighbours, and the body fills
+ * with them. 13 squares to a row (182mm); a square-row is the pinyin band
+ * plus the square (19mm on a 抄寫 Sheet, the hint area above that on a 默寫
+ * Sheet), and the page holds as many square-rows as its body fits.
  */
-export const WORD_GAP_MM = 6;
-export const ROW_GAP_MM = 4;
+export const GRID_COLS = Math.floor((PAGE_WIDTH_MM - 2 * PAGE_MARGIN_MM) / BOX_MM);
+export const COPY_ROWS = Math.floor(
+  (PAGE_HEIGHT_MM - 2 * PAGE_MARGIN_MM) / (PINYIN_LINE_MM + BOX_MM),
+);
+export const RECALL_ROWS = Math.floor(
+  (PAGE_HEIGHT_MM - 2 * PAGE_MARGIN_MM) / (HINT_SLOT_MM + PINYIN_LINE_MM + BOX_MM),
+);
 
 /** 每字寫幾遍 (phase 8 issue 03; owner, 2026-12-03): practice rows per 生字詞 on a 抄寫 Sheet. A 默寫 Sheet always writes once. */
 export const REPETITIONS = [1, 2, 3, 4, 5] as const;
