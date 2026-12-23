@@ -280,8 +280,9 @@ character changes (the UI text, the pinyin, the 默寫 prompts and the 數學
 screens keep their fonts); the slices and their size; what is kept; the
 fallback to the system Kai; the bold kept as synthetic; the credit's place
 and wording; the immutable cache. Not touched: the 默寫 Sheet (it prints no
-model character), 批改, the 數學 sheets. No migration; not on production
-(it goes with the next push, which needs nothing from the database).
+model character), 批改, the 數學 sheets. No migration; on production since
+the same day's push (CI and the Vercel build both green; the font folder
+answered on `https://exam-champion.vercel.app`).
 
 **Production caught up and got a pipeline (2026-12-23).** The Vercel
 project's git integration had been connected at some point, and the push of

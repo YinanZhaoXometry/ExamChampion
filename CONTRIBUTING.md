@@ -180,8 +180,8 @@ git worktree remove ../exam-champion-phase-<N> && git branch -d phase/<N>-<slug>
   served immutable), so a page fetches only the slices of the characters it
   shows; 228 glyphs have their overlapped contours merged so the synthetic
   bold strokes them solid; 列印 awaits `document.fonts.ready`. Spec and
-  issues: `.scratch/phase-16-free-hk-kai/`. No migration; not pushed, so not
-  on production.
+  issues: `.scratch/phase-16-free-hk-kai/`. No migration; on production
+  since the push of 2026-12-23 (the owner's order 「帮我推一下」).
 - **Phase 14 built and merged (2026-12-22; requested the same day).** The
   List is Traditional (the owner: 「始终记住，我加入字库的永远都是繁体字，
   以及展示给用户的也是繁体字」): one converter, `toTraditional`
