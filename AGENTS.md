@@ -246,6 +246,31 @@ the 數學 sheets (「语文的方格本」 names the 語文 notebook; they keep
 global `@page`), 查字's screen 田字格, 批改, the picker. No migration;
 production waits on the same Neon step as phases 11–14.
 
+**Production caught up and got a pipeline (2026-12-23).** The Vercel
+project's git integration had been connected at some point, and the push of
+2026-12-22 auto-deployed phases 11–15 while Neon still lacked migrations
+0010–0012 — `/list` (and the other signed-in 語文 screens) answered with
+missing-column errors (`column "known_at" does not exist` in the runtime
+log), which the owner saw as a minified React #441. The fix went in as a
+pipeline, on the owner's questions of that day (「…在 Vercel 部署的时候不能
+跑吗？添加到流水线里面？」, 「如果 Vercel 不能跑，那我在 GitHub Actions 里面
+还不能跑吗？」; `fix/migrate-on-deploy`, `fix/actions-migrations`): every
+Vercel deployment runs `pnpm vercel-build` — `scripts/migrate-on-deploy.ts`
+(the migrations folder, idempotent, `prepare: false` for the Neon pooler)
+before `next build`, so a migration failure fails the build and the old
+deployment keeps serving — and GitHub Actions
+(`.github/workflows/ci.yml`, the repo's CI since that day) runs checks
+(test, typecheck, lint) on every push and PR plus a `migrate` job on main
+from the `DATABASE_URL` repo secret. The first `vercel-build` (2026-12-23
+01:27 HKT) applied 0010–0012 to Neon itself — the Secret var is injected at
+build time and is only hidden from the CLI, which is why the string could
+not be read back during the diagnosis — and `/list` verified healthy with a
+throwaway account (`agent-check@exam-champion.local`, deletable). The
+Actions `migrate` job stays a skip-until-secret no-op; the Vercel leg alone
+migrates. A push is now the whole release: migrations first, then code.
+Still open from the 2026-12-04 setup: Deployment Protection, the Google
+redirect URI, and the online pass.
+
 Application code exists since Phase 1 (2026-11-27): see Commands below for
 the stack and scripts, and docs/project-structure.md for the layout. The env
 vars are in §State truth. Repo shape: single repo, single context. One
