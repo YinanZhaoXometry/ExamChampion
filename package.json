@@ -6,6 +6,8 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
+    "vercel-build": "pnpm migrate:deploy && next build",
+    "migrate:deploy": "tsx scripts/migrate-on-deploy.ts",
     "start": "next start",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",

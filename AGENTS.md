@@ -284,6 +284,10 @@ Application commands (from `package.json`; install first with
     pnpm db:generate --name <slug>   # drizzle-kit: generate migrations from src/db/schema.ts
                          # (--name gives the file its name; without it drizzle-kit invents one)
     pnpm db:migrate      # drizzle-kit: apply migrations (needs .env.local)
+    pnpm migrate:deploy  # apply migrations on a Vercel build (the vercel-build script runs it before
+                         # next build; idempotent, prepare:false for the Neon pooler; skipped with a
+                         # warning when DATABASE_URL is absent at build time — a Vercel Secret is
+                         # runtime-only, so the var must be a normal env var for deploys to migrate)
     pnpm seed:dev        # dev seed: one hardcoded 生字詞, idempotent
     pnpm seed:sheet recall  # dev seed: one copy Sheet with two items; with `recall`, a 默寫 Sheet
     pnpm seed:auth       # dev seed: one throwaway sign-in user, idempotent (needs BETTER_AUTH_SECRET)
