@@ -72,7 +72,8 @@ still not known.
 
 - Open question: OQ-4 — which Hong Kong glyph forms the entered 生字詞
   follow; gates entry (this epic) and the Sheet layout (epic-sheet-print);
-  answer before entry stories are built.
+  answer before entry stories are built. (Answered 2026-12-23 by the owner —
+  phase 16: 自由香港楷書 for the model character.)
 - Decision: the architecture spine run was declined by the owner
   (2026-11-26); the stack decision (math-champion's, epic decision in this
   epic's memlog) lands as this epic's first build story.

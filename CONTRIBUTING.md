@@ -168,8 +168,20 @@ git worktree add ../exam-champion-phase-<N>-<lane> -b phase/<N>-<slug>/<lane> ph
 git worktree remove ../exam-champion-phase-<N> && git branch -d phase/<N>-<slug>
 ```
 
-## 4. Current state (2026-12-22)
+## 4. Current state (2026-12-23)
 
+- **Phase 16 built and merged (2026-12-23; requested the same day).** The
+  model character — 查字's 田字格 and the 抄寫 Sheet's model row — is set in
+  自由香港楷書 (Free HK Kai 4700 V1.02, CC BY 4.0), the Kai of 《常用字字形表》
+  (the owner: 「你帮我把字体改一下，改成我上面说的这个支持香港字形的字
+  体」; stage-1 PRD OQ-4 answered). `.kai-char` names it first, the system Kai
+  behind it. `scripts/build-free-hk-kai.py` cuts the official TTF into 304
+  WOFF2 slices with a `unicode-range` each (`public/fonts/free-hk-kai-v1.02/`,
+  served immutable), so a page fetches only the slices of the characters it
+  shows; 228 glyphs have their overlapped contours merged so the synthetic
+  bold strokes them solid; 列印 awaits `document.fonts.ready`. Spec and
+  issues: `.scratch/phase-16-free-hk-kai/`. No migration; not pushed, so not
+  on production.
 - **Phase 14 built and merged (2026-12-22; requested the same day).** The
   List is Traditional (the owner: 「始终记住，我加入字库的永远都是繁体字，
   以及展示给用户的也是繁体字」): one converter, `toTraditional`
@@ -662,6 +674,25 @@ rule.>
   see which face a page really uses, ask the protocol, not the CSS:
   `CSS.enable` needs `DOM.enable` first, then `DOM.getDocument` →
   `DOM.querySelector` → `CSS.getPlatformFontsForNode`.
+- **A synthetic bold strokes overlapped contours hollow** (2026-12-23):
+  自由香港楷書 draws 242 of its glyphs as contours that overlap (飛 is one).
+  At 400 they render as meant; under the browser's synthetic 700 the
+  overlapped strokes come out as outlines — found on 查字 in the first walk
+  of phase 16, although each slice drew exactly as the source TTF did. The
+  build merges them (skia-pathops' `simplify`, the call ufo2ft's
+  remove-overlaps makes) and checks every merged glyph by its ink
+  (`scripts/build-free-hk-kai.py`). The slices report to
+  `CSS.getPlatformFontsForNode` as `Free HK Kai 4700 (web)`, a character
+  they lack as `Kaiti TC`.
+- **fontTools re-stamps `head.modified` when it saves** unless the font was
+  loaded with `recalcTimestamp=False`: two builds then differ only in the
+  slices the clock ticked on — 15 of 304 in one run — which looked like a
+  non-deterministic compressor. With it off the build gives the same bytes,
+  which a folder served immutable needs.
+- **A print before a lazily loaded font arrives prints the fallback.** The
+  slices load on demand, so the Sheet preview's 列印 awaits
+  `document.fonts.ready` — resolved once every face the page uses has
+  loaded — raced with a 3s timeout, before `window.print()`.
 - **A tab shares the browser's cookies** (2026-12-22): a session cookie set
   with `Network.setCookie` on one page target is on every target of the same
   profile, so a "signed out" check in a second tab is signed in. Call

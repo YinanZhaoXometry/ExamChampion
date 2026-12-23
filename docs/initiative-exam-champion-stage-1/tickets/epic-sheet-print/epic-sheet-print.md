@@ -69,7 +69,8 @@ Practice happens on paper: the owner prints a copy Sheet of the not-known
 - Open question: OQ-4 — which Hong Kong glyph forms the printed Sheet
   follows; gates the Sheet layout; answer before stories are built. The UX
   run's stopgap: system Kai for the model character (OQ-4 stays open; swap
-  to 自由香港楷書 if EDB forms are demanded).
+  to 自由香港楷書 if EDB forms are demanded). (Answered 2026-12-23 by the
+  owner — phase 16: 自由香港楷書, the swap the stopgap named.)
 - Unknown: a UX run for the picker and the print view is still needed before
   stories; it lands beside this ticket like epic 1's. (Resolved 2026-11-27:
   ux-sheet-print/ written and adopted; the OQ-4 stopgap above covers the

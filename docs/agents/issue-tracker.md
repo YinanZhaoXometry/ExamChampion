@@ -153,6 +153,20 @@ the 默寫 hint area on a 抄寫 Sheet and squeezed its 田字格 — and was cl
 there. As with phases 6, 13 and 14, the spec was not committed on `main`
 before the worktree opened: it reached `main` with the merge.
 
+**Requested in one message (recorded 2026-12-23, phase 16):** the owner wrote
+the request themselves — the model character's font must be 自由香港楷書
+(Free HK Kai), the Hong Kong forms of 《常用字字形表》, 趙 being their example
+— with no review and no PRD before it, so there is no BMad epic. One Phase
+holds one Epic (`.scratch/phase-16-free-hk-kai/epic-1-free-hk-kai/`). Its
+`spec.md` quotes the request verbatim, reads what the code had, and names
+the coach's defaults as the coach's. The font was verified, and its slicing
+and the hollow strokes of the synthetic bold were settled, before any app
+code (issues 01 and 02 say what was measured and what was rejected). The
+stage-1 PRD's OQ-4 was answered by the request and FR-5 and FR-16 gained
+their notes when the phase's records were written. As with phases 6 and
+13–15, the spec was not committed on `main` before the worktree opened: it
+reached `main` with the merge.
+
 ## When a skill says "publish to the issue tracker"
 
 Create the file inside the Epic directory, creating directories as needed:

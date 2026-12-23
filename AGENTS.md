@@ -246,6 +246,43 @@ the 數學 sheets (「语文的方格本」 names the 語文 notebook; they keep
 global `@page`), 查字's screen 田字格, 批改, the picker. No migration;
 production waits on the same Neon step as phases 11–14.
 
+Phase 16 (2026-12-23, the owner's request of that day, built and merged to
+`main` the same day) sets the model character in 自由香港楷書 (Free HK Kai).
+The owner's words, verbatim: 「开源 / 免费方向：自由香港楷书（Free HK Kai）」
+and 「现在有些文字，它的展示和香港常用的字形表里面的要求不太一样，比如
+说"赵"的"赵"字。你帮我把字体改一下，改成我上面说的这个支持香港字形的字
+体」, with 查字's 趙 as the app drew it and the form they want. It answers
+stage-1 PRD OQ-4 (deferred since 2026-11-25): the forms of 《常用字字形表》,
+through the very font the stage-1 UX run had named as the swap. `.kai-char`
+— 查字's 田字格 and the 抄寫 Sheet's model row — names `"Free HK Kai"` first
+and the system Kai behind it. **The font**: 自由香港楷書 (4700字) V1.02
+(2017-01-13, sha256 `b83308bf…`), CC BY 4.0, 4,819 Han characters and
+nothing outside the Basic Plane — a character it lacks is drawn as before.
+**How it ships**: `scripts/build-free-hk-kai.py` (`uv run`; fonttools,
+brotli and skia-pathops pinned, so the build gives the same bytes) cuts it
+into 304 WOFF2 slices under `public/fonts/free-hk-kai-v1.02/` — the Han
+characters in code-point order, 16 to a slice — each one `@font-face` in
+`font.css` with the `unicode-range` of exactly its code points, so a page
+fetches only the slices its characters are in (about 9KB for one looked-up
+character, about 200KB for a sixteen-word 抄寫 Sheet; the whole font would be
+2.5MB). 228 glyphs have their overlapped contours merged, because the
+browser's synthetic bold strokes an overlapped contour hollow (the font ships
+one weight; 查字's bold stays, synthetic as it was over Kaiti TC). The folder
+is served immutable, so it is a built set that never changes in place: a
+rebuild that would change a file stops the script, and a new set is a new
+folder. 列印 awaits `document.fonts.ready` (3s at most) before the dialog.
+The credit CC BY 4.0 asks for — 字體：自由香港楷書（CC BY 4.0） — sits on 查字
+and on a 抄寫 preview, screen only; the licensor's `LICENSE.txt` and a
+`NOTICE.txt` sit beside the slices, and each slice's name table keeps the
+copyright and says it was modified. Coach defaults of the day, open to the
+owner's veto and never to be cited as their decision: that only the model
+character changes (the UI text, the pinyin, the 默寫 prompts and the 數學
+screens keep their fonts); the slices and their size; what is kept; the
+fallback to the system Kai; the bold kept as synthetic; the credit's place
+and wording; the immutable cache. Not touched: the 默寫 Sheet (it prints no
+model character), 批改, the 數學 sheets. No migration; not on production
+(it goes with the next push, which needs nothing from the database).
+
 **Production caught up and got a pipeline (2026-12-23).** The Vercel
 project's git integration had been connected at some point, and the push of
 2026-12-22 auto-deployed phases 11–15 while Neon still lacked migrations
@@ -321,6 +358,11 @@ Application commands (from `package.json`; install first with
                          # a goal and the attempts; idempotent
     pnpm claim:legacy <email>  # one-time claim: the rows without a user become <email>'s (the owner's first run)
 
+    uv run scripts/build-free-hk-kai.py /path/to/Free-HK-Kai_4700-v1.02.ttf   # the model character's font slices (phase 16):
+                         # rebuilds public/fonts/<set>/ from the official TTF (freehkfonts.opensource.hk/download/;
+                         # its sha256 is checked) and writes nothing when the folder is as built. uv fetches the pinned
+                         # libraries itself; never edit the folder by hand (§Hard rules)
+
     git worktree add ../exam-champion-phase-<N> -b phase/<N>-<slug>    # Phase worktree
     git worktree add ../exam-champion-fix-<slug> -b fix/<slug>         # bugfix worktree
     git worktree remove ../exam-champion-phase-<N> && git branch -d phase/<N>-<slug>   # after merge to main
@@ -343,6 +385,7 @@ The symptom and root cause behind each rule:
 - **One pipeline per scope**: never run BMad's and the Matt Pocock skills over the same scope.
 - **Update the directory map in the same commit** that adds or moves a directory.
 - **The List is Traditional (phase 14; the owner, 2026-12-22: 「我加入字库的永远都是繁体字，以及展示给用户的也是繁体字」).** Every text that becomes a 生字詞's text or hint, and every character 查字 shows, goes through `toTraditional` (`src/features/list/traditional.ts`) before it is stored or shown — through the list's `entries.ts` or the lookup's `lookup.ts`, never by trusting what a client sends. The converter, those two files and `opencc-js` stay out of client components: the dictionaries are about a megabyte, and `traditional.test.ts` walks the imports and fails.
+- **The model character is 自由香港楷書, and `public/fonts/` is built, never edited (phase 16; the owner, 2026-12-23: 「改成我上面说的这个支持香港字形的字体」).** `.kai-char` names `"Free HK Kai"` first. The slices, `font.css` and `NOTICE.txt` come from `scripts/build-free-hk-kai.py`, and a file under an existing `public/fonts/<set>/` is never changed in place: the folder is served immutable for a year, so a browser would keep the old bytes beside the new. A changed build is a new folder (`FOLDER` in the script, `MODEL_FONT_STYLESHEET` in `src/components/model-font.tsx`); the script stops on a differing file rather than overwrite it.
 
 ## Dev workflow
 
