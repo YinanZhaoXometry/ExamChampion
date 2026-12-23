@@ -97,7 +97,8 @@ at school on 生字詞 marked known on a Sheet fall to none (PRD SM-1).
   used; blocks SM-1.
 - Open question: OQ-4 — which Hong Kong glyph forms must the printed Sheet
   and the entered 生字詞 follow; owner; needed before entry and Sheet layout;
-  blocks FR-1 and FR-5.
+  blocks FR-1 and FR-5. (Answered 2026-12-23 by the owner — phase 16:
+  自由香港楷書; see the PRD's Open questions.)
 - Open question: OQ-6 — why build this rather than an existing app, and how
   the child practises at home now; owner; blocks nothing.
 - Open question: OQ-7 — multi-user shape: one login per family or per child

@@ -5,7 +5,8 @@ verbatim in code, docs, and issues; the PRD's glossary section is their home
 until this file exists — it exists now (2026-11-27). The kind, hint and user
 lines and the changed List and Sheet lines come from the stage-2 PRD of
 2026-11-27 (`docs/prd-exam-champion-stage-2/`), where they are tagged as the
-coach's defaults until the owner's read.
+coach's defaults until the owner's read; 自由香港楷書's since 2026-12-23
+(phase 16).
 
 ## Language
 
@@ -93,11 +94,25 @@ _Avoid_: auto-select, select all, batch pick
 The character lookup screen (phase 13, the owner's request of 2026-12-22):
 the owner types one or more characters, taps 查詢, and each Chinese
 character comes back in the order typed as a model character — large, bold,
-in a 田字格 in system Kai — for the child to see how it is written. A lookup
-displays and looks nothing up: no pinyin over the glyph, no meaning, no
-stroke order. Since phase 14 a character typed in Simplified shows in its
-Traditional form (繁體), and one typed in both scripts shows once.
+in a 田字格 in 自由香港楷書 (the system Kai until phase 16, 2026-12-23) — for
+the child to see how it is written. A lookup displays and looks nothing up:
+no pinyin over the glyph, no meaning, no stroke order. Since phase 14 a
+character typed in Simplified shows in its Traditional form (繁體), and one
+typed in both scripts shows once.
 _Avoid_: dictionary, search, 查詢生字
+
+**自由香港楷書 (Free HK Kai)**:
+The font of the model character (phase 16, the owner's order of 2026-12-23:
+「你帮我把字体改一下，改成我上面说的这个支持香港字形的字体」): the
+open-source Kai released under CC BY 4.0 by 自由香港字型 (4700字 V1.02,
+2017), whose glyphs follow 《常用字字形表(2007年重排本)》 — the Hong Kong
+forms, where the system Kai (Kaiti TC, DFKai-SB) follows Taiwan's; 趙 was
+the owner's example. Bundled by `scripts/build-free-hk-kai.py` as WOFF2
+slices, each with the `unicode-range` of exactly its code points, so a page
+fetches only what it shows; 4,819 Han characters, one weight (查字's bold is
+the browser's synthetic one); a character the font lacks falls to the system
+Kai. It answers stage-1 PRD OQ-4.
+_Avoid_: Kaiti, 楷体 (for this font), HK Kai (a different font's name), webfont
 
 **繁體 (Traditional)**:
 What the List holds and what the app shows of the user's text (phase 14, the

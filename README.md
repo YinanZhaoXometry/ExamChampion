@@ -171,6 +171,8 @@ src/features/      One folder per domain: list, lookup, sheet, auth, settings,
                     and 數學's bank, book, practice, print, goals, agent, transitions
 src/db/             The drizzle client, the schema (aggregated from the features), the migrations
 src/components/ui/  The shadcn subset on the design token set
+public/fonts/       自由香港楷書 as WOFF2 slices, for the model character (built by
+                    scripts/build-free-hk-kai.py, never edited by hand)
 docs/               Planning: the brief, the PRDs, the glossary, the ADRs, the directory map
 .scratch/           The issue tracker: a spec, an epic and issues for each phase
 ```
@@ -195,3 +197,13 @@ Read [CONTRIBUTING.md](CONTRIBUTING.md) first: planning-doc reading order,
 environment setup, the per-session workflow, and current state. Work is
 planned and tracked in `.scratch/`, built one phase per `git worktree`, and
 merged to `main` once verified.
+
+## Credits
+
+The model character — the large character in a 田字格 on 查字 and on a copy
+Sheet — is set in [自由香港楷書 (Free HK Kai)](https://freehkfonts.opensource.hk/download/),
+the open-source Kai whose glyphs follow 《常用字字形表》 (the Hong Kong forms),
+released under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) by
+自由香港字型. It ships as WOFF2 slices under `public/fonts/free-hk-kai-v1.02/`,
+beside the licence and a notice of the changes, built by
+`scripts/build-free-hk-kai.py`.

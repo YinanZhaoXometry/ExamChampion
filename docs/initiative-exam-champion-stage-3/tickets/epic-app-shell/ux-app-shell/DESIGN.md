@@ -184,6 +184,8 @@ Five roles on screen, one family, zero webfonts; three on the Sheet:
 
 Arial is the declared family; Chinese glyphs render through the platform's system CJK face (PingFang TC, Microsoft JhengHei). Loading a zh-Hant webfont is a rule violation, not a preference.
 
+Superseded in part in phase 16 (2026-12-23), on the owner's order: the one webfont the app loads is 自由香港楷書 (Free HK Kai), for the model character alone — the Sheet's `sheet-model` role and 查字's 田字格, both through `.kai-char` in `globals.css` — in WOFF2 slices, each `@font-face` with the `unicode-range` of its own code points, `{typography.sheet-model}`'s system stack behind it. Every screen role above is as it was: the UI text loads no webfont.
+
 ## Layout & Spacing
 
 Two content widths, and the auth card (before this run the app had five):

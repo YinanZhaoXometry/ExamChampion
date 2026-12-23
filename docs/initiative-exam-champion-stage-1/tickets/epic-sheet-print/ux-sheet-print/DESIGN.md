@@ -31,6 +31,8 @@ typography:
   # Screen text: Arial + system CJK (same as the list).
   # Sheet model character: system Kai — the closest handwriting model without
   # bundling a font. Swap to 自由香港楷書 if OQ-4 demands EDB glyph forms.
+  # (Swapped in phase 16, 2026-12-23: the family is now "Free HK Kai" first,
+  # this stack behind it — see Superseded, under Components.)
   heading:
     fontFamily: 'Arial, sans-serif'
     fontWeight: '800'
@@ -122,9 +124,10 @@ Cards and dialog panels `{rounded.2xl}`; buttons `{rounded.xl}`; chips and pills
 - **Sheet block** — pinyin line (editable on the preview before printing), then a 田字格 row: first box holds the model 生字詞 in `{typography.sheet-model}`, the rest are empty.
 - **田字格 grid box** — a square with a solid outer border and the dashed diagonal+center cross in `{colors.grid-line}`, sized in millimeters so A4 math is stable.
 - **Superseded in part: the page shell (phase 7, 2026-12-01).** The header bar of every signed-in screen is now the page shell of `docs/initiative-exam-champion-stage-3/tickets/epic-app-shell/ux-app-shell/DESIGN.md`: the screen's name, its own actions, the subject switch and the user corner over the subject nav, on 語文 and 數學 alike. Here that retires 返回字庫 from the picker's bar, and the preview wears the shell, print-hidden, above its own toolbar. Everything else in this file stands.
+- **Superseded in part: the model character's font (phase 16, 2026-12-23).** OQ-4 is answered: the owner named 自由香港楷書 (Free HK Kai), and the model 生字詞 in the first box is set in it — `.kai-char` in `globals.css` — as WOFF2 slices under `public/fonts/free-hk-kai-v1.02/`, each `@font-face` carrying the `unicode-range` of its own code points, the system Kai of `{typography.sheet-model}` behind it for a character the font lacks. That retires the rule "Never load a CJK webfont" for this one font; the UI text still loads none. The credit CC BY 4.0 asks for sits on the preview, screen only.
 
 ## Do's and Don'ts
 
 - Keep the sheet black-on-white with grid lines only; never print screen colors, badges, or buttons.
-- Never load a CJK webfont; use system Kai for the model character.
+- Never load a CJK webfont; use system Kai for the model character. (Superseded in part in phase 16, 2026-12-23: the model character loads 自由香港楷書, in slices; the UI text still loads no webfont.)
 - Never put anything child-facing on a screen; the sheet is the child's only surface, and it is paper.

@@ -256,4 +256,5 @@ Stage-1 OQ-1 stayed open until the owner answered it on 2026-12-05
 recall Sheet on it; this PRD passes that gate on the default in FR-9 and
 builds anyway, because a hint carries a 生字詞 whose pinyin the child cannot
 read. The owner's answer tells whether hints are the exception or the rule.
-Stage-1 OQ-3, OQ-4 and OQ-6 stay open there and block nothing here.
+Stage-1 OQ-4 was answered on 2026-12-23 (phase 16, 自由香港楷書; see there).
+Stage-1 OQ-3 and OQ-6 stay open there and block nothing here.

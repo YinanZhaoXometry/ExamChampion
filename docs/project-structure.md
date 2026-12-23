@@ -22,13 +22,18 @@ exam-champion/
 │                                     BETTER_AUTH_URL, Google, R2 and AI keys (AGENTS.md §State truth)
 ├── drizzle.config.ts         exists  drizzle-kit: schema src/db/schema.ts → src/db/migrations
 ├── eslint.config.mjs         exists  eslint with eslint-config-next
-├── next.config.ts            exists  Next.js config (scaffold default)
+├── next.config.ts            exists  Next.js config; /fonts/* is served immutable since phase 16
+│                                     (a built font set never changes in place); else the scaffold default
 ├── package.json              exists  pnpm (pinned by packageManager); scripts: dev, build, lint,
 │                                     typecheck, test, db:generate, db:migrate, seed:dev, seed:sheet,
 │                                     seed:auth, seed:demo, claim:legacy. The ai, aws-sdk, katex,
 │                                     mermaid and remark/rehype dependencies are the 數學 features';
 │                                     opencc-js (phase 14) converts Simplified to Traditional
-├── public/                   exists  Next.js static assets (scaffold defaults)
+├── public/                   exists  Next.js static assets: the scaffold defaults, and fonts/ (phase 16):
+│                                     free-hk-kai-v1.02/ — 自由香港楷書 (Free HK Kai) as 304 WOFF2
+│                                     slices, font.css (one @font-face per slice, with its
+│                                     unicode-range), LICENSE.txt and NOTICE.txt; built by
+│                                     scripts/build-free-hk-kai.py, never edited by hand
 ├── scripts/                  exists  seed-dev.ts (one hardcoded 生字詞), idempotent; seed-sheet.ts
 │                                     (a Sheet with two items: a copy Sheet by default,
 │                                     a recall Sheet with hinted 生字詞 under `recall`, idempotent);
@@ -39,8 +44,13 @@ exam-champion/
 │                                     the attempts; makes its own account; idempotent);
 │                                     claim-legacy.ts (the one-time claim: every row without a user
 │                                     becomes the named account's; same-text rows are skipped and
-│                                     named, to merge by hand)
-├── src/                      exists  The app (Phases 1-13). Layout mirrors math-champion
+│                                     named, to merge by hand); migrate-on-deploy.ts (2026-12-23:
+│                                     applies src/db/migrations on a Vercel build, before next
+│                                     build — the vercel-build script runs it; idempotent);
+│                                     build-free-hk-kai.py (phase 16: builds public/fonts from the
+│                                     official Free HK Kai TTF; run with uv run; re-opens and checks
+│                                     every slice, reproducible, writes nothing on a re-run)
+├── src/                      exists  The app (Phases 1-16). Layout mirrors math-champion
 │   ├── proxy.ts              exists  Next 16's middleware: a cookie-less visit to /list, /lookup,
 │   │                             /print, /marking, /math or /admin goes to /login?callbackURL=…;
 │   │                             server actions pass through
@@ -79,8 +89,9 @@ exam-champion/
 │   │   │                             name the design retired
 │   │   └── globals.css + landing.css  Tailwind 4 CSS-first: the synapse token set (@theme inline)
 │   │                                 and component layer (glass, gradient, eyebrow) over the
-│   │                                 practice sheet's print CSS; landing.css is the landing
-│   │                                 page's own dark skin, namespaced lp-*
+│   │                                 practice sheet's print CSS; .kai-char, the model character,
+│   │                                 names 自由香港楷書 first since phase 16; landing.css is the
+│   │                                 landing page's own dark skin, namespaced lp-*
 │   ├── db/                   exists  index.ts: the single postgres.js + drizzle client and the
 │   │   │                             DbClient / DbTx / DbExecutor types; schema.ts aggregates
 │   │   │                             feature schemas; owned.ts: ownedRow, one row narrowed to
@@ -99,7 +110,10 @@ exam-champion/
 │   ├── components/           exists  ui/ (phase 9: the shadcn subset ported from synapse —
 │   │                             button, card, dialog, select… on the radix primitives) and the
 │   │                             數學 renderers, from math-champion: question-markdown.tsx
-│   │                             (Markdown with GFM, math and KaTeX) and mermaid-diagram.tsx
+│   │                             (Markdown with GFM, math and KaTeX) and mermaid-diagram.tsx;
+│   │                             model-font.tsx (phase 16: the model character's font — its
+│   │                             family, the stylesheet link React hoists, the CC BY 4.0 credit),
+│   │                             with model-font.test.ts, which reads public/fonts/
 │   ├── lib/                  exists  utils.ts (phase 9: cn), the 數學 seams, from math-champion:
 │   │                             ai/ (the BigModel GLM provider; refuses without AI_API_KEY)
 │   │                             and storage/ (Cloudflare R2; refuses without the R2 keys)
@@ -215,7 +229,8 @@ exam-champion/
 │   ├── GLOSSARY.md           exists  Term authority; the 語文 terms since 2026-11-27, Math
 │   │                                  Champion's since 2026-11-30 (section 數學), the shell's since 2026-12-01,
 │   │                                  the review's since 2026-12-06 (phase 11), 一鍵選字's that day too (phase 12),
-│   │                                  查字's and 自動加入字庫's since 2026-12-22 (phase 13)
+│   │                                  查字's and 自動加入字庫's since 2026-12-22 (phase 13),
+│   │                                  自由香港楷書's since 2026-12-23 (phase 16)
 │   ├── adr/                  exists  Decision records, 0001-<slug>.md. 0001-math-leads-on-paper.md
 │   │                                  (AD-1, the owner's 2026-12-05: 數學's main route is paper; written in phase 11)
 │   ├── initiative-exam-champion-stage-1/  exists  BMad ticket tree for stage 1 (closed: its three
@@ -302,6 +317,17 @@ exam-champion/
 │   │                                 message, no PRD before it and no BMad epic): epic-1-traditional-only
 │   │                                 with spec.md, epic.md and issues/01-converter, 02-write-paths,
 │   │                                 03-walk-and-records, 04-preview-hint-as-stored
+│   ├── phase-15-grid-notebook/  done  Phase 15 (2026-12-22; the owner's request of that day in one
+│   │                                 message, no PRD before it and no BMad epic): epic-1-grid-notebook
+│   │                                 with spec.md, epic.md and issues/01-notebook-layout,
+│   │                                 02-notebook-paper, 03-records-verification
+│   ├── phase-16-free-hk-kai/   done    Phase 16 (2026-12-23; the owner's request of that day in one
+│   │                                 message, no PRD before it and no BMad epic): epic-1-free-hk-kai
+│   │                                 with spec.md, epic.md and issues/01-font-slices,
+│   │                                 02-model-character-font, 03-records-verification
+│   ├── fix-migrate-on-deploy/  done    The standalone fix outside every Epic, 2026-12-23: the
+│   │                                 migrations run on the Vercel build before next build
+│   │                                 (fix/migrate-on-deploy; scripts/migrate-on-deploy.ts) (spec.md)
 ├── .agents/skills/           exists  67 project skills, canonical copies (28 BMad, 39 Matt Pocock)
 ├── .claude/skills/           exists  67 relative symlinks into .agents/skills/ (Claude Code)
 ├── skills-lock.json          exists  Pins each project skill to its source, commit, and hash
@@ -319,9 +345,10 @@ With no initiative active, BMad writes its `<type>-<slug>/` folders straight
 into `docs/`. Some of its skills also use folders at the `docs/` root when
 they run: `raw/`, `notes/`, `backlog/`, `party-mode/`.
 
-Not present: `.github/` (math-champion had a CI workflow; it did not come
-over with phase 6 — the repo had no remote then; its `origin` exists since
-2026-12-04 — and the workflow ran a gate chain this repo does not have), and
+`.github/` was not present until 2026-12-23 (math-champion had a CI
+workflow; it did not come over with phase 6 — the repo had no remote then;
+its `origin` exists since 2026-12-04 — and the workflow ran a gate chain
+this repo does not have; the CI of that day is the line above). Not present:
 any load-bearing ignored directory such as `.local/`. Add each one here, with
 its owns and rules line, in the commit that creates it.
 

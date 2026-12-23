@@ -110,7 +110,10 @@ then on. Realized by FR-16 and FR-17.
   correctable before printing. (2026-12-06, phase 12: a 默寫 Sheet packs its
   words side by side, and each page draws its own 14mm margin — the owner:
   「预览练习纸的时候每个字之间间隔太大，点击打印以后也是」 and 「这个打印
-  预览内容和纸张边缘之间没有任何margin」.)
+  预览内容和纸张边缘之间没有任何margin」. 2026-12-23, phase 16: the model
+  character a copy Sheet prints is set in 自由香港楷書, the Hong Kong forms of
+  《常用字字形表》 — the owner: 「改成我上面说的这个支持香港字形的字体」;
+  OQ-4.)
 - FR-6. The owner can choose the kind of Sheet: copy or recall.
 
 **Mark the result**
@@ -136,6 +139,9 @@ then on. Realized by FR-16 and FR-17.
   (pinyin-pro reads a character on its own by frequency), no meaning, no
   stroke order; what is not a Chinese character is skipped and named; a
   character typed twice shows once; 50 characters at most per lookup.]
+  (2026-12-23, phase 16: the model character is drawn in 自由香港楷書
+  (Free HK Kai), whose glyphs follow 《常用字字形表》 — the owner: 「你帮我
+  把字体改一下，改成我上面说的这个支持香港字形的字体」; OQ-4.)
 - FR-17. A setting, on by default, files every looked-up character into the
   List as a 生字詞 of its own; the owner can switch it off and add by hand
   instead. The owner: 「我希望提供一个设置功能，可以默认将这个字加入到我的
@@ -182,7 +188,8 @@ then on. Realized by FR-16 and FR-17.
 - No sound or speech, no Cantonese romanization, no stroke-order animation,
   no preloaded official character list, and nothing stored about the child
   beyond the List (accepted by the owner, 2026-11-25). (查字, phase 13,
-  keeps these: it shows the device's own glyph and looks nothing up.)
+  keeps these: it shows a glyph and looks nothing up — since phase 16,
+  2026-12-23, the glyph of 自由香港楷書, not the device's own Kai.)
 
 ## MVP scope
 
@@ -235,6 +242,12 @@ All are the owner's to answer.
 4. OQ-4. Which Hong Kong glyph forms must the printed Sheet and the entered
    生字詞 follow? Needed before 生字詞 are first entered and the Sheet layout
    is designed; blocks FR-1 and FR-5. Deferred by the owner on 2026-11-25.
+   **Answered 2026-12-23 by the owner** — 「现在有些文字，它的展示和香港常用
+   的字形表里面的要求不太一样，比如说"赵"的"赵"字。你帮我把字体改一下，改成
+   我上面说的这个支持香港字形的字体」, naming 「自由香港楷书（Free HK Kai）」:
+   the Hong Kong forms of 《常用字字形表》, through that font's glyphs, for
+   the model character on 查字 and on a copy Sheet. Recorded 2026-12-23
+   (phase 16).
 5. OQ-5. Resolved 2026-11-25: the recall kind of Sheet ships in the version
    after the first (Decisions).
 6. OQ-6. Why build this rather than use an existing app, and how does the
