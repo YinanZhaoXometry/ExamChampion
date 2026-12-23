@@ -5,16 +5,23 @@ import postgres from "postgres";
 /**
  * Migrations at deploy time (fix/migrate-on-deploy, 2026-12-23; the owner,
  * 2026-12-23: 「这个 migration 难道不是在部署的时候会自动跑吗…在 Vercel 部署
- * 的时候不能跑吗？添加到流水线里面？」): Vercel has no release phase, so the
- * build command is where a deployment's migrations run — before the new code
- * serves a request, whatever the deploy carries. Wired as the `vercel-build`
- * script (Vercel runs it in place of `build`; local builds never see it).
+ * 的时候不能跑吗？添加到流水线里面？」 and, the same day: 「如果 Vercel 不能
+ * 跑，那我在 GitHub Actions 里面还不能跑吗？」): Vercel has no release
+ * phase, so the migration runs where the deployment is made —
+ *
+ *   - on a Vercel build, through the `vercel-build` script, before the new
+ *     code serves a request — the last gate before traffic switches; and
+ *   - on GitHub Actions (`.github/workflows/ci.yml`, the `migrate` job, the
+ *     `DATABASE_URL` repo secret), early in the push so the database is
+ *     ready while the deployment is still building. One of the two is where
+ *     the owner chose to keep the Neon string; the other warns or skips.
  *
  * The migrations folder is forward-only and idempotent — drizzle records
  * what applied, and an up-to-date database is a no-op — so running it on
- * every build is safe. A build-time failure fails the build, which keeps the
- * old deployment serving: the safe order (migrate first, then switch
- * traffic) is enforced.
+ * every build and every push is safe, and running it twice (Actions early,
+ * Vercel last) is harmless. A migration failure fails the job or build,
+ * which keeps the old deployment serving: the safe order (migrate first,
+ * then switch traffic) is enforced.
  *
  * Vercel Secret env vars are runtime-only: a Secret DATABASE_URL is absent
  * at build time. That is a deploy-stopping misconfiguration (the code and
@@ -24,17 +31,21 @@ import postgres from "postgres";
  */
 async function main() {
   const url = process.env.DATABASE_URL;
-  if (process.env.VERCEL_ENV === undefined) {
-    console.log("[migrate-on-deploy] not a Vercel build — skipped");
-    return;
-  }
   if (url === undefined || url.trim() === "") {
-    console.warn(
-      "[migrate-on-deploy] no DATABASE_URL at build time — the var is a " +
-        "Vercel Secret (Secrets are runtime-only). Make it a normal env var " +
-        "(same value, Secrets off) so deploys migrate; skipping this build's " +
-        "migration — run migrations manually until then.",
-    );
+    if (process.env.VERCEL_ENV !== undefined) {
+      console.warn(
+        "[migrate-on-deploy] no DATABASE_URL at build time — the var is a " +
+          "Vercel Secret (Secrets are runtime-only). Make it a normal env " +
+          "var, or keep the string in GitHub Actions' own secret and let " +
+          "the CI `migrate` job apply it. Skipping this build's migration — " +
+          "run migrations manually until then.",
+      );
+    } else {
+      console.log(
+        "[migrate-on-deploy] no DATABASE_URL in the environment — nothing " +
+          "to migrate (local build, or CI without the secret)",
+      );
+    }
     return;
   }
   const client = postgres(url, { max: 1, prepare: false });

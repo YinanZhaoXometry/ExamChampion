@@ -39,3 +39,24 @@ no release phase to do it.
 is replaced by a normal env var (same value — the Neon pooled string — with
 Secrets off, Production + Preview). Until then deploys stay green and
 migrations stay manual.
+
+## Comments
+
+**2026-12-23, fix-actions-migrations (the owner: 「如果 Vercel 不能跑，那我在
+GitHub Actions 里面还不能跑吗？」):** the pipeline gained the Actions leg —
+`.github/workflows/ci.yml`: `checks` (test, typecheck, lint) on every push
+and PR (the CI that had stood as an open question since 2026-12-22), and
+`migrate` on main pushes after `checks` — the migrations folder applied to
+the production database through the `DATABASE_URL` **repo secret**, which is
+where the owner chose to keep the Neon string instead of un-Secreting the
+Vercel var. `scripts/migrate-on-deploy.ts` now serves both runners: it
+migrates whenever `DATABASE_URL` is in the environment (Actions with the
+secret, or a Vercel build once the var is normal) and skips informatively
+otherwise (local builds; a Vercel build whose var is still a Secret — the
+runtime-only warning stays). The two runners compose: Actions applies early
+in the push, the Vercel build re-runs the same idempotent migration as the
+last gate before traffic; whoever has the string does the work, the other
+side is a no-op. docs/project-structure.md carries `.github/workflows/`.
+Still owed for production itself: the owner pastes the Neon pooled string
+into GitHub → Settings → Secrets and variables → Actions → `DATABASE_URL`,
+then the next main push (or a re-run) applies 0010–0012 and `/list` heals.
