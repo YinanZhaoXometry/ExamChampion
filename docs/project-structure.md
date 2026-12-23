@@ -10,6 +10,11 @@ split.
 exam-champion/
 ├── AGENTS.md                 exists  Hard constraints and commands. The rulebook agents load
 ├── CONTRIBUTING.md           exists  Reading order, env setup, workflow, gotchas
+├── .github/workflows/        exists  GitHub Actions CI (2026-12-23): checks (test, typecheck,
+│                                     lint) on every push and PR; migrate on main pushes, applying
+│                                     src/db/migrations to the production database through the
+│                                     DATABASE_URL repo secret — the string the owner keeps in
+│                                     GitHub, not Vercel (fix-actions-migrations)
 ├── README.md                 exists  What it is and does, screenshots, the local-development quick start, pointers
 ├── .gitignore                exists  macOS junk, editor folders, __pycache__/, node_modules, .next, .env*;
 │                                     keeps .env.example

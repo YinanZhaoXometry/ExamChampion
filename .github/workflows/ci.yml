@@ -1,0 +1,53 @@
+name: CI
+
+# CI was the standing open question (put 2026-12-22, unanswered); migrations
+# joined it on 2026-12-23 (the owner: 「如果 Vercel 不能跑，那我在 GitHub
+# Actions 里面还不能跑吗？」). Two jobs:
+#
+#   checks  — test, typecheck, lint, every push and pull request.
+#   migrate — the migrations folder applied to the production database
+#             (DATABASE_URL repo secret, the Neon pooled string) on every
+#             push to main, BEFORE the Vercel auto-deploy finishes serving
+#             the new code. The Vercel build runs the same migration again
+#             as the last gate before traffic (fix/migrate-on-deploy), where
+#             it is a no-op once this job has applied them.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm test
+      - run: pnpm typecheck
+      - run: pnpm lint
+
+  migrate:
+    needs: checks
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm migrate:deploy
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
