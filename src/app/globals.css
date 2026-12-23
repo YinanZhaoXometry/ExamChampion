@@ -120,12 +120,18 @@ body {
   background-attachment: fixed;
 }
 
-/* The model 生字詞 on the practice sheet: system Kai (DESIGN.md sheet-model).
- * No CJK webfont is bundled. The glyph size is set per box in millimetres
- * (phase 8 issue 02: one fixed-size 田字格 per character), so the screen
- * preview is the physical size the browser prints. */
+/* The model character — on 查字's 田字格 and the 抄寫 Sheet's model row — in
+ * 自由香港楷書 (Free HK Kai 4700 v1.02; phase 16, the owner 2026-12-23), the
+ * Kai whose glyphs follow 《常用字字形表(2007年重排本)》. It comes as WOFF2
+ * slices with a unicode-range each (public/fonts/free-hk-kai-v1.02/font.css,
+ * linked by the root layout through ModelFontStylesheet): a page fetches only
+ * the slices its characters are in, and until one arrives — or for a character
+ * the font does not have — the system Kai behind it draws, as it did before.
+ * The glyph size is set per box in millimetres (phase 8 issue 02: one
+ * fixed-size 田字格 per character), so the screen preview is the physical
+ * size the browser prints. */
 .kai-char {
-  font-family: "Kaiti TC", "BiauKai", "DFKai-SB", serif;
+  font-family: "Free HK Kai", "Kaiti TC", "BiauKai", "DFKai-SB", serif;
 }
 
 /* ── synapse component layer (the subset this app's shell uses) ── */

@@ -5,6 +5,7 @@ import { useState, useTransition, type KeyboardEvent } from "react";
 import { goToSignIn } from "@/features/auth/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { ModelFontCredit } from "@/components/model-font";
 
 import {
   addLookedUp,
@@ -205,6 +206,12 @@ export function LookupPanel({ autoAdd }: { autoAdd: boolean }) {
           )}
         </div>
       )}
+
+      {/* CC BY 4.0's credit for the font the model characters are set in
+          (phase 16): the screen's last line, small and muted. */}
+      <div className="mt-4">
+        <ModelFontCredit />
+      </div>
     </div>
   );
 }
@@ -217,9 +224,11 @@ function names(skipped: string[]): string {
 /**
  * The model character (the owner: 「用大字、方格里的粗体字显示」): a 田字格
  * as wide as its grid cell — the solid frame and the dashed cross of the
- * Sheet's box — with the character in the middle in system Kai at bold
- * weight. The size follows the cell (cqw), so the character is as large as
- * the cell lets it be on any screen.
+ * Sheet's box — with the character in the middle in 自由香港楷書 (`.kai-char`,
+ * phase 16) at bold weight. The font ships one weight, so the bold is the
+ * browser's synthetic one, as it was over Kaiti TC (phase 13 issue 03). The
+ * size follows the cell (cqw), so the character is as large as the cell lets
+ * it be on any screen.
  */
 function ModelCell({ char }: { char: string }) {
   return (

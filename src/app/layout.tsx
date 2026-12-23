@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { ModelFontStylesheet } from "@/components/model-font";
+
 import "./globals.css";
 
 // Every screen's tab reads "<its name> | Exam Champion"; a page sets its own
@@ -19,8 +21,12 @@ export default function RootLayout({
   return (
     // Phase 9: the shell carries its own h-dvh posture; the body just holds
     // the canvas (globals.css paints the cream + gradient blobs).
+    // Phase 16: the model character's font, its slices declared once here.
     <html lang="zh-Hant" className="h-full antialiased">
-      <body className="min-h-full">{children}</body>
+      <body className="min-h-full">
+        <ModelFontStylesheet />
+        {children}
+      </body>
     </html>
   );
 }

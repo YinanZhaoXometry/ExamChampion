@@ -60,15 +60,38 @@ export function KindChip({ kind }: { kind: SheetKind }) {
   );
 }
 
+/** How long 列印 waits for the model character's font at most (phase 16). */
+const FONT_WAIT_MS = 3000;
+
 /**
  * 列印 (ux-sheet-print Print toolbar): opens the browser's own print dialog.
- * Nothing prints by itself — the owner presses it, flags or no flags.
+ * Nothing prints by itself — the owner presses it, flags or no flags. It
+ * waits for the font first (phase 16): the slices of 自由香港楷書 load on
+ * demand, and a print before they arrive would put the system Kai's glyph
+ * forms on paper. At most FONT_WAIT_MS — a stalled request never holds the
+ * Sheet hostage.
  */
 export function PrintButton() {
+  const [waiting, setWaiting] = useState(false);
+
+  async function print() {
+    setWaiting(true);
+    try {
+      await Promise.race([
+        document.fonts.ready,
+        new Promise((resolve) => setTimeout(resolve, FONT_WAIT_MS)),
+      ]);
+    } finally {
+      setWaiting(false);
+    }
+    window.print();
+  }
+
   return (
     <button
       type="button"
-      onClick={() => window.print()}
+      onClick={print}
+      disabled={waiting}
       className="shrink-0 rounded-xl bg-[#4f46e5] px-4 py-2 text-sm font-bold text-white hover:bg-[#4338ca]"
     >
       列印
@@ -276,9 +299,9 @@ function RecallCellView({
 
 /**
  * One square of the 抄寫 lattice: on a model square, the character inside it
- * in system Kai and its pinyin in the band above; on a practice square, the
- * band and the square stay empty for the copy. The pinyin fallback prints
- * across the model row's bands.
+ * in 自由香港楷書 (`.kai-char`, phase 16) and its pinyin in the band above; on
+ * a practice square, the band and the square stay empty for the copy. The
+ * pinyin fallback prints across the model row's bands.
  */
 function CopyCellView({
   cell,

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import { ModelFontCredit } from "@/components/model-font";
 import { requirePageUser, type SignedInUser } from "@/features/auth/session";
 import {
   CopySheetPages,
@@ -110,6 +111,13 @@ export default async function PrintPreviewPage({
         <p className="mt-1 text-xs text-caption-soft">
           方格本式樣：A4 的主體是連續的田字格，拼音在每個字自己的方格上方。A4、直向。
         </p>
+        {/* A 抄寫 Sheet shows model characters, so its preview carries the
+            font's credit (phase 16, CC BY 4.0); a 默寫 Sheet shows none. */}
+        {!recall && (
+          <div className="mt-1">
+            <ModelFontCredit />
+          </div>
+        )}
       </div>
       <div className="print-sheet">
         {recall ? (
